@@ -1,12 +1,6 @@
 // The owner's overview of all businesses. Off unless ADMIN_KEY is set.
-import { timingSafeEqual } from "node:crypto";
+import { isOwner } from "@/lib/owner";
 import { fail, type Lead, newId, publicCard, store, text } from "@/lib/store";
-
-function isOwner(request: Request) {
-  const secret = Buffer.from(process.env.ADMIN_KEY || "");
-  const given = Buffer.from(request.headers.get("x-admin-key") || "");
-  return secret.length > 0 && given.length === secret.length && timingSafeEqual(given, secret);
-}
 
 // The owner notes a business's subscription, type and website.
 export async function POST(request: Request) {

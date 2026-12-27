@@ -47,6 +47,7 @@ h2{color:var(--green);font-size:22px;letter-spacing:-.02em}
 .biz{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px;align-items:start}
 .biz h3{margin:0 0 2px;font-size:19px}
 .mini{display:flex;justify-content:space-between;text-align:center;margin:14px 0}.mini b{display:block;font-size:22px}.mini span{font-size:13px;color:var(--muted)}
+#paytotals{justify-content:flex-start;gap:48px;text-align:left}
 .site{display:block;margin:12px 0;color:var(--green);font-weight:700;font-size:14px}.muted.site{color:var(--muted);font-weight:500}
 .biz summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}.biz .btn.wide{border-radius:999px;font-size:14px}.biz label{margin-top:14px}
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
@@ -85,7 +86,7 @@ button.wide,#login button{border-radius:999px}
       <button type="button" data-go="businesses">Businesses</button>
       <button type="button" data-go="crm">CRM</button>
       <button type="button" data-go="marketing">Marketing</button>
-      <a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Payments (Stripe)</a>
+      <button type="button" data-go="payments">Payments</button>
       <a href="/" target="_blank">Website</a>
       <button type="button" class="out" id="logout">Log out</button>
     </nav>
@@ -135,6 +136,13 @@ button.wide,#login button{border-radius:999px}
               <button class="wide">Save lead</button>
             </form></details></section>
       </div>
+      <div class="one page hide" id="page-payments">
+        <section class="card"><h2>Payments</h2>
+          <p class="muted" id="paynote">Loading from Stripe…</p>
+          <div class="mini" id="paytotals"></div>
+          <ul class="people" id="paylist"></ul>
+          <a class="btn wide" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer" style="border-radius:999px">Open Stripe ↗</a></section>
+      </div>
       <div class="one page hide" id="page-marketing">
         <section class="card"><h2>Marketing</h2>
           <div class="mk">
@@ -180,7 +188,7 @@ $('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwne
       if(!$('page-'+page))page='home';
       document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('hide',p.id!=='page-'+page)});
       document.querySelectorAll('.side [data-go]').forEach(function(x){x.classList.toggle('on',x.dataset.go===page)});
-      $('title').textContent={home:'Hey, Elle!',businesses:'Businesses',crm:'CRM',marketing:'Marketing'}[page];
+      $('title').textContent={home:'Hey, Elle!',businesses:'Businesses',crm:'CRM',payments:'Payments',marketing:'Marketing'}[page];
       sessionStorage.setItem('gypPage',page);window.scrollTo(0,0);
     }
     document.querySelectorAll('[data-go]').forEach(function(btn){btn.onclick=function(){go(btn.dataset.go)}});
@@ -308,6 +316,21 @@ $('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwne
         });
       });
     }
+    // Loaded separately, so a Stripe problem never hides the rest of the overview.
+    api('/api/admin/payments',{key:key}).then(function(res){
+      if(!res.connected){$('paynote').textContent='Stripe is not connected yet. Add a read-only key in Vercel with the name STRIPE_KEY.';return}
+      var list=res.payments,now=new Date(),month=new Date(now.getFullYear(),now.getMonth(),1).getTime();
+      function sum(rows){return '€'+rows.reduce(function(n,p){return n+(p.currency==='eur'?p.amount:0)},0).toFixed(2)}
+      [[sum(list.filter(function(p){return p.paidAt>=month})),'received this month'],[sum(list),'received in total'],[String(list.length),'payments']].forEach(function(n){
+        var d=el('div');d.append(el('b',n[0]),el('span',n[1]));$('paytotals').append(d)});
+      $('paynote').textContent=list.length?'Paid invoices from Stripe, including VAT.':'No payments for Grow Your Proof yet.';
+      list.forEach(function(p){
+        var li=el('li');li.append(el('b',p.business),el('span',(p.currency==='eur'?'€':p.currency.toUpperCase()+' ')+p.amount.toFixed(2)+
+          (p.plan?' · '+p.plan:'')+' · '+new Date(p.paidAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})));
+        $('paylist').append(li);
+      });
+    }).catch(function(x){$('paynote').textContent=x.message});
+
     all.forEach(function(b){if(b.lastVisit>week)good++;total+=b.customers});
     var bad=all.filter(function(b){return b.problems.length}),chase=leads.filter(due);
     chase.forEach(function(l){var row=el('div','','att');row.append(el('b','⏰ '+l.name),el('span','Follow up: '+(l.note||l.contact||'get in touch'),'muted'));$('attention').append(row)});
