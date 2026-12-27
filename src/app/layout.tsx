@@ -10,9 +10,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Grow Your Proof | UGC & Growth Marketing for AI and Tech Apps",
+  title: "Grow Your Proof | Digital stamp cards for local businesses",
   description:
-    "UGC and growth marketing for AI and tech apps. Real creators, tested hooks and ads that turn views into downloads.",
+    "Digital loyalty cards your customers keep on their phone. No app needed.",
 };
 
 export default function RootLayout({

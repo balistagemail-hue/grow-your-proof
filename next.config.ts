@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // The landing page and the contact form are static files in /public.
+  // The old marketing contact form is gone; send visitors and search engines home.
+  async redirects() {
+    return [
+      { source: "/get-in-touch", destination: "/", permanent: true },
+      { source: "/get-in-touch.html", destination: "/", permanent: true },
+    ];
+  },
   async rewrites() {
     return {
       beforeFiles: [
