@@ -13,6 +13,7 @@
 <meta property="og:description" content="A digital stamp card your customers keep on their phone. No app to install.">
 <meta property="og:url" content="https://www.growyourproof.com/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@350;400;600;650;800&display=swap">
 <style>
 :root{--ink:#fff;--panel:#F3F8F4;--line:#E1E8E2;--text:#14231A;--muted:#5E6A62;--accent:#18793F;--on:#fff;--glow:rgba(24,121,63,.25)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -61,6 +62,18 @@ h1>span{display:block}
 .cta-row{margin-top:32px}
 .ticks{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:32px;font-size:14px;color:var(--muted);list-style:none}
 .ticks li:before{content:"✓";color:var(--accent);font-weight:800;margin-right:8px}
+
+/* header and hero: Geologica font, pill buttons, smaller and taller phone */
+header,.hero{font-family:Geologica,Manrope,system-ui,sans-serif}
+.hero h1{font-size:clamp(40px,min(5.6vw,8.5svh),72px);line-height:.98}
+.hero .sub{font-weight:350;line-height:1.6}
+header .btn,.hero .btn{border-radius:999px;font-weight:650}
+header .btn{min-height:44px;padding:0 20px;font-size:15px;font-weight:600}
+.hero .btn.big{min-height:48px;padding:12px 24px;font-size:16px;box-shadow:0 6px 0 #0F5A2C}
+.hero .btn.big:hover{transform:translateY(2px);box-shadow:0 4px 0 #0F5A2C}
+.hero .btn.big:active{transform:translateY(6px);box-shadow:0 0 0 #0F5A2C}
+.hero .phonebox{zoom:.8}
+.hero .screen{height:590px}
 
 /* phone */
 .phonebox{position:relative;width:320px;max-width:100%;margin:0 auto}
