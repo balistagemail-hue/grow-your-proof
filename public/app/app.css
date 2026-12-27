@@ -24,8 +24,17 @@ button.wide,.btn.wide{display:block;width:100%;margin-top:10px}
 .pass .top img{width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:8px;vertical-align:middle;background:#fff}
 .pass .lab{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .dots{display:grid;grid-template-columns:repeat(5,40px);justify-content:center;gap:10px;margin:20px 0}
-.dots i{width:40px;height:40px;border-radius:50%;border:2px dashed currentColor;opacity:.4}
-.dots i.on{border:0;opacity:1;background:var(--a)}
+.dots i{width:40px;height:40px;border-radius:50%;border:2px dashed currentColor;display:grid;place-items:center;font:800 15px/1 inherit;font-style:normal;opacity:.55}
+.dots i.on{border:0;opacity:1;background:var(--a);box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.dots i.on img{width:34px;height:34px}
+.dots i:nth-child(odd).on{transform:rotate(-9deg)}.dots i:nth-child(even).on{transform:rotate(8deg)}
+.dots i.gift:not(.on){opacity:1;font-size:19px;animation:wiggle 3s ease-in-out infinite}
+.dots i.new{animation:stamp .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-30deg);opacity:0}100%{opacity:1}}
+@keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg) scale(1.1)}92%{transform:rotate(10deg) scale(1.1)}}
+.pass .count b{font-size:30px;font-weight:800}
+.cheer{text-align:center;font-weight:800;font-size:14px;margin:-6px 0 14px}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none!important}}
 .qr{background:#fff;border-radius:12px;padding:10px;width:180px;margin:16px auto 0}
 .qr svg{display:block;width:100%;height:auto}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}

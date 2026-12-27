@@ -9,15 +9,23 @@ async function api(url,opts){
 }
 // Renders a card. User text is always set with textContent.
 function drawPass(el,card,member){
+  var before=el.dataset.stamps===undefined?null:+el.dataset.stamps,has=member?member.stamps:3;el.dataset.stamps=has;
   el.textContent='';el.className='pass';el.style.background=card.bg;el.style.color=card.fg;el.style.setProperty('--a',card.accent);
   function make(tag,cls,text,parent){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;(parent||el).appendChild(e);return e}
   var top=make('div','top'),name=make('span','',undefined,top);
   if(card.logo){var img=make('img','',undefined,name);img.src=card.logo;img.alt=''}
   name.appendChild(document.createTextNode(card.business||'Your business'));
   var count=make('span','',undefined,top);count.style.textAlign='right';
-  make('div','lab','Stamps',count);make('div','',(member?member.stamps:3)+'/'+card.goal,count);
+  make('div','lab','Stamps',count);var n=make('div','count',undefined,count);make('b','',String(has),n);n.appendChild(document.createTextNode('/'+card.goal));
   var dots=make('div','dots');
-  for(var i=0;i<card.goal;i++)make('i',i<(member?member.stamps:3)?'on':'','',dots);
+  // Empty stamps show their number, the last one a present. A full stamp is the tree.
+  for(var i=0;i<card.goal;i++){
+    var on=i<has,last=i===card.goal-1;
+    var dot=make('i',(on?'on':'')+(last?' gift':'')+(on&&before!==null&&i>=before?' new':''),on?undefined:last?'🎁':String(i+1),dots);
+    if(on){var tree=make('img','',undefined,dot);tree.src='/tree-cut.png';tree.alt=''}
+  }
+  var left=card.goal-has;
+  make('div','cheer',left<=0?'🎉 Your reward is ready!':left===1?'Just 1 more to go!':left+' more to go');
   make('div','lab','Reward');make('div','',card.reward||'Your reward');
   if(member){make('div','lab','Cardholder').style.marginTop='10px';make('div','',member.name)}
 }
