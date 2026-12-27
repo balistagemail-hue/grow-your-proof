@@ -20,6 +20,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     quiet: people.filter((p) => p.lastVisit && p.lastVisit < monthAgo)
       .sort((a, b) => b.lastVisit - a.lastVisit).slice(0, 10),
     spend: card.spend || 0,
+    plan: card.plan || "",
+    trialDaysLeft: Math.max(0, Math.ceil((card.createdAt + 7 * 24 * 60 * 60 * 1000 - Date.now()) / (24 * 60 * 60 * 1000))),
     // For a giveaway: everyone who came in during the last 30 days.
     recent: people.filter((p) => p.lastVisit >= monthAgo).map((p) => p.name),
     hasLocation: card.lat !== undefined,

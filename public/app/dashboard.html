@@ -6,16 +6,57 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/app/app.css">
-<title>Your stamp card | Grow Your Proof</title></head>
+<title>Your stamp card | Grow Your Proof</title>
+<style>
+:root{--soft2:#dcf2e3;--mid:#bfe5cb;--panel:#f4faf6}
+body{background:var(--panel);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+h2{color:var(--green);font-size:22px;letter-spacing:-.02em}
+button,.btn{border-radius:999px;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+button.ghost,.btn.ghost{background:var(--panel)}
+.card,.box{background:#fff;border:0;border-radius:28px;padding:28px;box-shadow:0 1px 3px rgba(20,35,26,.06)}
+body.in main{max-width:none;padding:0}
+.side{position:fixed;inset:0 auto 0 0;width:250px;background:#fff;border-right:1px solid var(--line);padding:24px 18px;display:flex;flex-direction:column;gap:4px}
+.side .gyp{flex-direction:row;gap:10px;margin:0 0 26px;padding:0 8px}.side .gyp span{width:44px}
+.side button,.side a{display:block;width:100%;text-align:left;background:none;border:0;border-radius:16px;padding:12px 16px;font:500 15px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--muted);text-decoration:none;cursor:pointer}
+.side button:hover,.side a:hover{background:var(--panel);color:var(--green)}
+.side button.on{background:var(--soft2);color:var(--green);font-weight:700}
+.wrap{margin-left:250px}
+.banner{background:var(--ink);color:#fff;text-align:center;padding:10px 16px;font-size:14px}
+.band{background:var(--soft2);padding:44px 40px 140px}
+.band .in,.grid,.one{max-width:1200px;margin:0 auto}
+.band .in{display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:flex-end}
+.who{display:flex;gap:16px;align-items:center}
+.who i{width:64px;height:64px;border-radius:50%;background:var(--mid);display:grid;place-items:center;font:800 26px 'Plus Jakarta Sans',sans-serif;color:var(--green);overflow:hidden}
+.who i img{width:100%;height:100%;object-fit:cover}
+.who h1{font-size:30px;color:var(--green);margin:0}
+.nums{display:flex;flex-wrap:wrap;gap:8px 0}
+.nums div{padding:0 22px;text-align:right;border-left:1px solid var(--mid)}.nums div:first-child{border:0}
+.nums small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nums b{font-size:26px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:24px;margin-top:-100px;padding:0 40px 48px;max-width:1280px;align-items:start}
+.one{display:grid;gap:24px;max-width:1280px;margin-top:-100px;padding:0 40px 48px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start}
+.col{display:grid;gap:24px;min-width:0}
+.money{background:var(--green);color:#fff;box-shadow:0 18px 30px rgba(24,121,63,.22)}
+.money p,.money p.muted{font-size:14px;color:#fff}.money .big{font-size:38px;margin:10px 0 16px}
+.links{padding:12px}
+.links a,.links button{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-radius:16px;padding:12px 16px;font:500 14px 'Plus Jakarta Sans',sans-serif;color:var(--ink);text-decoration:none;cursor:pointer}
+.links a:hover,.links button:hover{background:var(--panel)}
+#mycard{max-width:340px;margin-top:12px}
+#poster{text-align:center}
+button:disabled,.btn.off{opacity:.45;pointer-events:none}
+.err:empty{display:none}
+@media(max-width:900px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side .gyp{margin:0;width:100%}.side button,.side a{width:auto}.wrap{margin-left:0}.band{padding:28px 20px 120px}.grid,.one{grid-template-columns:1fr;padding:0 16px 40px}}
+@media print{body,body.in{background:#fff}.side,.banner,.band,.page:not(#page-poster),#page-poster>:not(#poster),#poster button{display:none!important}.wrap{margin:0}.one{margin:0;padding:0;display:block}#poster{box-shadow:none}#poster .qr{width:320px}}
+</style></head>
 <body><main>
-  <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
-  <h1 id="title">Design your card</h1>
-  <p class="muted" id="intro">Your customers see exactly what is in the preview.</p>
-  <div class="cols">
-    <div>
-      <form class="box" id="form">
+  <div id="signup">
+    <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
+    <h1>Design your card</h1>
+    <p class="muted">Your customers see exactly what is in the preview.</p>
+    <div class="cols">
+      <form class="box" id="form" style="margin-top:16px">
         <label>Business name<input name="business" maxlength="40" required></label>
         <label>Reward<input name="reward" maxlength="60" placeholder="Free coffee" required></label>
         <label>Stamps needed<input name="goal" type="number" min="5" max="12" value="10" required></label>
@@ -26,55 +67,97 @@
         </div>
         <label>Logo (optional)<input id="logo" type="file" accept="image/png,image/jpeg"></label>
         <button class="wide">Create my card</button>
-        <p class="err" id="err" role="alert"></p>
       </form>
-      <div id="manage" class="hide">
-        <div class="box"><h2>Overview</h2><div class="stats four">
-          <div><b id="s1">0</b>customers</div><div><b id="s4">0</b>came back</div><div><b id="s2">0</b>stamps</div><div><b id="s3">0</b>rewards</div></div>
-          <p class="muted" style="margin-top:10px">“Came back” means 2 stamps or more.</p></div>
-        <div class="box"><h2>Estimated revenue</h2>
-          <p class="big" id="rev">€0</p>
-          <label>Average amount per visit (€)<input id="spend" type="number" min="0" max="10000" step="0.5" placeholder="6"></label>
-          <p class="muted">Stamps × your average amount, since you started. An estimate, not your till.</p></div>
-        <div class="box"><h2>🏆 Best customer</h2><p id="best"></p></div>
-        <div class="box"><h2>🎁 Giveaway</h2>
+      <div style="margin-top:16px"><div id="preview"></div></div>
+    </div>
+    <p class="muted" style="text-align:center;margin-top:24px">By creating a card you agree to our <a href="/terms-and-conditions.html" target="_blank">terms</a> and <a href="/privacy-policy.html" target="_blank">privacy policy</a>.</p>
+  </div>
+  <p class="err" id="err" role="alert" style="text-align:center"></p>
+
+  <div class="hide" id="manage">
+    <nav class="side">
+      <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
+      <button type="button" class="on" data-go="home">Dashboard</button>
+      <button type="button" data-go="customers">Customers</button>
+      <button type="button" data-go="giveaway">Giveaway</button>
+      <button type="button" data-go="poster">My card &amp; poster</button>
+      <button type="button" data-go="plan">Subscription</button>
+      <button type="button" data-go="settings">Settings</button>
+      <a id="scan" target="_blank" rel="noopener">Scanner ↗</a>
+    </nav>
+    <div class="wrap">
+      <div class="banner hide" id="viewing"></div>
+      <div class="band"><div class="in">
+        <div class="who"><i id="avatar"></i><div><h1 id="title"></h1><p class="muted" id="today"></p></div></div>
+        <div class="nums">
+          <div><small>Customers</small><b id="s1">0</b></div>
+          <div><small>Came back</small><b id="s4">0</b></div>
+          <div><small>Stamps</small><b id="s2">0</b></div>
+          <div><small>Rewards</small><b id="s3">0</b></div>
+        </div>
+      </div></div>
+
+      <div class="grid page" id="page-home">
+        <div class="col">
+          <div class="card money"><p>Estimated revenue</p><p class="big" id="rev">€0</p><p id="revnote"></p></div>
+          <div class="card links">
+            <button type="button" data-go="poster">Print my poster <span>→</span></button>
+            <button type="button" data-go="giveaway">Pick a winner <span>→</span></button>
+            <button type="button" data-go="customers">Who to win back <span>→</span></button>
+          </div>
+        </div>
+        <div class="col">
+          <section class="card"><h2>🏆 Best customer</h2><p id="best"></p></section>
+          <section class="card"><h2>Your regulars</h2><ol class="people" id="regulars"></ol></section>
+        </div>
+      </div>
+
+      <div class="one page hide" id="page-customers">
+        <section class="card"><h2>Not seen for 30 days</h2><ul class="people" id="quiet"></ul></section>
+        <section class="card"><h2>What “came back” means</h2><p class="muted">Customers with 2 stamps or more.</p></section>
+      </div>
+
+      <div class="one page hide" id="page-giveaway">
+        <section class="card"><h2>🎁 Giveaway</h2>
           <p class="muted">Picks one random customer who visited in the last 30 days.</p>
           <p class="big" id="winner" aria-live="polite"></p>
-          <button type="button" class="wide" id="draw">Pick a winner</button></div>
-        <div class="box"><h2>Your regulars</h2>
-          <ol class="people" id="regulars"></ol></div>
-        <div class="box"><h2>Not seen for 30 days</h2>
-          <ul class="people" id="quiet"></ul></div>
-        <div class="box" id="poster">
+          <button type="button" class="wide" id="draw">Pick a winner</button></section>
+      </div>
+
+      <div class="one page hide" id="page-poster">
+        <section class="card"><h2>Your card</h2><div id="mycard"></div></section>
+        <section class="card" id="poster">
           <h2 id="pname"></h2>
           <p>Scan to get your stamp card</p>
           <div class="qr" id="qr"></div>
           <p class="muted" id="preward"></p>
           <button type="button" class="wide" onclick="print()">Print poster</button>
           <button type="button" class="ghost wide" id="copyjoin">Copy sign-up link</button>
-        </div>
-        <div class="box">
-          <h2>Shop location</h2>
-          <p class="muted" id="locmsg">Stand in your shop and save the location. Used for “you are nearby” reminders through Google Wallet (coming soon).</p>
-          <button type="button" class="ghost wide" id="loc">Use my current location</button>
-        </div>
-        <div class="box">
-          <h2>Subscription</h2>
+        </section>
+      </div>
+
+      <div class="one page hide" id="page-plan">
+        <section class="card"><h2>Subscription</h2>
+          <p class="big" id="status"></p>
           <p class="muted">7 days free, no payment details needed to start. Then €29 per month or €290 per year, excl. VAT.</p>
           <a class="btn wide" id="paym" target="_blank" rel="noopener noreferrer">Choose monthly</a>
           <a class="btn wide" id="payy" target="_blank" rel="noopener noreferrer">Choose yearly (2 months free)</a>
-        </div>
-        <div class="box">
-          <h2>Scanner</h2>
-          <p class="muted">Open the scanner on the phone you use at the counter. Keep your links private: anyone with them can give stamps.</p>
-          <a class="btn wide" id="scan">Open scanner</a>
-          <button type="button" class="ghost wide" id="copyadmin">Copy my private dashboard link</button>
-        </div>
+        </section>
+      </div>
+
+      <div class="one page hide" id="page-settings">
+        <section class="card"><h2>Average amount per visit</h2>
+          <label>Amount (€)<input id="spend" type="number" min="0" max="10000" step="0.5" placeholder="6"></label>
+          <p class="muted">Used for your estimated revenue: stamps × this amount. An estimate, not your till.</p></section>
+        <section class="card"><h2>Shop location</h2>
+          <p class="muted" id="locmsg">Stand in your shop and save the location. Used for “you are nearby” reminders through Google Wallet (coming soon).</p>
+          <button type="button" class="ghost wide" id="loc">Use my current location</button></section>
+        <section class="card"><h2>Your private link</h2>
+          <p class="muted">Keep your links private: anyone with them can give stamps.</p>
+          <button type="button" class="ghost wide" id="copyadmin">Copy my private dashboard link</button></section>
       </div>
     </div>
-    <div style="margin-top:16px"><div id="preview"></div></div>
   </div>
-  <p class="muted" style="text-align:center;margin-top:24px">By creating a card you agree to our <a href="/terms-and-conditions.html" target="_blank">terms</a> and <a href="/privacy-policy.html" target="_blank">privacy policy</a>.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="/app/common.js"></script>
@@ -107,17 +190,30 @@ function people(list,rows,empty){
     li.append(name,info);list.appendChild(li);
   });
 }
+// Buttons switch pages instead of using "#" links, because "#" carries the private key.
+function go(page){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('hide',p.id!=='page-'+page)});
+  document.querySelectorAll('.side [data-go]').forEach(function(x){x.classList.toggle('on',x.dataset.go===page)});
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(function(btn){btn.onclick=function(){go(btn.dataset.go)}});
 async function manage(){
-  var p=location.hash.slice(1).split('.'),id=p[0],key=p[1];if(!key)return;
+  // "view" is the owner looking along: everything is shown, nothing can be changed.
+  var p=location.hash.slice(1).split('.'),id=p[0],key=p[1],view=p[2]==='view';if(!key)return;
+  $('signup').classList.add('hide');
   try{var r=await api('/api/cards/'+encodeURIComponent(id),{key:key});
     if(!r.stats)throw new Error('This dashboard link is not valid');
-    $('title').textContent='Your dashboard';$('intro').textContent='Print the poster and start stamping.';
-    form.classList.add('hide');$('manage').classList.remove('hide');drawPass($('preview'),r.card);
+    document.body.classList.add('in');$('manage').classList.remove('hide');drawPass($('mycard'),r.card);
+    $('title').textContent=r.card.business;
+    if(r.card.logo){var img=document.createElement('img');img.src=r.card.logo;img.alt='';$('avatar').textContent='';$('avatar').append(img)}
+    else $('avatar').textContent=r.card.business.slice(0,1).toUpperCase();
+    $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     var join=location.origin+'/app/join.html?c='+r.card.id;
     $('pname').textContent=r.card.business;$('preward').textContent=r.card.goal+' stamps = '+r.card.reward;drawQr($('qr'),join);
     $('s1').textContent=r.stats.customers;$('s2').textContent=r.stats.stamps;$('s3').textContent=r.stats.rewards;$('s4').textContent=r.stats.returning;
     var spend=$('spend');
-    function revenue(){$('rev').textContent='€'+Math.round(r.stats.stamps*(+spend.value||0)).toLocaleString('en-GB')}
+    function revenue(){var v=+spend.value||0;$('rev').textContent='€'+Math.round(r.stats.stamps*v).toLocaleString('en-GB');
+      $('revnote').textContent=v?'Stamps × €'+v+' per visit. An estimate, not your till.':'Fill in your average amount under Settings.'}
     spend.value=r.spend||'';revenue();spend.oninput=revenue;
     spend.onchange=function(){api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{spend:+spend.value||0}}).catch(function(x){$('err').textContent=x.message})};
     var top=r.regulars[0];
@@ -127,6 +223,8 @@ async function manage(){
     };
     people($('regulars'),r.regulars,'No stamps given yet.');
     people($('quiet'),r.quiet,'Nobody. Everyone has been in recently.');
+    $('status').textContent=r.plan==='monthly'?'Monthly plan':r.plan==='yearly'?'Yearly plan':
+      r.trialDaysLeft?'Free trial: '+r.trialDaysLeft+(r.trialDaysLeft===1?' day left':' days left'):'Your free trial has ended';
     if(r.hasLocation)$('loc').textContent='Location saved ✓ (click to update)';
     $('loc').onclick=function(){var b=this;
       navigator.geolocation.getCurrentPosition(async function(g){
@@ -140,7 +238,14 @@ async function manage(){
     $('payy').href='https://buy.stripe.com/4gMeVcdz6aQR3wagbiew801'+ref;
     $('scan').href='/app/scan.html#'+id+'.'+key;
     $('copyjoin').onclick=function(){copy(this,join)};$('copyadmin').onclick=function(){copy(this,location.href)};
-  }catch(x){$('err').textContent=x.message}
+    if(view){
+      $('viewing').textContent='You are looking at what '+r.card.business+' sees. Changes are switched off.';
+      $('viewing').classList.remove('hide');
+      ['spend','loc','copyadmin'].forEach(function(n){$(n).disabled=true});
+      ['paym','payy'].forEach(function(n){$(n).removeAttribute('href');$(n).classList.add('off')});
+      $('scan').classList.add('hide');
+    }
+  }catch(x){$('signup').classList.remove('hide');$('err').textContent=x.message}
 }
 drawPass($('preview'),current());manage();
 </script></body></html>
