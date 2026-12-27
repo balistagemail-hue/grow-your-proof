@@ -6,23 +6,43 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!card) return fail("Card not found", 404);
   if (request.headers.get("x-admin-key") !== card.adminKey) return Response.json({ card: publicCard(card) });
   const members = await store.listMembers(id);
+  // Names only: the dashboard has no use for email addresses.
+  const people = members.map((m) => ({
+    name: m.name,
+    stamps: m.stamps + m.redeemed * card.goal,
+    lastVisit: m.lastVisit || m.lastScan || 0,
+  }));
+  const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
   return Response.json({
     card: publicCard(card),
+    regulars: people.filter((p) => p.stamps > 0)
+      .sort((a, b) => b.stamps - a.stamps || b.lastVisit - a.lastVisit).slice(0, 10),
+    quiet: people.filter((p) => p.lastVisit && p.lastVisit < monthAgo)
+      .sort((a, b) => b.lastVisit - a.lastVisit).slice(0, 10),
+    spend: card.spend || 0,
+    // For a giveaway: everyone who came in during the last 30 days.
+    recent: people.filter((p) => p.lastVisit >= monthAgo).map((p) => p.name),
     hasLocation: card.lat !== undefined,
     stats: {
       customers: members.length,
+      returning: people.filter((p) => p.stamps >= 2).length,
       stamps: members.reduce((n, m) => n + m.stamps + m.redeemed * card.goal, 0),
       rewards: members.reduce((n, m) => n + m.redeemed, 0),
     },
   });
 }
 
-// The business saves where the shop is.
+// The business saves where the shop is, or what a visit is worth.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const card = await store.getCard(id);
   if (!card || card.adminKey !== request.headers.get("x-admin-key")) return fail("Card not found", 404);
   const b = await request.json().catch(() => null);
+  if (b?.spend !== undefined) {
+    if (typeof b.spend !== "number" || !(b.spend >= 0 && b.spend <= 10000)) return fail("Invalid amount");
+    await store.putCard({ ...card, spend: b.spend });
+    return Response.json({ ok: true });
+  }
   const lat = b?.lat, lng = b?.lng;
   if (typeof lat !== "number" || typeof lng !== "number" || !(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180))
     return fail("Invalid location");

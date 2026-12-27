@@ -10,11 +10,14 @@ export type Card = {
   id: string; adminKey: string; business: string; reward: string; goal: number;
   bg: string; fg: string; accent: string; logo: string; createdAt: number;
   lat?: number; lng?: number; // shop location, for "you are nearby" messages
+  spend?: number; // average euros per visit, filled in by the business
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;
   stamps: number; redeemed: number; marketing: boolean;
   lastScan: number; createdAt: number;
+  // Last day at the shop, and the one before it so "undo" can put it back.
+  lastVisit?: number; prevVisit?: number;
 };
 
 export const newId = (bytes = 9) => randomBytes(bytes).toString("base64url");
@@ -22,6 +25,7 @@ export const newId = (bytes = 9) => randomBytes(bytes).toString("base64url");
 type Store = {
   getCard(id: string): Promise<Card | null>;
   putCard(card: Card): Promise<void>;
+  listCards(): Promise<Card[]>;
   getMember(token: string): Promise<Member | null>;
   listMembers(cardId: string): Promise<Member[]>;
   addMember(member: Member): Promise<void>;
@@ -48,6 +52,11 @@ function postgres(url: string): Store {
       await init();
       await sql`INSERT INTO stamp_cards (id, data) VALUES (${c.id}, ${JSON.stringify(c)})
         ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`;
+    },
+    async listCards() {
+      await init();
+      const rows = await sql`SELECT data FROM stamp_cards`;
+      return rows.map((r) => r.data as Card);
     },
     async getMember(token) {
       await init();
@@ -111,6 +120,7 @@ function localFile(): Store {
   return {
     getCard: async (id) => (await read()).cards[id] ?? null,
     putCard: (c) => update((d) => { d.cards[c.id] = c; }),
+    listCards: async () => Object.values((await read()).cards),
     getMember: async (t) => (await read()).members[t] ?? null,
     listMembers: async (id) => Object.values((await read()).members).filter((m) => m.cardId === id),
     addMember: (m) => update((d) => { d.members[m.token] = m; }),

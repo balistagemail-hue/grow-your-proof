@@ -30,6 +30,13 @@ button.wide,.btn.wide{display:block;width:100%;margin-top:10px}
 .qr svg{display:block;width:100%;height:auto}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
 .stats b{display:block;font-size:30px}
+.stats.four{grid-template-columns:repeat(4,1fr);font-size:14px}
+.big{font-size:30px;font-weight:800;margin-bottom:8px}
+.people{list-style:none}
+.people li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.people li:first-child{border-top:0}
+.people b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.people span{color:var(--muted);white-space:nowrap}
 video{width:100%;border-radius:14px;background:#000;aspect-ratio:1;object-fit:cover}
 .hide{display:none!important}
 .gyp{display:flex;flex-direction:column;align-items:center;margin-bottom:18px;font-weight:800;color:var(--ink)}

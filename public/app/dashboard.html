@@ -29,6 +29,22 @@
         <p class="err" id="err" role="alert"></p>
       </form>
       <div id="manage" class="hide">
+        <div class="box"><h2>Overview</h2><div class="stats four">
+          <div><b id="s1">0</b>customers</div><div><b id="s4">0</b>came back</div><div><b id="s2">0</b>stamps</div><div><b id="s3">0</b>rewards</div></div>
+          <p class="muted" style="margin-top:10px">“Came back” means 2 stamps or more.</p></div>
+        <div class="box"><h2>Estimated revenue</h2>
+          <p class="big" id="rev">€0</p>
+          <label>Average amount per visit (€)<input id="spend" type="number" min="0" max="10000" step="0.5" placeholder="6"></label>
+          <p class="muted">Stamps × your average amount, since you started. An estimate, not your till.</p></div>
+        <div class="box"><h2>🏆 Best customer</h2><p id="best"></p></div>
+        <div class="box"><h2>🎁 Giveaway</h2>
+          <p class="muted">Picks one random customer who visited in the last 30 days.</p>
+          <p class="big" id="winner" aria-live="polite"></p>
+          <button type="button" class="wide" id="draw">Pick a winner</button></div>
+        <div class="box"><h2>Your regulars</h2>
+          <ol class="people" id="regulars"></ol></div>
+        <div class="box"><h2>Not seen for 30 days</h2>
+          <ul class="people" id="quiet"></ul></div>
         <div class="box" id="poster">
           <h2 id="pname"></h2>
           <p>Scan to get your stamp card</p>
@@ -37,8 +53,6 @@
           <button type="button" class="wide" onclick="print()">Print poster</button>
           <button type="button" class="ghost wide" id="copyjoin">Copy sign-up link</button>
         </div>
-        <div class="box"><h2>Overview</h2><div class="stats">
-          <div><b id="s1">0</b>customers</div><div><b id="s2">0</b>stamps</div><div><b id="s3">0</b>rewards</div></div></div>
         <div class="box">
           <h2>Shop location</h2>
           <p class="muted" id="locmsg">Stand in your shop and save the location. Used for “you are nearby” reminders through Google Wallet (coming soon).</p>
@@ -81,6 +95,18 @@ form.onsubmit=async function(e){
     location.hash=r.id+'.'+r.adminKey;manage()}catch(x){$('err').textContent=x.message}
 };
 function copy(btn,value){navigator.clipboard.writeText(value).then(function(){btn.textContent='Copied ✓'})}
+// Names are typed by customers, so they are only ever set as text.
+function people(list,rows,empty){
+  list.textContent='';
+  if(!rows.length){var none=document.createElement('li');none.className='muted';none.textContent=empty;list.appendChild(none);return}
+  rows.forEach(function(p){
+    var li=document.createElement('li'),name=document.createElement('b'),info=document.createElement('span');
+    name.textContent=p.name;
+    var day=p.lastVisit?new Date(p.lastVisit).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+    info.textContent=p.stamps+(p.stamps===1?' stamp':' stamps')+(day?' · last visit '+day:'');
+    li.append(name,info);list.appendChild(li);
+  });
+}
 async function manage(){
   var p=location.hash.slice(1).split('.'),id=p[0],key=p[1];if(!key)return;
   try{var r=await api('/api/cards/'+encodeURIComponent(id),{key:key});
@@ -89,7 +115,18 @@ async function manage(){
     form.classList.add('hide');$('manage').classList.remove('hide');drawPass($('preview'),r.card);
     var join=location.origin+'/app/join.html?c='+r.card.id;
     $('pname').textContent=r.card.business;$('preward').textContent=r.card.goal+' stamps = '+r.card.reward;drawQr($('qr'),join);
-    $('s1').textContent=r.stats.customers;$('s2').textContent=r.stats.stamps;$('s3').textContent=r.stats.rewards;
+    $('s1').textContent=r.stats.customers;$('s2').textContent=r.stats.stamps;$('s3').textContent=r.stats.rewards;$('s4').textContent=r.stats.returning;
+    var spend=$('spend');
+    function revenue(){$('rev').textContent='€'+Math.round(r.stats.stamps*(+spend.value||0)).toLocaleString('en-GB')}
+    spend.value=r.spend||'';revenue();spend.oninput=revenue;
+    spend.onchange=function(){api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{spend:+spend.value||0}}).catch(function(x){$('err').textContent=x.message})};
+    var top=r.regulars[0];
+    $('best').textContent=top?top.name+' · '+top.stamps+' stamps':'No stamps given yet.';
+    $('draw').onclick=function(){
+      $('winner').textContent=r.recent.length?'🎉 '+r.recent[Math.floor(Math.random()*r.recent.length)]:'Nobody visited in the last 30 days.';
+    };
+    people($('regulars'),r.regulars,'No stamps given yet.');
+    people($('quiet'),r.quiet,'Nobody. Everyone has been in recently.');
     if(r.hasLocation)$('loc').textContent='Location saved ✓ (click to update)';
     $('loc').onclick=function(){var b=this;
       navigator.geolocation.getCurrentPosition(async function(g){

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="/app/app.css">
+<title>All businesses | Grow Your Proof</title></head>
+<body><main>
+  <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
+  <h1>Your businesses</h1>
+  <p class="err" id="err" role="alert"></p>
+  <div class="box"><div class="stats">
+    <div><b id="t1">0</b>businesses</div><div><b id="t2">0</b>doing well</div><div><b id="t3">0</b>need attention</div></div></div>
+  <div class="box"><ul class="people" id="list"></ul>
+    <p class="muted" style="margin-top:10px">Who has paid is shown in Stripe.</p></div>
+</main>
+<script src="/app/common.js"></script>
+<script>
+(async function(){
+  try{
+    // The key stays after "#", so it is never sent in a URL to the server.
+    var r=await api('/api/admin',{key:location.hash.slice(1)}),week=Date.now()-7*864e5,good=0;
+    r.businesses.forEach(function(b){
+      var ok=b.lastVisit>week;if(ok)good++;
+      var li=document.createElement('li'),name=document.createElement('b'),info=document.createElement('span');
+      name.textContent=(ok?'🟢 ':b.stamps?'🟠 ':'⚪ ')+b.business;
+      info.textContent=b.customers+' customers · '+b.returning+' came back · '+b.stamps+' stamps · '+
+        (b.trialDaysLeft?'trial: '+b.trialDaysLeft+' days left':'trial over');
+      li.append(name,info);$('list').appendChild(li);
+    });
+    $('t1').textContent=r.businesses.length;$('t2').textContent=good;$('t3').textContent=r.businesses.length-good;
+  }catch(x){$('err').textContent='This link is not valid.'}
+})();
+</script></body></html>

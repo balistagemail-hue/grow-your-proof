@@ -16,12 +16,14 @@ export async function POST(request: Request) {
       if (m.stamps >= card.goal) return { error: "Card is full: redeem the reward first", status: 409 };
       if (Date.now() - m.lastScan < 5000) return { error: "Just stamped. Wait a few seconds.", status: 429 };
       m.stamps++; m.lastScan = Date.now();
+      m.prevVisit = m.lastVisit; m.lastVisit = m.lastScan;
     } else if (action === "undo") {
       if (m.stamps === 0) return { error: "Nothing to undo", status: 409 };
       m.stamps--; m.lastScan = 0;
+      m.lastVisit = m.prevVisit;
     } else {
       if (m.stamps < card.goal) return { error: "Card is not full yet", status: 409 };
-      m.stamps = 0; m.redeemed++;
+      m.stamps = 0; m.redeemed++; m.lastVisit = Date.now();
     }
     return { member: { ...m } };
   });
