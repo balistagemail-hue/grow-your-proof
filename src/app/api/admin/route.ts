@@ -1,6 +1,6 @@
 // The owner's overview of all businesses. Off unless ADMIN_KEY is set.
 import { timingSafeEqual } from "node:crypto";
-import { fail, publicCard, store } from "@/lib/store";
+import { fail, type Lead, newId, publicCard, store, text } from "@/lib/store";
 
 function isOwner(request: Request) {
   const secret = Buffer.from(process.env.ADMIN_KEY || "");
@@ -12,6 +12,11 @@ function isOwner(request: Request) {
 export async function POST(request: Request) {
   if (!isOwner(request)) return fail("Not found", 404);
   const b = await request.json().catch(() => null);
+  if (typeof b?.removeLead === "string") {
+    await store.deleteLead(b.removeLead);
+    return Response.json({ ok: true });
+  }
+  if (b?.lead) return saveLead(b.lead);
   if (b?.plan !== undefined && !["", "monthly", "yearly"].includes(b.plan)) return fail("Unknown plan");
   let website: string | undefined;
   if (typeof b?.website === "string") {
@@ -26,9 +31,31 @@ export async function POST(request: Request) {
   const next = { ...card };
   if (b.plan !== undefined) next.plan = b.plan || undefined;
   if (typeof b.category === "string") next.category = b.category.slice(0, 40) || undefined;
+  if (typeof b.posterPlaced === "boolean") next.posterPlaced = b.posterPlaced || undefined;
   if (website !== undefined) next.website = website || undefined;
   await store.putCard(next);
   return Response.json({ ok: true, website });
+}
+
+// Adds a lead, or changes the one with the same id.
+async function saveLead(input: Record<string, unknown>) {
+  const old = typeof input.id === "string" ? (await store.listLeads()).find((l) => l.id === input.id) : undefined;
+  const value = (key: keyof Lead, max: number) => (input[key] === undefined ? String(old?.[key] ?? "") : text(input[key], max));
+  const stage = value("stage", 20) || "new";
+  const plan = value("plan", 20);
+  if (!["new", "contacted", "interested"].includes(stage)) return fail("Unknown stage");
+  if (!["", "monthly", "yearly"].includes(plan)) return fail("Unknown plan");
+  const lead: Lead = {
+    id: old?.id ?? newId(), createdAt: old?.createdAt ?? Date.now(),
+    name: value("name", 60), category: value("category", 40), contact: value("contact", 100), note: value("note", 300),
+    stage: stage as Lead["stage"], plan: plan as Lead["plan"],
+  };
+  const follow = value("follow", 10);
+  if (follow && !/^\d{4}-\d{2}-\d{2}$/.test(follow)) return fail("Unknown date");
+  lead.follow = follow || undefined;
+  if (!lead.name) return fail("Give the business a name");
+  await store.putLead(lead);
+  return Response.json({ ok: true, lead });
 }
 
 export async function GET(request: Request) {
@@ -58,8 +85,9 @@ export async function GET(request: Request) {
       returning: people.filter((p) => p.stamps >= 2).length,
       stamps: people.reduce((n, p) => n + p.stamps, 0),
       lastVisit, lost, trialDaysLeft, problems, people,
-      plan: c.plan || "", category: c.category || "", website: c.website || "", card: publicCard(c),
+      plan: c.plan || "", category: c.category || "", website: c.website || "", posterPlaced: !!c.posterPlaced, card: publicCard(c),
     };
   }));
-  return Response.json({ businesses: businesses.sort((a, b) => b.createdAt - a.createdAt) });
+  const leads = (await store.listLeads()).sort((a, b) => b.createdAt - a.createdAt);
+  return Response.json({ businesses: businesses.sort((a, b) => b.createdAt - a.createdAt), leads });
 }

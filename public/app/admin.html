@@ -49,6 +49,18 @@ h2{color:var(--green);font-size:22px;letter-spacing:-.02em}
 .mini{display:flex;justify-content:space-between;text-align:center;margin:14px 0}.mini b{display:block;font-size:22px}.mini span{font-size:13px;color:var(--muted)}
 .site{display:block;margin:12px 0;color:var(--green);font-weight:700;font-size:14px}.muted.site{color:var(--muted);font-weight:500}
 .biz summary{cursor:pointer;font-weight:700;font-size:14px}.biz label{margin-top:14px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.board>div{background:var(--panel);border-radius:18px;padding:12px;min-width:0}
+.board h3{font-size:13px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.lead{background:#fff;border-radius:14px;padding:12px;margin-top:8px;font-size:13px;overflow-wrap:anywhere}
+.lead b{display:block;font-size:14px}.lead span{display:block;color:var(--muted)}
+.lead select,.lead input{margin-top:8px;font-size:13px;padding:8px}
+.lead label{font-size:12px;margin-top:8px}.lead label input{margin-top:4px}
+.lead .check{display:flex;gap:8px;align-items:center}.lead .check input{width:auto;margin:0}
+.lead span.due{color:#b45309;font-weight:700}
+.lead button{background:none;border:0;padding:8px 0 0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12px}
+#addbox summary{cursor:pointer;font-weight:700;color:var(--green)}
+.leadform{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px;align-items:end}
 .att{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding:14px 0}
 #attention{margin:8px 0}
 .mk{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:24px;margin-top:16px;align-items:center}
@@ -56,7 +68,7 @@ h2{color:var(--green);font-size:22px;letter-spacing:-.02em}
 .post img{width:90px}.post b{font-size:25px;line-height:1.15}.post span{font-size:14px;opacity:.8}
 button.wide,#login button{border-radius:999px}
 .err:empty{display:none}
-@media(max-width:900px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side .gyp{margin:0;width:100%}.side button,.side a{width:auto}.wrap{margin-left:0}.band{padding:28px 20px 120px}.grid{grid-template-columns:1fr;padding:0 16px 40px}.one{padding:0 16px 40px}.mk{grid-template-columns:1fr}}
+@media(max-width:900px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side .gyp{margin:0;width:100%}.side button,.side a{width:auto}.wrap{margin-left:0}.band{padding:28px 20px 120px}.grid{grid-template-columns:1fr;padding:0 16px 40px}.one{padding:0 16px 40px}.mk,.board{grid-template-columns:1fr}}
 </style></head>
 <body><main>
   <form class="card hide" id="login" style="max-width:420px;margin:60px auto">
@@ -71,6 +83,7 @@ button.wide,#login button{border-radius:999px}
       <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
       <button type="button" class="on" data-go="top">Dashboard</button>
       <button type="button" data-go="businesses">Businesses</button>
+      <button type="button" data-go="crm">CRM</button>
       <button type="button" data-go="marketing">Marketing</button>
       <a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Payments (Stripe)</a>
       <a href="/" target="_blank">Website</a>
@@ -105,6 +118,22 @@ button.wide,#login button{border-radius:999px}
           <p class="muted">🟢 stamped this week · 🟠 quiet · ⚪ not started</p>
           <div class="chips" id="chips"></div></section>
         <div class="biz" id="list"></div>
+      </div>
+      <div class="one page hide" id="page-crm">
+        <section class="card"><h2>Where is everyone?</h2>
+          <p class="muted">From first contact to paying. Free trial and Paying fill in by themselves.</p>
+          <div class="board" id="board"></div>
+          <details id="addbox"><summary>+ Add a lead</summary>
+            <form id="addlead" class="leadform">
+              <label>Business name<input name="name" required maxlength="60"></label>
+              <label>Type of business<select name="category"></select></label>
+              <label>Contact (email, phone or Instagram)<input name="contact" maxlength="100"></label>
+              <label>Stage<select name="stage"></select></label>
+              <label>Package they want<select name="plan"></select></label>
+              <label>Follow up on<input name="follow" type="date"></label>
+              <label>Note<input name="note" maxlength="300"></label>
+              <button class="wide">Save lead</button>
+            </form></details></section>
       </div>
       <div class="one page hide" id="page-marketing">
         <section class="card"><h2>Marketing</h2>
@@ -151,7 +180,7 @@ $('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwne
       if(!$('page-'+page))page='home';
       document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('hide',p.id!=='page-'+page)});
       document.querySelectorAll('.side [data-go]').forEach(function(x){x.classList.toggle('on',x.dataset.go===page)});
-      $('title').textContent={home:'Hey, Elle!',businesses:'Businesses',marketing:'Marketing'}[page];
+      $('title').textContent={home:'Hey, Elle!',businesses:'Businesses',crm:'CRM',marketing:'Marketing'}[page];
       sessionStorage.setItem('gypPage',page);window.scrollTo(0,0);
     }
     document.querySelectorAll('[data-go]').forEach(function(btn){btn.onclick=function(){go(btn.dataset.go)}});
@@ -207,11 +236,11 @@ $('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwne
         var more=el('details');more.dataset.id=b.id;more.open=!!open[b.id];
         more.append(el('summary','Details and edit'));
         more.append(pick('Type of business',[['','Choose a type']].concat(types.map(function(t){return [t,t]})),b.category,
-          function(v){save(b,{category:v},function(){filter=null;chips();cards()})}));
+          function(v){save(b,{category:v},function(){filter=null;chips();cards();board()})}));
         var web=el('label','Website'),input=el('input');input.value=b.website;input.placeholder='www.example.com';
         input.onchange=function(){save(b,{website:input.value},cards)};web.append(input);more.append(web);
         more.append(pick('Subscription (check in Stripe)',[['','Not paying yet'],['monthly','Monthly · €29'],['yearly','Yearly · €290']],b.plan,
-          function(v){save(b,{plan:v},function(){income();cards()})}));
+          function(v){save(b,{plan:v},function(){income();cards();board()})}));
         more.append(el('p',b.stamps+' stamps · last stamp: '+day(b.lastVisit)+' · started '+day(b.createdAt),'muted'));
         b.problems.forEach(function(t){more.append(el('p','⚠️ '+t,'warn'))});
         var list=el('ul','','people');
@@ -222,11 +251,67 @@ $('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwne
       });
     }
 
+    var leads=r.leads,stages=[['new','New lead'],['contacted','Contacted'],['interested','Interested']],
+        plans=[['','Not chosen yet'],['monthly','Monthly · €29'],['yearly','Yearly · €290']];
+    function fill(sel,options){options.forEach(function(o){var op=el('option',o[1]);op.value=o[0];sel.append(op)})}
+    var form=$('addlead');
+    fill(form.category,[['','Choose a type']].concat(types.map(function(t){return [t,t]})));
+    fill(form.stage,stages);fill(form.plan,plans);
+    function sendLead(body,done){
+      api('/api/admin',{method:'POST',key:key,body:body}).then(done).catch(function(x){alert(x.message);board()});
+    }
+    form.onsubmit=function(e){e.preventDefault();
+      sendLead({lead:Object.fromEntries(new FormData(form))},function(res){
+        leads.unshift(res.lead);form.reset();$('addbox').open=false;board()});
+    };
+    function wanted(p){return p==='monthly'?'Wants monthly':p==='yearly'?'Wants yearly':'No package chosen yet'}
+    function column(title,count){
+      var col=el('div');col.append(el('h3',title+' · '+count));$('board').append(col);return col;
+    }
+    function tile(name,lines){
+      var box=el('div','','lead');box.append(el('b',name));
+      lines.forEach(function(t){if(t)box.append(el('span',t))});return box;
+    }
+    var today=new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
+    function due(l){return l.follow&&l.follow<=today}
+    function board(){
+      $('board').textContent='';
+      stages.forEach(function(s){
+        var mine=leads.filter(function(l){return l.stage===s[0]}),col=column(s[1],mine.length);
+        mine.forEach(function(l){
+          var signed=all.some(function(b){return b.business.toLowerCase()===l.name.toLowerCase()});
+          var box=tile(l.name,[l.category,l.contact,wanted(l.plan),l.note,signed?'✅ Has made a card, you can remove this lead':'']);
+          if(due(l))box.append(el('span','⏰ Follow up now','due'));
+          var when=el('label','Follow up on'),date=el('input');date.type='date';date.value=l.follow||'';
+          date.onchange=function(){sendLead({lead:{id:l.id,follow:date.value}},function(res){l.follow=res.lead.follow;board()})};
+          when.append(date);
+          var move=el('select');move.setAttribute('aria-label','Stage of '+l.name);fill(move,stages);move.value=l.stage;
+          move.onchange=function(){sendLead({lead:{id:l.id,stage:move.value}},function(res){Object.assign(l,res.lead);board()})};
+          var pack=el('select');pack.setAttribute('aria-label','Package for '+l.name);fill(pack,plans);pack.value=l.plan;
+          pack.onchange=function(){sendLead({lead:{id:l.id,plan:pack.value}},function(res){Object.assign(l,res.lead);board()})};
+          var del=el('button','Remove');del.type='button';
+          del.onclick=function(){if(confirm('Remove the lead '+l.name+'?'))sendLead({removeLead:l.id},function(){leads.splice(leads.indexOf(l),1);board()})};
+          box.append(move,pack,when,del);col.append(box);
+        });
+      });
+      [['Free trial',function(b){return !b.plan&&b.trialDaysLeft},function(b){return b.trialDaysLeft+' days left'}],
+       ['Trial over, not paying',function(b){return !b.plan&&!b.trialDaysLeft},function(b){return 'Started '+day(b.createdAt)}],
+       ['Paying',function(b){return b.plan},planName]].forEach(function(c){
+        var mine=all.filter(c[1]),col=column(c[0],mine.length);
+        mine.forEach(function(b){
+          var box=tile(b.business,[b.category,c[2](b)]),check=el('label','','check'),tick=el('input');
+          tick.type='checkbox';tick.checked=b.posterPlaced;
+          tick.onchange=function(){save(b,{posterPlaced:tick.checked},board)};
+          check.append(tick,'QR poster placed');box.append(check);col.append(box);
+        });
+      });
+    }
     all.forEach(function(b){if(b.lastVisit>week)good++;total+=b.customers});
-    var bad=all.filter(function(b){return b.problems.length});
-    if(!bad.length)$('attention').append(el('p','Everything looks fine.','muted'));
+    var bad=all.filter(function(b){return b.problems.length}),chase=leads.filter(due);
+    chase.forEach(function(l){var row=el('div','','att');row.append(el('b','⏰ '+l.name),el('span','Follow up: '+(l.note||l.contact||'get in touch'),'muted'));$('attention').append(row)});
+    if(!bad.length&&!chase.length)$('attention').append(el('p','Everything looks fine.','muted'));
     bad.forEach(function(b){var row=el('div','','att');row.append(el('b',dot(b)+b.business),el('span',b.problems.join(' · '),'muted'));$('attention').append(row)});
-    income();chips();cards();go(sessionStorage.getItem('gypPage')||'home');
+    income();chips();cards();board();go(sessionStorage.getItem('gypPage')||'home');
     $('t1').textContent=all.length;$('t4').textContent=total;$('t2').textContent=good;$('t3').textContent=all.length-good;
   }catch(x){
     if(x.message==='Not found'){localStorage.removeItem('gypOwner');$('err').textContent='That code is not right. Try again.'}

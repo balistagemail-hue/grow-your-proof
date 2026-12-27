@@ -14,6 +14,7 @@ export type Card = {
   plan?: "monthly" | "yearly"; // set by the owner after payment in Stripe
   walletErrorAt?: number; // last time Google Wallet could not be updated
   category?: string; website?: string; // noted by the owner for their overview
+  posterPlaced?: boolean; // the QR poster is at their counter
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;
@@ -21,6 +22,13 @@ export type Member = {
   lastScan: number; createdAt: number;
   // Last day at the shop, and the one before it so "undo" can put it back.
   lastVisit?: number; prevVisit?: number;
+};
+
+// A business the owner is talking to that has no card yet.
+export type Lead = {
+  id: string; name: string; category: string; contact: string; note: string;
+  stage: "new" | "contacted" | "interested"; plan: "" | "monthly" | "yearly"; createdAt: number;
+  follow?: string; // day to get back to them, YYYY-MM-DD
 };
 
 export const newId = (bytes = 9) => randomBytes(bytes).toString("base64url");
@@ -35,6 +43,9 @@ type Store = {
   // Applies fn to the latest version, so two scans never overwrite each other.
   changeMember<T>(token: string, fn: (m: Member) => T): Promise<T | null>;
   deleteMember(token: string): Promise<void>;
+  listLeads(): Promise<Lead[]>;
+  putLead(lead: Lead): Promise<void>;
+  deleteLead(id: string): Promise<void>;
 };
 
 function postgres(url: string): Store {
@@ -44,6 +55,7 @@ function postgres(url: string): Store {
     await sql`CREATE TABLE IF NOT EXISTS stamp_cards (id text PRIMARY KEY, data jsonb NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS stamp_members (token text PRIMARY KEY, card_id text NOT NULL, version int NOT NULL DEFAULT 0, data jsonb NOT NULL)`;
     await sql`CREATE INDEX IF NOT EXISTS stamp_members_card ON stamp_members (card_id)`;
+    await sql`CREATE TABLE IF NOT EXISTS stamp_leads (id text PRIMARY KEY, data jsonb NOT NULL)`;
   })().catch((e) => { ready = null; throw e; }));
   return {
     async getCard(id) {
@@ -92,11 +104,25 @@ function postgres(url: string): Store {
       await init();
       await sql`DELETE FROM stamp_members WHERE token = ${token}`;
     },
+    async listLeads() {
+      await init();
+      const rows = await sql`SELECT data FROM stamp_leads`;
+      return rows.map((r) => r.data as Lead);
+    },
+    async putLead(l) {
+      await init();
+      await sql`INSERT INTO stamp_leads (id, data) VALUES (${l.id}, ${JSON.stringify(l)})
+        ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`;
+    },
+    async deleteLead(id) {
+      await init();
+      await sql`DELETE FROM stamp_leads WHERE id = ${id}`;
+    },
   };
 }
 
 function localFile(): Store {
-  type Data = { cards: Record<string, Card>; members: Record<string, Member> };
+  type Data = { cards: Record<string, Card>; members: Record<string, Member>; leads?: Record<string, Lead> };
   const FILE = path.join(process.cwd(), ".data", "store.json");
   let queue: Promise<unknown> = Promise.resolve();
   async function read(): Promise<Data> {
@@ -129,6 +155,9 @@ function localFile(): Store {
     addMember: (m) => update((d) => { d.members[m.token] = m; }),
     changeMember: (t, fn) => update((d) => (d.members[t] ? fn(d.members[t]) : null)),
     deleteMember: (t) => update((d) => { delete d.members[t]; }),
+    listLeads: async () => Object.values((await read()).leads ?? {}),
+    putLead: (l) => update((d) => { (d.leads ??= {})[l.id] = l; }),
+    deleteLead: (id) => update((d) => { delete d.leads?.[id]; }),
   };
 }
 
