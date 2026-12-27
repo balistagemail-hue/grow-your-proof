@@ -6,41 +6,103 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="/logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/app/app.css">
 <title>All businesses | Grow Your Proof</title>
 <style>
-main{max-width:1100px}
-.post{border-radius:18px;background:#14231a;color:#fff;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px}
-.post img{width:90px}.post b{font-size:26px;line-height:1.15}.post span{font-size:14px;opacity:.8}
-.cap{font-size:14px;margin-top:12px}
+:root{--soft:#dcf2e3;--mid:#bfe5cb;--panel:#f4faf6}
+body{background:var(--panel);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+main{max-width:none;padding:0}
+h2{color:var(--green);font-size:22px;letter-spacing:-.02em}
+.side{position:fixed;inset:0 auto 0 0;width:250px;background:#fff;border-right:1px solid var(--line);padding:24px 18px;display:flex;flex-direction:column;gap:4px}
+.side .gyp{flex-direction:row;gap:10px;margin:0 0 26px;padding:0 8px}.side .gyp span{width:44px}
+.side button,.side a{display:block;width:100%;text-align:left;background:none;border:0;border-radius:16px;padding:12px 16px;font:500 15px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--muted);text-decoration:none;cursor:pointer}
+.side button:hover,.side a:hover{background:var(--panel);color:var(--green)}
+.side button.on{background:var(--soft);color:var(--green);font-weight:700}
+.side .out{margin-top:auto;text-decoration:underline;font-size:14px}
+.wrap{margin-left:250px}
+.band{background:var(--soft);padding:44px 40px 140px}
+.band .in,.grid{max-width:1200px;margin:0 auto}
+.band .in{display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:flex-end}
+.who{display:flex;gap:16px;align-items:center}
+.who i{width:64px;height:64px;border-radius:50%;background:var(--mid);display:grid;place-items:center;font:800 26px 'Plus Jakarta Sans',sans-serif;color:var(--green)}
+.who h1{font-size:30px;color:var(--green);margin:0}
+.nums{display:flex;flex-wrap:wrap;gap:8px 0}
+.nums div{padding:0 22px;text-align:right;border-left:1px solid var(--mid)}.nums div:first-child{border:0}
+.nums small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nums b{font-size:26px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:24px;margin-top:-100px;padding:0 40px 48px;max-width:1280px;align-items:start}
+.col{display:grid;gap:24px;min-width:0}
+.card{background:#fff;border-radius:28px;padding:28px;box-shadow:0 1px 3px rgba(20,35,26,.06)}
+.money{background:var(--green);color:#fff;box-shadow:0 18px 30px rgba(24,121,63,.22)}
+.money p{font-size:14px}.money .big{font-size:38px;margin:10px 0 16px}
+.money #split{border-top:1px solid rgba(255,255,255,.3);padding-top:12px}
+.links{padding:12px}
+.links a,.links button{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-radius:16px;padding:12px 16px;font:500 14px 'Plus Jakarta Sans',sans-serif;color:var(--ink);text-decoration:none;cursor:pointer}
+.links a:hover,.links button:hover{background:var(--panel)}
+#list details{border-top:1px solid var(--line);padding:16px 0}
+#list label{margin-top:14px}
 details .pass{max-width:300px;margin:12px 0}
+.mk{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:24px;margin-top:16px;align-items:center}
+.post{border-radius:22px;background:#14231a;color:#fff;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px}
+.post img{width:90px}.post b{font-size:25px;line-height:1.15}.post span{font-size:14px;opacity:.8}
+button.wide,#login button{border-radius:999px}
+.err:empty{display:none}
+@media(max-width:900px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side .gyp{margin:0;width:100%}.side button,.side a{width:auto}.wrap{margin-left:0}.band{padding:28px 20px 120px}.grid{grid-template-columns:1fr;padding:0 16px 40px}.mk{grid-template-columns:1fr}}
 </style></head>
 <body><main>
-  <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
-  <h1>Your businesses</h1>
-  <p class="err" id="err" role="alert"></p>
-  <form class="box hide" id="login" style="max-width:420px;margin:16px auto">
+  <form class="card hide" id="login" style="max-width:420px;margin:60px auto">
+    <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
     <label>Your secret code<input id="code" type="password" autocomplete="current-password" required></label>
     <button class="wide">Open my overview</button>
     <p class="muted" style="margin-top:10px">This browser remembers it. Only do this on your own computer.</p>
   </form>
-  <div class="cols hide" id="all"><div>
-  <div class="box"><h2>Expected income per month</h2>
-    <p class="big" id="money">€0</p><p class="muted" id="split"></p></div>
-  <div class="box"><div class="stats four">
-    <div><b id="t1">0</b>businesses</div><div><b id="t4">0</b>their customers</div><div><b id="t2">0</b>doing well</div><div><b id="t3">0</b>need attention</div></div></div>
-  <p class="muted" style="margin-top:16px">🟢 stamped this week · 🟠 quiet · ⚪ not started. Tap a business for details. Who has paid is shown in Stripe.</p>
-  <div id="list"></div>
+  <p class="err" id="err" role="alert" style="text-align:center"></p>
+  <div class="hide" id="all">
+    <nav class="side">
+      <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
+      <button type="button" class="on" data-go="top">Dashboard</button>
+      <button type="button" data-go="businesses">Businesses</button>
+      <button type="button" data-go="marketing">Marketing</button>
+      <a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Payments (Stripe)</a>
+      <a href="/" target="_blank">Website</a>
+      <button type="button" class="out" id="logout">Log out</button>
+    </nav>
+    <div class="wrap">
+      <div class="band" id="top"><div class="in">
+        <div class="who"><i>E</i><div><h1>Hey, Elle!</h1><p class="muted" id="today"></p></div></div>
+        <div class="nums">
+          <div><small>Businesses</small><b id="t1">0</b></div>
+          <div><small>Their customers</small><b id="t4">0</b></div>
+          <div><small>Doing well</small><b id="t2">0</b></div>
+          <div><small>Need attention</small><b id="t3">0</b></div>
+        </div>
+      </div></div>
+      <div class="grid">
+        <div class="col">
+          <div class="card money"><p>Expected income per month</p><p class="big" id="money">€0</p><p id="split"></p></div>
+          <div class="card links">
+            <a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Check payments <span>↗</span></a>
+            <a href="/app/dashboard.html" target="_blank">Add a business <span>↗</span></a>
+            <button type="button" data-go="marketing">Make a post <span>↓</span></button>
+          </div>
+        </div>
+        <div class="col">
+          <section class="card" id="businesses"><h2>Your businesses</h2>
+            <p class="muted">🟢 stamped this week · 🟠 quiet · ⚪ not started. Tap a business for details.</p>
+            <div id="list"></div></section>
+          <section class="card" id="marketing"><h2>Marketing</h2>
+            <div class="mk">
+              <div class="post"><img src="/tree-cut.png" alt=""><b>More regulars.<br>One stamp at a time.</b>
+                <span>Digital stamp cards · 7 days free<br>growyourproof.com</span></div>
+              <div><p class="muted" style="margin-bottom:10px">Screenshot the picture and copy the text for Instagram.</p>
+                <p id="cap">Still handing out paper stamp cards? Your customers keep ours on their phone. No app, no till connection. Try it free for 7 days: growyourproof.com</p>
+                <button type="button" class="wide" id="copy">Copy text</button></div>
+            </div></section>
+        </div>
+      </div>
+    </div>
   </div>
-  <aside class="box">
-    <h2>Marketing</h2>
-    <p class="muted" style="margin-bottom:12px">Your post for Instagram. Take a screenshot to use it.</p>
-    <div class="post"><img src="/tree-cut.png" alt=""><b>More regulars.<br>One stamp at a time.</b>
-      <span>Digital stamp cards · 7 days free<br>growyourproof.com</span></div>
-    <p class="cap" id="cap">Still handing out paper stamp cards? Your customers keep ours on their phone. No app, no till connection. Try it free for 7 days: growyourproof.com</p>
-    <button type="button" class="wide" id="copy">Copy text</button>
-  </aside></div>
 </main>
 <script src="/app/common.js"></script>
 <script>
@@ -51,6 +113,13 @@ $('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwne
   var key=localStorage.getItem('gypOwner');
   if(!key){$('login').classList.remove('hide');return}
   try{
+    $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    // Buttons scroll instead of using "#" links, because "#" carries the secret code.
+    document.querySelectorAll('[data-go]').forEach(function(btn){btn.onclick=function(){
+      $(btn.dataset.go).scrollIntoView({behavior:'smooth'});
+      document.querySelectorAll('.side [data-go]').forEach(function(x){x.classList.toggle('on',x.dataset.go===btn.dataset.go)});
+    }});
+    $('logout').onclick=function(){localStorage.removeItem('gypOwner');location.reload()};
     $('copy').onclick=function(){var b=this;navigator.clipboard.writeText($('cap').textContent).then(function(){b.textContent='Copied ✓'})};
     // The key stays after "#", so it is never sent in a URL to the server.
     var r=await api('/api/admin',{key:key}),week=Date.now()-7*864e5,good=0,total=0;
@@ -68,7 +137,7 @@ $('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwne
     income();
     r.businesses.forEach(function(b){
       var ok=b.lastVisit>week;if(ok)good++;total+=b.customers;
-      var box=el('details','','box'),head=el('summary');
+      var box=el('details'),head=el('summary');
       head.append(el('b',(ok?'🟢 ':b.stamps?'🟠 ':'⚪ ')+b.business),
         el('span',b.customers+' customers · '+b.returning+' came back · '+b.lost+' gone quiet','muted'));
       box.append(head,el('p',b.stamps+' stamps · last stamp: '+day(b.lastVisit)+' · '+
