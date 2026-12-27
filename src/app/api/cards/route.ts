@@ -1,0 +1,22 @@
+import { fail, newId, store, text, type Card } from "@/lib/store";
+
+const HEX = /^#[0-9a-f]{6}$/i;
+const LOGO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+
+export async function POST(request: Request) {
+  const b = await request.json().catch(() => null);
+  if (!b) return fail("Invalid request");
+  const business = text(b.business, 40);
+  const reward = text(b.reward, 60);
+  const goal = Number(b.goal);
+  if (!business || !reward) return fail("Business name and reward are required");
+  if (!Number.isInteger(goal) || goal < 5 || goal > 12) return fail("Choose 5 to 12 stamps");
+  if (![b.bg, b.fg, b.accent].every((c) => typeof c === "string" && HEX.test(c))) return fail("Invalid colour");
+  const logo = typeof b.logo === "string" && b.logo.length < 150_000 && LOGO.test(b.logo) ? b.logo : "";
+  const card: Card = {
+    id: newId(), adminKey: newId(24), business, reward, goal,
+    bg: b.bg, fg: b.fg, accent: b.accent, logo, createdAt: Date.now(),
+  };
+  await store.putCard(card);
+  return Response.json({ id: card.id, adminKey: card.adminKey }, { status: 201 });
+}

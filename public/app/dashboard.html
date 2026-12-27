@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="/app/app.css">
+<title>Your stamp card | Grow Your Proof</title></head>
+<body><main>
+  <h1 id="title">Design your card</h1>
+  <p class="muted" id="intro">Your customers see exactly what is in the preview.</p>
+  <div class="cols">
+    <div>
+      <form class="box" id="form">
+        <label>Business name<input name="business" maxlength="40" required></label>
+        <label>Reward<input name="reward" maxlength="60" placeholder="Free coffee" required></label>
+        <label>Stamps needed<input name="goal" type="number" min="5" max="12" value="10" required></label>
+        <div class="row3">
+          <label>Card<input name="bg" type="color" value="#14231a"></label>
+          <label>Text<input name="fg" type="color" value="#f2f7f3"></label>
+          <label>Stamps<input name="accent" type="color" value="#3fbf72"></label>
+        </div>
+        <label>Logo (optional)<input id="logo" type="file" accept="image/png,image/jpeg"></label>
+        <button class="wide">Create my card</button>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+      <div id="manage" class="hide">
+        <div class="box" id="poster">
+          <h2 id="pname"></h2>
+          <p>Scan to get your stamp card</p>
+          <div class="qr" id="qr"></div>
+          <p class="muted" id="preward"></p>
+          <button type="button" class="wide" onclick="print()">Print poster</button>
+          <button type="button" class="ghost wide" id="copyjoin">Copy sign-up link</button>
+        </div>
+        <div class="box"><h2>Overview</h2><div class="stats">
+          <div><b id="s1">0</b>customers</div><div><b id="s2">0</b>stamps</div><div><b id="s3">0</b>rewards</div></div></div>
+        <div class="box">
+          <h2>Scanner</h2>
+          <p class="muted">Open the scanner on the phone you use at the counter. Keep your links private: anyone with them can give stamps.</p>
+          <a class="btn wide" id="scan">Open scanner</a>
+          <button type="button" class="ghost wide" id="copyadmin">Copy my private dashboard link</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px"><div id="preview"></div></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="/app/common.js"></script>
+<script>
+var form=$('form'),logo='';
+function current(){var f=form.elements;return{business:f.business.value,reward:f.reward.value,goal:Math.min(12,Math.max(5,+f.goal.value||10)),bg:f.bg.value,fg:f.fg.value,accent:f.accent.value,logo:logo}}
+form.addEventListener('input',function(){drawPass($('preview'),current())});
+$('logo').onchange=function(){
+  var file=this.files[0];if(!file)return;var img=new Image();
+  img.onload=function(){var c=document.createElement('canvas');c.width=c.height=128;var s=Math.min(img.width,img.height);
+    c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);logo=c.toDataURL('image/png');URL.revokeObjectURL(img.src);drawPass($('preview'),current())};
+  img.src=URL.createObjectURL(file);
+};
+form.onsubmit=async function(e){
+  e.preventDefault();$('err').textContent='';
+  try{var r=await api('/api/cards',{method:'POST',body:current()});
+    // The key stays after "#", so it is never sent in a URL to the server.
+    location.hash=r.id+'.'+r.adminKey;manage()}catch(x){$('err').textContent=x.message}
+};
+function copy(btn,value){navigator.clipboard.writeText(value).then(function(){btn.textContent='Copied ✓'})}
+async function manage(){
+  var p=location.hash.slice(1).split('.'),id=p[0],key=p[1];if(!key)return;
+  try{var r=await api('/api/cards/'+encodeURIComponent(id),{key:key});
+    if(!r.stats)throw new Error('This dashboard link is not valid');
+    $('title').textContent='Your dashboard';$('intro').textContent='Print the poster and start stamping.';
+    form.classList.add('hide');$('manage').classList.remove('hide');drawPass($('preview'),r.card);
+    var join=location.origin+'/app/join.html?c='+r.card.id;
+    $('pname').textContent=r.card.business;$('preward').textContent=r.card.goal+' stamps = '+r.card.reward;drawQr($('qr'),join);
+    $('s1').textContent=r.stats.customers;$('s2').textContent=r.stats.stamps;$('s3').textContent=r.stats.rewards;
+    $('scan').href='/app/scan.html#'+id+'.'+key;
+    $('copyjoin').onclick=function(){copy(this,join)};$('copyadmin').onclick=function(){copy(this,location.href)};
+  }catch(x){$('err').textContent=x.message}
+}
+drawPass($('preview'),current());manage();
+</script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="/app/app.css">
+<title>Get your stamp card</title></head>
+<body><main class="narrow">
+  <div id="preview"></div>
+  <form class="box hide" id="form">
+    <h2>Get your stamp card</h2>
+    <label>Name<input name="name" autocomplete="name" maxlength="60" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+    <label class="check"><input type="checkbox" name="consent" required><span>I agree that this business stores my name, email and stamps to run my card. I can delete them at any time.</span></label>
+    <label class="check"><input type="checkbox" name="marketing"><span>Send me news and offers (optional)</span></label>
+    <button class="wide">Get my card</button>
+  </form>
+  <p class="err" id="err" role="alert"></p>
+</main>
+<script src="/app/common.js"></script>
+<script>
+var id=new URLSearchParams(location.search).get('c')||'',form=$('form');
+api('/api/cards/'+encodeURIComponent(id)).then(function(r){drawPass($('preview'),r.card,{stamps:0,name:'You'});form.classList.remove('hide')}).catch(function(x){$('err').textContent=x.message});
+form.onsubmit=async function(e){
+  e.preventDefault();var f=form.elements;$('err').textContent='';
+  try{var r=await api('/api/cards/'+encodeURIComponent(id)+'/join',{method:'POST',body:{name:f.name.value,email:f.email.value,consent:f.consent.checked,marketing:f.marketing.checked}});
+    location.href='/app/card.html#'+r.token}catch(x){$('err').textContent=x.message}
+};
+</script></body></html>

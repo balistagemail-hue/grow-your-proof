@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="/app/app.css">
+<title>Scanner | Grow Your Proof</title></head>
+<body><main class="narrow">
+  <h1>Scanner</h1>
+  <p class="muted">Point the camera at the customer's QR code.</p>
+  <div class="box"><video id="video" playsinline muted></video><button type="button" class="wide" id="start">Start camera</button>
+    <form id="manual" style="margin-top:14px"><label>Or type the card code<input id="code" autocomplete="off"></label><button class="ghost wide">Look up and stamp</button></form></div>
+  <div class="box hide" id="result">
+    <h2 id="who"></h2><p id="status"></p>
+    <button type="button" class="wide hide" id="redeem">Reward given</button>
+    <button type="button" class="ghost wide" id="undo">Undo stamp</button>
+    <button type="button" class="ghost wide" id="next">Scan next customer</button>
+  </div>
+  <p class="err" id="err" role="alert"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="/app/common.js"></script>
+<script>
+var key=location.hash.slice(1).split('.')[1],video=$('video'),busy=false,token='';
+if(!key)$('err').textContent='Open the scanner from your dashboard.';
+async function send(t,action){
+  $('err').textContent='';
+  try{var r=await api('/api/scan',{method:'POST',key:key,body:{token:t,action:action}});
+    token=t;var full=r.stamps>=r.goal;$('result').classList.remove('hide');
+    $('who').textContent=r.name+' · '+r.stamps+'/'+r.goal;
+    $('status').textContent=action==='redeem'?'Reward redeemed. New card started.':full?'Full! Give them: '+r.reward:(action==='undo'?'Stamp removed.':'Stamp added.');
+    $('redeem').classList.toggle('hide',!full);$('undo').classList.toggle('hide',r.stamps===0);
+    if(r.walletWarning)$('err').textContent=r.walletWarning;
+  }catch(x){$('err').textContent=x.message;
+    // A full card must still be redeemable after a new scan.
+    if(/redeem/.test(x.message)){token=t;$('result').classList.remove('hide');$('who').textContent='Full card';$('status').textContent='';$('redeem').classList.remove('hide')}}
+}
+$('redeem').onclick=function(){send(token,'redeem')};
+$('undo').onclick=function(){send(token,'undo')};
+$('next').onclick=function(){$('result').classList.add('hide');$('err').textContent='';busy=false};
+$('manual').onsubmit=function(e){e.preventDefault();busy=true;send($('code').value.trim(),'add')};
+$('start').onclick=async function(){
+  try{video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});await video.play();this.classList.add('hide');tick()}
+  catch(x){$('err').textContent='Camera not available. It needs permission and a secure (https) address.'}
+};
+var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+function tick(){
+  if(!busy&&video.videoWidth&&window.jsQR){canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0);
+    var q=jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
+    if(q&&q.data){busy=true;send(q.data,'add')}}
+  requestAnimationFrame(tick);
+}
+</script></body></html>

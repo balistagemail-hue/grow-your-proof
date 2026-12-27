@@ -1,0 +1,128 @@
+// Storage for the stamp card app.
+// With DATABASE_URL / POSTGRES_URL (Vercel + Neon) data lives in Postgres.
+// Without it, local development uses .data/store.json.
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { randomBytes } from "node:crypto";
+import { neon } from "@neondatabase/serverless";
+
+export type Card = {
+  id: string; adminKey: string; business: string; reward: string; goal: number;
+  bg: string; fg: string; accent: string; logo: string; createdAt: number;
+};
+export type Member = {
+  token: string; cardId: string; name: string; email: string;
+  stamps: number; redeemed: number; marketing: boolean;
+  lastScan: number; createdAt: number;
+};
+
+export const newId = (bytes = 9) => randomBytes(bytes).toString("base64url");
+
+type Store = {
+  getCard(id: string): Promise<Card | null>;
+  putCard(card: Card): Promise<void>;
+  getMember(token: string): Promise<Member | null>;
+  listMembers(cardId: string): Promise<Member[]>;
+  addMember(member: Member): Promise<void>;
+  // Applies fn to the latest version, so two scans never overwrite each other.
+  changeMember<T>(token: string, fn: (m: Member) => T): Promise<T | null>;
+  deleteMember(token: string): Promise<void>;
+};
+
+function postgres(url: string): Store {
+  const sql = neon(url);
+  let ready: Promise<unknown> | null = null;
+  const init = () => (ready ??= (async () => {
+    await sql`CREATE TABLE IF NOT EXISTS stamp_cards (id text PRIMARY KEY, data jsonb NOT NULL)`;
+    await sql`CREATE TABLE IF NOT EXISTS stamp_members (token text PRIMARY KEY, card_id text NOT NULL, version int NOT NULL DEFAULT 0, data jsonb NOT NULL)`;
+    await sql`CREATE INDEX IF NOT EXISTS stamp_members_card ON stamp_members (card_id)`;
+  })().catch((e) => { ready = null; throw e; }));
+  return {
+    async getCard(id) {
+      await init();
+      const [row] = await sql`SELECT data FROM stamp_cards WHERE id = ${id}`;
+      return (row?.data as Card) ?? null;
+    },
+    async putCard(c) {
+      await init();
+      await sql`INSERT INTO stamp_cards (id, data) VALUES (${c.id}, ${JSON.stringify(c)})`;
+    },
+    async getMember(token) {
+      await init();
+      const [row] = await sql`SELECT data FROM stamp_members WHERE token = ${token}`;
+      return (row?.data as Member) ?? null;
+    },
+    async listMembers(cardId) {
+      await init();
+      const rows = await sql`SELECT data FROM stamp_members WHERE card_id = ${cardId}`;
+      return rows.map((r) => r.data as Member);
+    },
+    async addMember(m) {
+      await init();
+      await sql`INSERT INTO stamp_members (token, card_id, data) VALUES (${m.token}, ${m.cardId}, ${JSON.stringify(m)})`;
+    },
+    async changeMember(token, fn) {
+      await init();
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const [row] = await sql`SELECT data, version FROM stamp_members WHERE token = ${token}`;
+        if (!row) return null;
+        const m = row.data as Member;
+        const result = fn(m);
+        const saved = await sql`UPDATE stamp_members SET data = ${JSON.stringify(m)}, version = version + 1
+          WHERE token = ${token} AND version = ${row.version} RETURNING token`;
+        if (saved.length) return result;
+      }
+      throw new Error("Card is busy, try again");
+    },
+    async deleteMember(token) {
+      await init();
+      await sql`DELETE FROM stamp_members WHERE token = ${token}`;
+    },
+  };
+}
+
+function localFile(): Store {
+  type Data = { cards: Record<string, Card>; members: Record<string, Member> };
+  const FILE = path.join(process.cwd(), ".data", "store.json");
+  let queue: Promise<unknown> = Promise.resolve();
+  async function read(): Promise<Data> {
+    if (process.env.VERCEL) throw new Error("No database configured");
+    try {
+      return JSON.parse(await fs.readFile(FILE, "utf8"));
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return { cards: {}, members: {} };
+      throw e;
+    }
+  }
+  function update<T>(fn: (data: Data) => T): Promise<T> {
+    const run = queue.then(async () => {
+      const data = await read();
+      const result = fn(data);
+      await fs.mkdir(path.dirname(FILE), { recursive: true });
+      await fs.writeFile(FILE + ".tmp", JSON.stringify(data));
+      await fs.rename(FILE + ".tmp", FILE);
+      return result;
+    });
+    queue = run.catch(() => {});
+    return run;
+  }
+  return {
+    getCard: async (id) => (await read()).cards[id] ?? null,
+    putCard: (c) => update((d) => { d.cards[c.id] = c; }),
+    getMember: async (t) => (await read()).members[t] ?? null,
+    listMembers: async (id) => Object.values((await read()).members).filter((m) => m.cardId === id),
+    addMember: (m) => update((d) => { d.members[m.token] = m; }),
+    changeMember: (t, fn) => update((d) => (d.members[t] ? fn(d.members[t]) : null)),
+    deleteMember: (t) => update((d) => { delete d.members[t]; }),
+  };
+}
+
+const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+export const store: Store = url ? postgres(url) : localFile();
+
+export const publicCard = (c: Card) => ({
+  id: c.id, business: c.business, reward: c.reward, goal: c.goal,
+  bg: c.bg, fg: c.fg, accent: c.accent, logo: c.logo,
+});
+export const fail = (error: string, status = 400) => Response.json({ error }, { status });
+export const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
