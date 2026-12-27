@@ -100,6 +100,7 @@ button:disabled,.btn.off{opacity:.45;pointer-events:none}
       <div class="grid page" id="page-home">
         <div class="col">
           <div class="card money"><p>Estimated revenue</p><p class="big" id="rev">€0</p><p id="revnote"></p></div>
+          <a class="btn wide" id="scanbig" target="_blank" rel="noopener" style="margin:0;padding:18px;font-size:18px">📷 Scan a customer</a>
           <div class="card links">
             <button type="button" data-go="poster">Print my poster <span>→</span></button>
             <button type="button" data-go="giveaway">Pick a winner <span>→</span></button>
@@ -236,14 +237,14 @@ async function manage(){
     var ref='?client_reference_id='+encodeURIComponent(id);
     $('paym').href='https://buy.stripe.com/fZu8wObqYbUVd6K6AIew800'+ref;
     $('payy').href='https://buy.stripe.com/4gMeVcdz6aQR3wagbiew801'+ref;
-    $('scan').href='/app/scan.html#'+id+'.'+key;
+    $('scan').href=$('scanbig').href='/app/scan.html#'+id+'.'+key;
     $('copyjoin').onclick=function(){copy(this,join)};$('copyadmin').onclick=function(){copy(this,location.href)};
     if(view){
       $('viewing').textContent='You are looking at what '+r.card.business+' sees. Changes are switched off.';
       $('viewing').classList.remove('hide');
       ['spend','loc','copyadmin'].forEach(function(n){$(n).disabled=true});
       ['paym','payy'].forEach(function(n){$(n).removeAttribute('href');$(n).classList.add('off')});
-      $('scan').classList.add('hide');
+      $('scan').classList.add('hide');$('scanbig').removeAttribute('href');$('scanbig').classList.add('off');
     }
   }catch(x){$('signup').classList.remove('hide');$('err').textContent=x.message}
 }
