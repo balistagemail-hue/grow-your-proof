@@ -13,6 +13,7 @@ export type Card = {
   spend?: number; // average euros per visit, filled in by the business
   plan?: "monthly" | "yearly"; // set by the owner after payment in Stripe
   walletErrorAt?: number; // last time Google Wallet could not be updated
+  category?: string; website?: string; // noted by the owner for their overview
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;

@@ -8,15 +8,27 @@ function isOwner(request: Request) {
   return secret.length > 0 && given.length === secret.length && timingSafeEqual(given, secret);
 }
 
-// The owner notes which subscription a business pays for.
+// The owner notes a business's subscription, type and website.
 export async function POST(request: Request) {
   if (!isOwner(request)) return fail("Not found", 404);
   const b = await request.json().catch(() => null);
-  if (!["", "monthly", "yearly"].includes(b?.plan)) return fail("Unknown plan");
+  if (b?.plan !== undefined && !["", "monthly", "yearly"].includes(b.plan)) return fail("Unknown plan");
+  let website: string | undefined;
+  if (typeof b?.website === "string") {
+    const text = b.website.trim();
+    // Only web addresses, so the link in the overview is safe to click.
+    const url = text ? URL.parse(/^https?:\/\//i.test(text) ? text : "https://" + text) : null;
+    if (text && (!url || !url.hostname.includes(".") || text.length > 200)) return fail("That is not a website address");
+    website = url?.href ?? "";
+  }
   const card = typeof b.id === "string" ? await store.getCard(b.id) : null;
   if (!card) return fail("Card not found", 404);
-  await store.putCard({ ...card, plan: b.plan || undefined });
-  return Response.json({ ok: true });
+  const next = { ...card };
+  if (b.plan !== undefined) next.plan = b.plan || undefined;
+  if (typeof b.category === "string") next.category = b.category.slice(0, 40) || undefined;
+  if (website !== undefined) next.website = website || undefined;
+  await store.putCard(next);
+  return Response.json({ ok: true, website });
 }
 
 export async function GET(request: Request) {
@@ -46,7 +58,7 @@ export async function GET(request: Request) {
       returning: people.filter((p) => p.stamps >= 2).length,
       stamps: people.reduce((n, p) => n + p.stamps, 0),
       lastVisit, lost, trialDaysLeft, problems, people,
-      plan: c.plan || "", card: publicCard(c),
+      plan: c.plan || "", category: c.category || "", website: c.website || "", card: publicCard(c),
     };
   }));
   return Response.json({ businesses: businesses.sort((a, b) => b.createdAt - a.createdAt) });

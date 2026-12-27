@@ -40,15 +40,23 @@ h2{color:var(--green);font-size:22px;letter-spacing:-.02em}
 .links{padding:12px}
 .links a,.links button{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-radius:16px;padding:12px 16px;font:500 14px 'Plus Jakarta Sans',sans-serif;color:var(--ink);text-decoration:none;cursor:pointer}
 .links a:hover,.links button:hover{background:var(--panel)}
-#list details{border-top:1px solid var(--line);padding:16px 0}
-#list label{margin-top:14px}
-details .pass{max-width:300px;margin:12px 0}
+.one{display:grid;gap:24px;max-width:1280px;margin:-100px auto 0;padding:0 40px 48px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{border:0;border-radius:999px;background:var(--panel);color:var(--ink);padding:9px 16px;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.chips button.on{background:var(--green);color:#fff}
+.biz{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px;align-items:start}
+.biz h3{margin:0 0 2px;font-size:19px}
+.mini{display:flex;justify-content:space-between;text-align:center;margin:14px 0}.mini b{display:block;font-size:22px}.mini span{font-size:13px;color:var(--muted)}
+.site{display:block;margin:12px 0;color:var(--green);font-weight:700;font-size:14px}.muted.site{color:var(--muted);font-weight:500}
+.biz summary{cursor:pointer;font-weight:700;font-size:14px}.biz label{margin-top:14px}
+.att{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding:14px 0}
+#attention{margin:8px 0}
 .mk{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:24px;margin-top:16px;align-items:center}
 .post{border-radius:22px;background:#14231a;color:#fff;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px}
 .post img{width:90px}.post b{font-size:25px;line-height:1.15}.post span{font-size:14px;opacity:.8}
 button.wide,#login button{border-radius:999px}
 .err:empty{display:none}
-@media(max-width:900px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side .gyp{margin:0;width:100%}.side button,.side a{width:auto}.wrap{margin-left:0}.band{padding:28px 20px 120px}.grid{grid-template-columns:1fr;padding:0 16px 40px}.mk{grid-template-columns:1fr}}
+@media(max-width:900px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side .gyp{margin:0;width:100%}.side button,.side a{width:auto}.wrap{margin-left:0}.band{padding:28px 20px 120px}.grid{grid-template-columns:1fr;padding:0 16px 40px}.one{padding:0 16px 40px}.mk{grid-template-columns:1fr}}
 </style></head>
 <body><main>
   <form class="card hide" id="login" style="max-width:420px;margin:60px auto">
@@ -70,7 +78,7 @@ button.wide,#login button{border-radius:999px}
     </nav>
     <div class="wrap">
       <div class="band" id="top"><div class="in">
-        <div class="who"><i>E</i><div><h1>Hey, Elle!</h1><p class="muted" id="today"></p></div></div>
+        <div class="who"><i>E</i><div><h1 id="title">Hey, Elle!</h1><p class="muted" id="today"></p></div></div>
         <div class="nums">
           <div><small>Businesses</small><b id="t1">0</b></div>
           <div><small>Their customers</small><b id="t4">0</b></div>
@@ -78,28 +86,35 @@ button.wide,#login button{border-radius:999px}
           <div><small>Need attention</small><b id="t3">0</b></div>
         </div>
       </div></div>
-      <div class="grid">
+      <div class="grid page" id="page-home">
         <div class="col">
           <div class="card money"><p>Expected income per month</p><p class="big" id="money">€0</p><p id="split"></p></div>
           <div class="card links">
             <a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Check payments <span>↗</span></a>
             <a href="/app/dashboard.html" target="_blank">Add a business <span>↗</span></a>
-            <button type="button" data-go="marketing">Make a post <span>↓</span></button>
+            <button type="button" data-go="marketing">Make a post <span>→</span></button>
           </div>
         </div>
         <div class="col">
-          <section class="card" id="businesses"><h2>Your businesses</h2>
-            <p class="muted">🟢 stamped this week · 🟠 quiet · ⚪ not started. Tap a business for details.</p>
-            <div id="list"></div></section>
-          <section class="card" id="marketing"><h2>Marketing</h2>
-            <div class="mk">
-              <div class="post"><img src="/tree-cut.png" alt=""><b>More regulars.<br>One stamp at a time.</b>
-                <span>Digital stamp cards · 7 days free<br>growyourproof.com</span></div>
-              <div><p class="muted" style="margin-bottom:10px">Screenshot the picture and copy the text for Instagram.</p>
-                <p id="cap">Still handing out paper stamp cards? Your customers keep ours on their phone. No app, no till connection. Try it free for 7 days: growyourproof.com</p>
-                <button type="button" class="wide" id="copy">Copy text</button></div>
-            </div></section>
+          <section class="card"><h2>Needs attention</h2><div id="attention"></div>
+            <button type="button" class="wide" data-go="businesses">See all businesses</button></section>
         </div>
+      </div>
+      <div class="one page hide" id="page-businesses">
+        <section class="card"><h2>Your businesses</h2>
+          <p class="muted">🟢 stamped this week · 🟠 quiet · ⚪ not started</p>
+          <div class="chips" id="chips"></div></section>
+        <div class="biz" id="list"></div>
+      </div>
+      <div class="one page hide" id="page-marketing">
+        <section class="card"><h2>Marketing</h2>
+          <div class="mk">
+            <div class="post"><img src="/tree-cut.png" alt=""><b>More regulars.<br>One stamp at a time.</b>
+              <span>Digital stamp cards · 7 days free<br>growyourproof.com</span></div>
+            <div><p class="muted" style="margin-bottom:10px">Screenshot the picture and copy the text for Instagram.</p>
+              <p id="cap">Still handing out paper stamp cards? Your customers keep ours on their phone. No app, no till connection. Try it free for 7 days: growyourproof.com</p>
+              <button type="button" class="wide" id="copy">Copy text</button></div>
+          </div></section>
       </div>
     </div>
   </div>
@@ -126,39 +141,93 @@ $('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwne
     // Names are typed by customers, so everything is set as text.
     function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
     function day(t){return t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'never'}
-    // Monthly: €29. Yearly: €290, spread over 12 months. Excluding VAT.
+    var types=['Coffee shop','Bakery','Restaurant or food','Car wash','Beauty salon','Hairdresser or barber','Nail salon','Gym or studio','Shop','Other'];
+    var all=r.businesses,filter=null;
     $('all').classList.remove('hide');
-    function income(){
-      var m=r.businesses.filter(function(b){return b.plan==='monthly'}).length,
-          y=r.businesses.filter(function(b){return b.plan==='yearly'}).length;
-      $('money').textContent='€'+(m*29+y*290/12).toFixed(2);
-      $('split').textContent=m+' monthly · '+y+' yearly · '+(r.businesses.length-m-y)+' not paying yet. Excl. VAT and Stripe costs.';
+    $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+    // Buttons switch pages instead of using "#" links, because "#" carries the secret code.
+    function go(page){
+      if(!$('page-'+page))page='home';
+      document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('hide',p.id!=='page-'+page)});
+      document.querySelectorAll('.side [data-go]').forEach(function(x){x.classList.toggle('on',x.dataset.go===page)});
+      $('title').textContent={home:'Hey, Elle!',businesses:'Businesses',marketing:'Marketing'}[page];
+      sessionStorage.setItem('gypPage',page);window.scrollTo(0,0);
     }
-    income();
-    r.businesses.forEach(function(b){
-      var ok=b.lastVisit>week;if(ok)good++;total+=b.customers;
-      var box=el('details'),head=el('summary');
-      head.append(el('b',(ok?'🟢 ':b.stamps?'🟠 ':'⚪ ')+b.business),
-        el('span',b.customers+' customers · '+b.returning+' came back · '+b.lost+' gone quiet','muted'));
-      box.append(head,el('p',b.stamps+' stamps · last stamp: '+day(b.lastVisit)+' · '+
-        (b.trialDaysLeft?'trial: '+b.trialDaysLeft+' days left':'trial over')+' · started '+day(b.createdAt),'muted'));
-      var label=el('label','Subscription (check in Stripe)'),sel=el('select');
-      [['','Not paying yet'],['monthly','Monthly · €29'],['yearly','Yearly · €290']].forEach(function(o){var op=el('option',o[1]);op.value=o[0];sel.append(op)});
-      sel.value=b.plan;
-      sel.onchange=function(){var v=sel.value;
-        api('/api/admin',{method:'POST',key:key,body:{id:b.id,plan:v}}).then(function(){b.plan=v;income();$('err').textContent=''})
-          .catch(function(x){sel.value=b.plan;$('err').textContent=x.message})};
-      label.append(sel);
-      var card=el('div');drawPass(card,b.card);
-      box.append(label,card);
-      b.problems.forEach(function(t){box.append(el('p','⚠️ '+t,'warn'))});
-      var list=el('ul','','people');
-      b.people.forEach(function(p){
-        var li=el('li');li.append(el('b',p.name),el('span',p.stamps+(p.stamps===1?' stamp':' stamps')+' · last visit '+day(p.lastVisit)));list.append(li);
+    document.querySelectorAll('[data-go]').forEach(function(btn){btn.onclick=function(){go(btn.dataset.go)}});
+    $('logout').onclick=function(){localStorage.removeItem('gypOwner');location.reload()};
+    $('copy').onclick=function(){var b=this;navigator.clipboard.writeText($('cap').textContent).then(function(){b.textContent='Copied ✓'})};
+
+    // Monthly: €29. Yearly: €290, spread over 12 months. Excluding VAT.
+    function income(){
+      var m=all.filter(function(b){return b.plan==='monthly'}).length,
+          y=all.filter(function(b){return b.plan==='yearly'}).length;
+      $('money').textContent='€'+(m*29+y*290/12).toFixed(2);
+      $('split').textContent=m+' monthly · '+y+' yearly · '+(all.length-m-y)+' not paying yet. Excl. VAT and Stripe costs.';
+    }
+    function dot(b){return b.lastVisit>week?'🟢 ':b.stamps?'🟠 ':'⚪ '}
+    function planName(b){
+      return b.plan==='monthly'?'Monthly · €29':b.plan==='yearly'?'Yearly · €290':
+        b.trialDaysLeft?'Free trial · '+b.trialDaysLeft+' days left':'Not paying yet';
+    }
+    // Filter buttons with a count per type of business.
+    function chips(){
+      var count={};all.forEach(function(b){var t=b.category||'No type yet';count[t]=(count[t]||0)+1});
+      $('chips').textContent='';
+      [[null,'All',all.length]].concat(Object.keys(count).sort().map(function(t){return [t,t,count[t]]})).forEach(function(c){
+        var btn=el('button',c[1]+' · '+c[2],c[0]===filter?'on':'');btn.type='button';
+        btn.onclick=function(){filter=c[0];chips();cards()};$('chips').append(btn);
       });
-      box.append(list);$('list').append(box);
-    });
-    $('t1').textContent=r.businesses.length;$('t4').textContent=total;$('t2').textContent=good;$('t3').textContent=r.businesses.length-good;
+    }
+    function save(b,change,done){
+      api('/api/admin',{method:'POST',key:key,body:Object.assign({id:b.id},change)}).then(function(res){
+        Object.assign(b,change);if(res.website!==undefined)b.website=res.website;
+        $('err').textContent='';done();
+      }).catch(function(x){alert(x.message);done()});
+    }
+    function pick(label,options,value,onchange){
+      var wrap=el('label',label),sel=el('select');
+      options.forEach(function(o){var op=el('option',o[1]);op.value=o[0];sel.append(op)});
+      sel.value=value;sel.onchange=function(){onchange(sel.value)};wrap.append(sel);return wrap;
+    }
+    function cards(){
+      var open={};document.querySelectorAll('#list details[open]').forEach(function(d){open[d.dataset.id]=true});
+      $('list').textContent='';
+      all.filter(function(b){return filter===null||(b.category||'No type yet')===filter}).forEach(function(b){
+        var box=el('article','','card');
+        box.append(el('h3',dot(b)+b.business),el('p',(b.category||'No type yet')+' · '+planName(b),'muted'));
+        var nums=el('div','','mini');
+        [[b.customers,'customers'],[b.returning,'came back'],[b.lost,'gone quiet']].forEach(function(n){
+          var d=el('div');d.append(el('b',String(n[0])),el('span',n[1]));nums.append(d)});
+        var pass=el('div');drawPass(pass,b.card);box.append(nums,pass);
+        if(/^https?:/i.test(b.website)){
+          var link=el('a','Visit website ↗','site');link.href=b.website;link.target='_blank';link.rel='noopener noreferrer';box.append(link);
+        }else box.append(el('p','No website added yet','muted site'));
+
+        var more=el('details');more.dataset.id=b.id;more.open=!!open[b.id];
+        more.append(el('summary','Details and edit'));
+        more.append(pick('Type of business',[['','Choose a type']].concat(types.map(function(t){return [t,t]})),b.category,
+          function(v){save(b,{category:v},function(){filter=null;chips();cards()})}));
+        var web=el('label','Website'),input=el('input');input.value=b.website;input.placeholder='www.example.com';
+        input.onchange=function(){save(b,{website:input.value},cards)};web.append(input);more.append(web);
+        more.append(pick('Subscription (check in Stripe)',[['','Not paying yet'],['monthly','Monthly · €29'],['yearly','Yearly · €290']],b.plan,
+          function(v){save(b,{plan:v},function(){income();cards()})}));
+        more.append(el('p',b.stamps+' stamps · last stamp: '+day(b.lastVisit)+' · started '+day(b.createdAt),'muted'));
+        b.problems.forEach(function(t){more.append(el('p','⚠️ '+t,'warn'))});
+        var list=el('ul','','people');
+        b.people.forEach(function(p){
+          var li=el('li');li.append(el('b',p.name),el('span',p.stamps+(p.stamps===1?' stamp':' stamps')+' · last visit '+day(p.lastVisit)));list.append(li);
+        });
+        more.append(list);box.append(more);$('list').append(box);
+      });
+    }
+
+    all.forEach(function(b){if(b.lastVisit>week)good++;total+=b.customers});
+    var bad=all.filter(function(b){return b.problems.length});
+    if(!bad.length)$('attention').append(el('p','Everything looks fine.','muted'));
+    bad.forEach(function(b){var row=el('div','','att');row.append(el('b',dot(b)+b.business),el('span',b.problems.join(' · '),'muted'));$('attention').append(row)});
+    income();chips();cards();go(sessionStorage.getItem('gypPage')||'home');
+    $('t1').textContent=all.length;$('t4').textContent=total;$('t2').textContent=good;$('t3').textContent=all.length-good;
   }catch(x){
     if(x.message==='Not found'){localStorage.removeItem('gypOwner');$('err').textContent='That code is not right. Try again.'}
     else $('err').textContent=x.message;
