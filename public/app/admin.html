@@ -53,6 +53,7 @@ h2{color:var(--green);font-size:22px;letter-spacing:-.02em}
 .bar i{display:block;height:100%}i.m{background:var(--green)}i.y{background:#7fd69e}
 .legend{display:flex;gap:24px;flex-wrap:wrap;margin:12px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
 .money p.huge{font-size:48px;margin:4px 0 12px}
+.below{margin-top:0}#slot-home{padding-bottom:24px}
 .subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
 .site{display:block;margin:12px 0;color:var(--green);font-weight:700;font-size:14px}.muted.site{color:var(--muted);font-weight:500}
 .biz summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}.biz .btn.wide{border-radius:999px;font-size:14px}.biz label{margin-top:14px}
@@ -88,7 +89,7 @@ button.wide,#login button{border-radius:999px}
   <div class="hide" id="all">
     <nav class="side">
       <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
-      <button type="button" class="on" data-go="top">Dashboard</button>
+      <button type="button" class="on" data-go="home">Dashboard</button>
       <button type="button" data-go="businesses">Businesses</button>
       <button type="button" data-go="crm">CRM</button>
       <button type="button" data-go="marketing">Marketing</button>
@@ -106,9 +107,23 @@ button.wide,#login button{border-radius:999px}
           <div><small>Need attention</small><b id="t3">0</b></div>
         </div>
       </div></div>
-      <div class="grid page" id="page-home">
+      <div class="page" id="page-home">
+      <div class="one" id="slot-home">
+        <div class="col" id="earn">
+        <section class="card"><h2>Earned this month</h2>
+          <p class="huge" id="paymonth">€0.00</p>
+          <div class="bar" id="paybar" role="img"></div>
+          <p class="legend"><span><i class="m"></i>Monthly <b id="barm">€0.00</b></span><span><i class="y"></i>Yearly <b id="bary">€0.00</b></span></p>
+          <p class="muted" id="paynote">Loading from Stripe…</p></section>
+        <div class="subs">
+          <section class="card"><p class="muted">Monthly subscriptions</p><p class="huge" id="subm">0</p><p id="submv">× €29 = €0 per month</p></section>
+          <section class="card"><p class="muted">Yearly subscriptions</p><p class="huge" id="suby">0</p><p id="subyv">× €290 = €0 per year</p></section>
+          <section class="card money"><p>Worth per month</p><p class="huge" id="mrr">€0.00</p><p>Yearly spread over 12 months, excl. VAT.</p></section>
+        </div>
+        </div>
+      </div>
+      <div class="grid below">
         <div class="col">
-          <div class="card money"><p>Expected income per month</p><p class="big" id="money">€0</p><p id="split"></p></div>
           <div class="card links">
             <a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Check payments <span>↗</span></a>
             <a href="/app/dashboard.html" target="_blank">Add a business <span>↗</span></a>
@@ -119,6 +134,7 @@ button.wide,#login button{border-radius:999px}
           <section class="card"><h2>Needs attention</h2><div id="attention"></div>
             <button type="button" class="wide" data-go="businesses">See all businesses</button></section>
         </div>
+      </div>
       </div>
       <div class="one page hide" id="page-businesses">
         <section class="card"><h2>Your businesses</h2>
@@ -143,16 +159,6 @@ button.wide,#login button{border-radius:999px}
             </form></details></section>
       </div>
       <div class="one page hide" id="page-payments">
-        <section class="card"><h2>Earned this month</h2>
-          <p class="huge" id="paymonth">€0.00</p>
-          <div class="bar" id="paybar" role="img"></div>
-          <p class="legend"><span><i class="m"></i>Monthly <b id="barm">€0.00</b></span><span><i class="y"></i>Yearly <b id="bary">€0.00</b></span></p>
-          <p class="muted" id="paynote">Loading from Stripe…</p></section>
-        <div class="subs">
-          <section class="card"><p class="muted">Monthly subscriptions</p><p class="huge" id="subm">0</p><p id="submv">× €29 = €0 per month</p></section>
-          <section class="card"><p class="muted">Yearly subscriptions</p><p class="huge" id="suby">0</p><p id="subyv">× €290 = €0 per year</p></section>
-          <section class="card money"><p>Worth per month</p><p class="huge" id="mrr">€0.00</p><p>Yearly spread over 12 months, excl. VAT.</p></section>
-        </div>
         <section class="card"><h2>All payments</h2>
           <p class="muted" id="paytotal"></p>
           <ul class="people" id="paylist"></ul>
@@ -231,6 +237,7 @@ function drawPayments(list){
       if(!$('page-'+page))page='home';
       document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('hide',p.id!=='page-'+page)});
       document.querySelectorAll('.side [data-go]').forEach(function(x){x.classList.toggle('on',x.dataset.go===page)});
+      $(page==='payments'?'page-payments':'slot-home').prepend($('earn'));
       $('title').textContent={home:'Hey, Elle!',businesses:'Businesses',crm:'CRM',payments:'Payments',marketing:'Marketing'}[page];
       sessionStorage.setItem('gypPage',page);window.scrollTo(0,0);
     }
@@ -238,13 +245,6 @@ function drawPayments(list){
     $('logout').onclick=function(){localStorage.removeItem('gypOwner');location.reload()};
     $('copy').onclick=function(){var b=this;navigator.clipboard.writeText($('cap').textContent).then(function(){b.textContent='Copied ✓'})};
 
-    // Monthly: €29. Yearly: €290, spread over 12 months. Excluding VAT.
-    function income(){
-      var m=all.filter(function(b){return b.plan==='monthly'}).length,
-          y=all.filter(function(b){return b.plan==='yearly'}).length;
-      $('money').textContent='€'+(m*29+y*290/12).toFixed(2);
-      $('split').textContent=m+' monthly · '+y+' yearly · '+(all.length-m-y)+' not paying yet. Excl. VAT and Stripe costs.';
-    }
     function dot(b){return b.lastVisit>week?'🟢 ':b.stamps?'🟠 ':'⚪ '}
     function planName(b){
       return b.plan==='monthly'?'Monthly · €29':b.plan==='yearly'?'Yearly · €290':
@@ -293,7 +293,7 @@ function drawPayments(list){
         var web=el('label','Website'),input=el('input');input.value=b.website;input.placeholder='www.example.com';
         input.onchange=function(){save(b,{website:input.value},cards)};web.append(input);more.append(web);
         more.append(pick('Subscription (check in Stripe)',[['','Not paying yet'],['monthly','Monthly · €29'],['yearly','Yearly · €290']],b.plan,
-          function(v){save(b,{plan:v},function(){income();cards();board()})}));
+          function(v){save(b,{plan:v},function(){cards();board()})}));
         more.append(el('p',b.stamps+' stamps · last stamp: '+day(b.lastVisit)+' · started '+day(b.createdAt),'muted'));
         b.problems.forEach(function(t){more.append(el('p','⚠️ '+t,'warn'))});
         var list=el('ul','','people');
@@ -370,7 +370,7 @@ function drawPayments(list){
     chase.forEach(function(l){var row=el('div','','att');row.append(el('b','⏰ '+l.name),el('span','Follow up: '+(l.note||l.contact||'get in touch'),'muted'));$('attention').append(row)});
     if(!bad.length&&!chase.length)$('attention').append(el('p','Everything looks fine.','muted'));
     bad.forEach(function(b){var row=el('div','','att');row.append(el('b',dot(b)+b.business),el('span',b.problems.join(' · '),'muted'));$('attention').append(row)});
-    income();chips();cards();board();go(sessionStorage.getItem('gypPage')||'home');
+    chips();cards();board();go(sessionStorage.getItem('gypPage')||'home');
     $('t1').textContent=all.length;$('t4').textContent=total;$('t2').textContent=good;$('t3').textContent=all.length-good;
   }catch(x){
     if(x.message==='Not found'){localStorage.removeItem('gypOwner');$('err').textContent='That code is not right. Try again.'}
