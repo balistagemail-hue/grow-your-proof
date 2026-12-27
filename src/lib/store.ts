@@ -9,6 +9,7 @@ import { neon } from "@neondatabase/serverless";
 export type Card = {
   id: string; adminKey: string; business: string; reward: string; goal: number;
   bg: string; fg: string; accent: string; logo: string; createdAt: number;
+  lat?: number; lng?: number; // shop location, for "you are nearby" messages
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;
@@ -45,7 +46,8 @@ function postgres(url: string): Store {
     },
     async putCard(c) {
       await init();
-      await sql`INSERT INTO stamp_cards (id, data) VALUES (${c.id}, ${JSON.stringify(c)})`;
+      await sql`INSERT INTO stamp_cards (id, data) VALUES (${c.id}, ${JSON.stringify(c)})
+        ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`;
     },
     async getMember(token) {
       await init();

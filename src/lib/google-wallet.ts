@@ -21,6 +21,8 @@ const logo = { sourceUri: { uri: "https://www.growyourproof.com/logo.png" } };
 function passObject(issuer: string, card: Card, m: Member) {
   return {
     id: `${issuer}.m_${m.token}`,
+    // Google shows a notification when the customer is near the shop.
+    ...(card.lat !== undefined && { merchantLocations: [{ latitude: card.lat, longitude: card.lng }] }),
     classId: `${issuer}.c_${card.id}`,
     state: "ACTIVE",
     accountName: m.name,
@@ -66,7 +68,7 @@ export async function googleUpdate(card: Card, m: Member) {
   const res = await fetch(`https://walletobjects.googleapis.com/walletobjects/v1/loyaltyObject/${o.id}`, {
     method: "PATCH",
     headers: { authorization: `Bearer ${access_token}`, "content-type": "application/json" },
-    body: JSON.stringify({ loyaltyPoints: o.loyaltyPoints }),
+    body: JSON.stringify({ loyaltyPoints: o.loyaltyPoints, merchantLocations: o.merchantLocations }),
   });
   // 404 = the customer never added it to Google Wallet
   if (!res.ok && res.status !== 404) throw new Error(`Google update failed: ${res.status}`);

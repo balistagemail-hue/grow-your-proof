@@ -40,6 +40,11 @@
         <div class="box"><h2>Overview</h2><div class="stats">
           <div><b id="s1">0</b>customers</div><div><b id="s2">0</b>stamps</div><div><b id="s3">0</b>rewards</div></div></div>
         <div class="box">
+          <h2>Shop location</h2>
+          <p class="muted" id="locmsg">Stand in your shop and save the location. Used for “you are nearby” reminders through Google Wallet (coming soon).</p>
+          <button type="button" class="ghost wide" id="loc">Use my current location</button>
+        </div>
+        <div class="box">
           <h2>Scanner</h2>
           <p class="muted">Open the scanner on the phone you use at the counter. Keep your links private: anyone with them can give stamps.</p>
           <a class="btn wide" id="scan">Open scanner</a>
@@ -79,6 +84,13 @@ async function manage(){
     var join=location.origin+'/app/join.html?c='+r.card.id;
     $('pname').textContent=r.card.business;$('preward').textContent=r.card.goal+' stamps = '+r.card.reward;drawQr($('qr'),join);
     $('s1').textContent=r.stats.customers;$('s2').textContent=r.stats.stamps;$('s3').textContent=r.stats.rewards;
+    if(r.hasLocation)$('loc').textContent='Location saved ✓ (click to update)';
+    $('loc').onclick=function(){var b=this;
+      navigator.geolocation.getCurrentPosition(async function(g){
+        try{await api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{lat:g.coords.latitude,lng:g.coords.longitude}});b.textContent='Location saved ✓ (click to update)'}
+        catch(x){$('locmsg').textContent=x.message}
+      },function(){$('locmsg').textContent='Location not available. Allow location access and try again.'});
+    };
     $('scan').href='/app/scan.html#'+id+'.'+key;
     $('copyjoin').onclick=function(){copy(this,join)};$('copyadmin').onclick=function(){copy(this,location.href)};
   }catch(x){$('err').textContent=x.message}
