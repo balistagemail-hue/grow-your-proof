@@ -45,6 +45,12 @@
           <button type="button" class="ghost wide" id="loc">Use my current location</button>
         </div>
         <div class="box">
+          <h2>Subscription</h2>
+          <p class="muted">7 days free, no payment details needed to start. Then €29 per month or €290 per year, excl. VAT.</p>
+          <a class="btn wide" id="paym" target="_blank" rel="noopener noreferrer">Choose monthly</a>
+          <a class="btn wide" id="payy" target="_blank" rel="noopener noreferrer">Choose yearly (2 months free)</a>
+        </div>
+        <div class="box">
           <h2>Scanner</h2>
           <p class="muted">Open the scanner on the phone you use at the counter. Keep your links private: anyone with them can give stamps.</p>
           <a class="btn wide" id="scan">Open scanner</a>
@@ -91,6 +97,10 @@ async function manage(){
         catch(x){$('locmsg').textContent=x.message}
       },function(){$('locmsg').textContent='Location not available. Allow location access and try again.'});
     };
+    // The card id lets us match a payment in Stripe to this shop.
+    var ref='?client_reference_id='+encodeURIComponent(id);
+    $('paym').href='https://buy.stripe.com/fZu8wObqYbUVd6K6AIew800'+ref;
+    $('payy').href='https://buy.stripe.com/4gMeVcdz6aQR3wagbiew801'+ref;
     $('scan').href='/app/scan.html#'+id+'.'+key;
     $('copyjoin').onclick=function(){copy(this,join)};$('copyadmin').onclick=function(){copy(this,location.href)};
   }catch(x){$('err').textContent=x.message}
