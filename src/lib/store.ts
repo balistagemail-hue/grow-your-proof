@@ -11,6 +11,8 @@ export type Card = {
   bg: string; fg: string; accent: string; logo: string; createdAt: number;
   lat?: number; lng?: number; // shop location, for "you are nearby" messages
   spend?: number; // average euros per visit, filled in by the business
+  plan?: "monthly" | "yearly"; // set by the owner after payment in Stripe
+  walletErrorAt?: number; // last time Google Wallet could not be updated
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;

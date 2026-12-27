@@ -8,31 +8,77 @@
 <link rel="icon" href="/logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
 <link rel="stylesheet" href="/app/app.css">
-<title>All businesses | Grow Your Proof</title></head>
+<title>All businesses | Grow Your Proof</title>
+<style>
+main{max-width:1100px}
+.post{border-radius:18px;background:#14231a;color:#fff;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:20px}
+.post img{width:90px}.post b{font-size:26px;line-height:1.15}.post span{font-size:14px;opacity:.8}
+.cap{font-size:14px;margin-top:12px}
+details .pass{max-width:300px;margin:12px 0}
+</style></head>
 <body><main>
   <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
   <h1>Your businesses</h1>
   <p class="err" id="err" role="alert"></p>
-  <div class="box"><div class="stats">
-    <div><b id="t1">0</b>businesses</div><div><b id="t2">0</b>doing well</div><div><b id="t3">0</b>need attention</div></div></div>
-  <div class="box"><ul class="people" id="list"></ul>
-    <p class="muted" style="margin-top:10px">Who has paid is shown in Stripe.</p></div>
+  <div class="cols"><div>
+  <div class="box"><h2>Expected income per month</h2>
+    <p class="big" id="money">€0</p><p class="muted" id="split"></p></div>
+  <div class="box"><div class="stats four">
+    <div><b id="t1">0</b>businesses</div><div><b id="t4">0</b>their customers</div><div><b id="t2">0</b>doing well</div><div><b id="t3">0</b>need attention</div></div></div>
+  <p class="muted" style="margin-top:16px">🟢 stamped this week · 🟠 quiet · ⚪ not started. Tap a business for details. Who has paid is shown in Stripe.</p>
+  <div id="list"></div>
+  </div>
+  <aside class="box">
+    <h2>Marketing</h2>
+    <p class="muted" style="margin-bottom:12px">Your post for Instagram. Take a screenshot to use it.</p>
+    <div class="post"><img src="/tree-cut.png" alt=""><b>More regulars.<br>One stamp at a time.</b>
+      <span>Digital stamp cards · 7 days free<br>growyourproof.com</span></div>
+    <p class="cap" id="cap">Still handing out paper stamp cards? Your customers keep ours on their phone. No app, no till connection. Try it free for 7 days: growyourproof.com</p>
+    <button type="button" class="wide" id="copy">Copy text</button>
+  </aside></div>
 </main>
 <script src="/app/common.js"></script>
 <script>
 (async function(){
   try{
+    $('copy').onclick=function(){var b=this;navigator.clipboard.writeText($('cap').textContent).then(function(){b.textContent='Copied ✓'})};
     // The key stays after "#", so it is never sent in a URL to the server.
-    var r=await api('/api/admin',{key:location.hash.slice(1)}),week=Date.now()-7*864e5,good=0;
+    var key=location.hash.slice(1),r=await api('/api/admin',{key:key}),week=Date.now()-7*864e5,good=0,total=0;
+    // Names are typed by customers, so everything is set as text.
+    function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+    function day(t){return t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'never'}
+    // Monthly: €29. Yearly: €290, spread over 12 months. Excluding VAT.
+    function income(){
+      var m=r.businesses.filter(function(b){return b.plan==='monthly'}).length,
+          y=r.businesses.filter(function(b){return b.plan==='yearly'}).length;
+      $('money').textContent='€'+(m*29+y*290/12).toFixed(2);
+      $('split').textContent=m+' monthly · '+y+' yearly · '+(r.businesses.length-m-y)+' not paying yet. Excl. VAT and Stripe costs.';
+    }
+    income();
     r.businesses.forEach(function(b){
-      var ok=b.lastVisit>week;if(ok)good++;
-      var li=document.createElement('li'),name=document.createElement('b'),info=document.createElement('span');
-      name.textContent=(ok?'🟢 ':b.stamps?'🟠 ':'⚪ ')+b.business;
-      info.textContent=b.customers+' customers · '+b.returning+' came back · '+b.stamps+' stamps · '+
-        (b.trialDaysLeft?'trial: '+b.trialDaysLeft+' days left':'trial over');
-      li.append(name,info);$('list').appendChild(li);
+      var ok=b.lastVisit>week;if(ok)good++;total+=b.customers;
+      var box=el('details','','box'),head=el('summary');
+      head.append(el('b',(ok?'🟢 ':b.stamps?'🟠 ':'⚪ ')+b.business),
+        el('span',b.customers+' customers · '+b.returning+' came back · '+b.lost+' gone quiet','muted'));
+      box.append(head,el('p',b.stamps+' stamps · last stamp: '+day(b.lastVisit)+' · '+
+        (b.trialDaysLeft?'trial: '+b.trialDaysLeft+' days left':'trial over')+' · started '+day(b.createdAt),'muted'));
+      var label=el('label','Subscription (check in Stripe)'),sel=el('select');
+      [['','Not paying yet'],['monthly','Monthly · €29'],['yearly','Yearly · €290']].forEach(function(o){var op=el('option',o[1]);op.value=o[0];sel.append(op)});
+      sel.value=b.plan;
+      sel.onchange=function(){var v=sel.value;
+        api('/api/admin',{method:'POST',key:key,body:{id:b.id,plan:v}}).then(function(){b.plan=v;income();$('err').textContent=''})
+          .catch(function(x){sel.value=b.plan;$('err').textContent=x.message})};
+      label.append(sel);
+      var card=el('div');drawPass(card,b.card);
+      box.append(label,card);
+      b.problems.forEach(function(t){box.append(el('p','⚠️ '+t,'warn'))});
+      var list=el('ul','','people');
+      b.people.forEach(function(p){
+        var li=el('li');li.append(el('b',p.name),el('span',p.stamps+(p.stamps===1?' stamp':' stamps')+' · last visit '+day(p.lastVisit)));list.append(li);
+      });
+      box.append(list);$('list').append(box);
     });
-    $('t1').textContent=r.businesses.length;$('t2').textContent=good;$('t3').textContent=r.businesses.length-good;
+    $('t1').textContent=r.businesses.length;$('t4').textContent=total;$('t2').textContent=good;$('t3').textContent=r.businesses.length-good;
   }catch(x){$('err').textContent='This link is not valid.'}
 })();
 </script></body></html>

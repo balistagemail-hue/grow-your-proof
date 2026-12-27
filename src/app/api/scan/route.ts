@@ -30,7 +30,11 @@ export async function POST(request: Request) {
   if (!out) return fail(unknown, 404);
   if ("error" in out) return fail(out.error!, out.status);
   let walletWarning = "";
-  await googleUpdate(card, out.member).catch(() => { walletWarning = "Stamp saved, but Google Wallet did not update"; });
+  await googleUpdate(card, out.member).catch(async () => {
+    walletWarning = "Stamp saved, but Google Wallet did not update";
+    // Remember it for the owner's overview. The stamp itself is already saved.
+    await store.putCard({ ...card, walletErrorAt: Date.now() }).catch(() => {});
+  });
   return Response.json({
     name: out.member.name, stamps: out.member.stamps, goal: card.goal,
     reward: card.reward, walletWarning,

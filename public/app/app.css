@@ -32,7 +32,10 @@ button.wide,.btn.wide{display:block;width:100%;margin-top:10px}
 .stats b{display:block;font-size:30px}
 .stats.four{grid-template-columns:repeat(4,1fr);font-size:14px}
 .big{font-size:30px;font-weight:800;margin-bottom:8px}
-.people{list-style:none}
+summary{cursor:pointer;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+details[open] summary{margin-bottom:10px}
+.warn{font-size:14px;margin-top:6px}
+.people{list-style:none;margin-top:8px}
 .people li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
 .people li:first-child{border-top:0}
 .people b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
