@@ -1,5 +1,5 @@
 // Reads this product's payments from Stripe with a restricted, read-only key.
-export type Payment = { id: string; paidAt: number; amount: number; currency: string; business: string; plan: "monthly" | "yearly" | "" };
+export type Payment = { id: string; paidAt: number; amount: number; currency: string; business: string; plan: "monthly" | "yearly" | ""; subscription: string };
 
 export type Session = { client_reference_id: string | null; subscription: string | null; currency: string | null; amount_subtotal: number | null };
 export type Invoice = {
@@ -25,7 +25,7 @@ export function toPayments(sessions: Session[], invoices: Invoice[], names: Map<
     .map((i) => {
       const sub = ours.get(i.subscription!)!;
       return {
-        id: i.id, amount: i.amount_paid / 100, currency: i.currency, plan: sub.plan,
+        id: i.id, subscription: i.subscription!, amount: i.amount_paid / 100, currency: i.currency, plan: sub.plan,
         paidAt: (i.status_transitions?.paid_at || i.created) * 1000,
         business: sub.business || i.customer_name || "Unknown business",
       };

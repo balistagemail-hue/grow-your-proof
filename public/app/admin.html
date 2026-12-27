@@ -47,7 +47,13 @@ h2{color:var(--green);font-size:22px;letter-spacing:-.02em}
 .biz{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px;align-items:start}
 .biz h3{margin:0 0 2px;font-size:19px}
 .mini{display:flex;justify-content:space-between;text-align:center;margin:14px 0}.mini b{display:block;font-size:22px}.mini span{font-size:13px;color:var(--muted)}
-#paytotals{justify-content:flex-start;gap:48px;text-align:left}
+#page-payments{grid-template-columns:minmax(0,1fr)}
+.huge{font-size:48px;font-weight:800;line-height:1.15;margin:4px 0 12px}
+.bar{display:flex;height:28px;border-radius:999px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%}i.m{background:var(--green)}i.y{background:#7fd69e}
+.legend{display:flex;gap:24px;flex-wrap:wrap;margin:12px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+.money p.huge{font-size:48px;margin:4px 0 12px}
+.subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
 .site{display:block;margin:12px 0;color:var(--green);font-weight:700;font-size:14px}.muted.site{color:var(--muted);font-weight:500}
 .biz summary{cursor:pointer;font-weight:700;font-size:14px;margin-top:14px}.biz .btn.wide{border-radius:999px;font-size:14px}.biz label{margin-top:14px}
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
@@ -137,9 +143,18 @@ button.wide,#login button{border-radius:999px}
             </form></details></section>
       </div>
       <div class="one page hide" id="page-payments">
-        <section class="card"><h2>Payments</h2>
-          <p class="muted" id="paynote">Loading from Stripe…</p>
-          <div class="mini" id="paytotals"></div>
+        <section class="card"><h2>Earned this month</h2>
+          <p class="huge" id="paymonth">€0.00</p>
+          <div class="bar" id="paybar" role="img"></div>
+          <p class="legend"><span><i class="m"></i>Monthly <b id="barm">€0.00</b></span><span><i class="y"></i>Yearly <b id="bary">€0.00</b></span></p>
+          <p class="muted" id="paynote">Loading from Stripe…</p></section>
+        <div class="subs">
+          <section class="card"><p class="muted">Monthly subscriptions</p><p class="huge" id="subm">0</p><p id="submv">× €29 = €0 per month</p></section>
+          <section class="card"><p class="muted">Yearly subscriptions</p><p class="huge" id="suby">0</p><p id="subyv">× €290 = €0 per year</p></section>
+          <section class="card money"><p>Worth per month</p><p class="huge" id="mrr">€0.00</p><p>Yearly spread over 12 months, excl. VAT.</p></section>
+        </div>
+        <section class="card"><h2>All payments</h2>
+          <p class="muted" id="paytotal"></p>
           <ul class="people" id="paylist"></ul>
           <a class="btn wide" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer" style="border-radius:999px">Open Stripe ↗</a></section>
       </div>
@@ -161,6 +176,34 @@ button.wide,#login button{border-radius:999px}
 // The code comes from the link or the login box and is remembered on this computer.
 if(location.hash.length>1){localStorage.setItem('gypOwner',location.hash.slice(1));history.replaceState(null,'',location.pathname)}
 $('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwner',$('code').value.trim());location.reload()};
+function euro(n){return '€'+n.toFixed(2)}
+function drawPayments(list){
+  var now=new Date(),month=new Date(now.getFullYear(),now.getMonth(),1).getTime(),day=864e5;
+  function sum(rows){return rows.reduce(function(n,p){return n+(p.currency==='eur'?p.amount:0)},0)}
+  var mine=list.filter(function(p){return p.paidAt>=month}),total=sum(mine),
+      m=sum(mine.filter(function(p){return p.plan==='monthly'})),y=sum(mine.filter(function(p){return p.plan==='yearly'}));
+  $('paymonth').textContent=euro(total);$('barm').textContent=euro(m);$('bary').textContent=euro(y);
+  $('paybar').textContent='';$('paybar').setAttribute('aria-label','Monthly '+euro(m)+', yearly '+euro(y));
+  [['m',m],['y',y]].forEach(function(part){if(!part[1])return;var i=document.createElement('i');i.className=part[0];i.style.width=(part[1]/total*100)+'%';$('paybar').append(i)});
+  // Running = paid recently enough: a month (plus a few days) or a year.
+  var latest={};list.forEach(function(p){if(!latest[p.subscription]||latest[p.subscription].paidAt<p.paidAt)latest[p.subscription]=p});
+  var running=Object.values(latest),
+      nm=running.filter(function(p){return p.plan==='monthly'&&now-p.paidAt<34*day}).length,
+      ny=running.filter(function(p){return p.plan==='yearly'&&now-p.paidAt<368*day}).length;
+  $('subm').textContent=nm;$('suby').textContent=ny;
+  $('submv').textContent='× €29 = €'+nm*29+' per month';$('subyv').textContent='× €290 = €'+ny*290+' per year';
+  $('mrr').textContent=euro(nm*29+ny*290/12);
+  $('paynote').textContent=list.length?'Money received through Stripe, including VAT.':'No payments for Grow Your Proof yet.';
+  $('paytotal').textContent=list.length?list.length+(list.length===1?' payment':' payments')+' · '+euro(sum(list))+' in total':'';
+  $('paylist').textContent='';
+  list.forEach(function(p){
+    var li=document.createElement('li'),b=document.createElement('b'),span=document.createElement('span');
+    b.textContent=p.business;
+    span.textContent=(p.currency==='eur'?'€':p.currency.toUpperCase()+' ')+p.amount.toFixed(2)+(p.plan?' · '+p.plan:'')+' · '+
+      new Date(p.paidAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    li.append(b,span);$('paylist').append(li);
+  });
+}
 (async function(){
   var key=localStorage.getItem('gypOwner');
   if(!key){$('login').classList.remove('hide');return}
@@ -319,16 +362,7 @@ $('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwne
     // Loaded separately, so a Stripe problem never hides the rest of the overview.
     api('/api/admin/payments',{key:key}).then(function(res){
       if(!res.connected){$('paynote').textContent='Stripe is not connected yet. Add a read-only key in Vercel with the name STRIPE_KEY.';return}
-      var list=res.payments,now=new Date(),month=new Date(now.getFullYear(),now.getMonth(),1).getTime();
-      function sum(rows){return '€'+rows.reduce(function(n,p){return n+(p.currency==='eur'?p.amount:0)},0).toFixed(2)}
-      [[sum(list.filter(function(p){return p.paidAt>=month})),'received this month'],[sum(list),'received in total'],[String(list.length),'payments']].forEach(function(n){
-        var d=el('div');d.append(el('b',n[0]),el('span',n[1]));$('paytotals').append(d)});
-      $('paynote').textContent=list.length?'Paid invoices from Stripe, including VAT.':'No payments for Grow Your Proof yet.';
-      list.forEach(function(p){
-        var li=el('li');li.append(el('b',p.business),el('span',(p.currency==='eur'?'€':p.currency.toUpperCase()+' ')+p.amount.toFixed(2)+
-          (p.plan?' · '+p.plan:'')+' · '+new Date(p.paidAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})));
-        $('paylist').append(li);
-      });
+      drawPayments(res.payments);
     }).catch(function(x){$('paynote').textContent=x.message});
 
     all.forEach(function(b){if(b.lastVisit>week)good++;total+=b.customers});
