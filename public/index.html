@@ -24,6 +24,14 @@ header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.82);backdr
 header .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
 .brand img{width:34px;height:34px;border-radius:50%}
+.brand img,.tree{transform-origin:50% 96%;animation:sway 6s ease-in-out infinite}
+.tree{display:block;pointer-events:none;filter:drop-shadow(0 14px 18px rgba(20,35,26,.22))}
+.tree img{display:block;width:100%;height:auto;animation:hop 4.5s ease-in-out infinite}
+.phonebox .tree{position:absolute;left:-92px;bottom:-18px;width:150px;z-index:5}
+.final .tree{position:absolute;right:56px;top:30px;width:150px}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes hop{0%,70%,100%{transform:translateY(0) scale(1,1)}76%{transform:translateY(0) scale(1.06,.93)}84%{transform:translateY(-16px) scale(.97,1.04)}92%{transform:translateY(0) scale(1.04,.96)}}
+@media(max-width:900px){.phonebox .tree{left:-6px;width:96px}.final .tree{width:96px;right:20px;top:auto;bottom:18px}}
 .brand em{font-style:normal;color:var(--accent);margin-left:-8px}
 .links{display:flex;gap:28px;font-size:14px;color:var(--muted)}
 .links a:hover{color:var(--text)}
@@ -213,6 +221,7 @@ footer .sp{margin-right:auto}
         </div></div>
       </div>
       <span class="plus" id="plus" aria-hidden="true">+1 stamp</span>
+      <span class="tree" aria-hidden="true"><img src="tree-cut.png" alt=""></span>
     </div>
   </div>
 </section>
@@ -293,6 +302,7 @@ footer .sp{margin-right:auto}
   <h2>Your first stamp can be today.</h2>
   <p>Create your account and design your card. The first 7 days are free and you don't have to enter payment details.</p>
   <a class="btn" href="mailto:Partner@growyourproof.com?subject=My%20digital%20stamp%20card">Start now</a>
+  <span class="tree" aria-hidden="true"><img src="tree-cut.png" alt=""></span>
   <div class="deco" aria-hidden="true"><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i></div>
 </div></section>
 </main>
