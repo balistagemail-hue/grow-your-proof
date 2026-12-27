@@ -20,7 +20,12 @@ details .pass{max-width:300px;margin:12px 0}
   <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
   <h1>Your businesses</h1>
   <p class="err" id="err" role="alert"></p>
-  <div class="cols"><div>
+  <form class="box hide" id="login" style="max-width:420px;margin:16px auto">
+    <label>Your secret code<input id="code" type="password" autocomplete="current-password" required></label>
+    <button class="wide">Open my overview</button>
+    <p class="muted" style="margin-top:10px">This browser remembers it. Only do this on your own computer.</p>
+  </form>
+  <div class="cols hide" id="all"><div>
   <div class="box"><h2>Expected income per month</h2>
     <p class="big" id="money">€0</p><p class="muted" id="split"></p></div>
   <div class="box"><div class="stats four">
@@ -39,15 +44,21 @@ details .pass{max-width:300px;margin:12px 0}
 </main>
 <script src="/app/common.js"></script>
 <script>
+// The code comes from the link or the login box and is remembered on this computer.
+if(location.hash.length>1){localStorage.setItem('gypOwner',location.hash.slice(1));history.replaceState(null,'',location.pathname)}
+$('login').onsubmit=function(e){e.preventDefault();localStorage.setItem('gypOwner',$('code').value.trim());location.reload()};
 (async function(){
+  var key=localStorage.getItem('gypOwner');
+  if(!key){$('login').classList.remove('hide');return}
   try{
     $('copy').onclick=function(){var b=this;navigator.clipboard.writeText($('cap').textContent).then(function(){b.textContent='Copied ✓'})};
     // The key stays after "#", so it is never sent in a URL to the server.
-    var key=location.hash.slice(1),r=await api('/api/admin',{key:key}),week=Date.now()-7*864e5,good=0,total=0;
+    var r=await api('/api/admin',{key:key}),week=Date.now()-7*864e5,good=0,total=0;
     // Names are typed by customers, so everything is set as text.
     function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
     function day(t){return t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'never'}
     // Monthly: €29. Yearly: €290, spread over 12 months. Excluding VAT.
+    $('all').classList.remove('hide');
     function income(){
       var m=r.businesses.filter(function(b){return b.plan==='monthly'}).length,
           y=r.businesses.filter(function(b){return b.plan==='yearly'}).length;
@@ -79,6 +90,10 @@ details .pass{max-width:300px;margin:12px 0}
       box.append(list);$('list').append(box);
     });
     $('t1').textContent=r.businesses.length;$('t4').textContent=total;$('t2').textContent=good;$('t3').textContent=r.businesses.length-good;
-  }catch(x){$('err').textContent='This link is not valid.'}
+  }catch(x){
+    if(x.message==='Not found'){localStorage.removeItem('gypOwner');$('err').textContent='That code is not right. Try again.'}
+    else $('err').textContent=x.message;
+    $('login').classList.remove('hide');
+  }
 })();
 </script></body></html>
