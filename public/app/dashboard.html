@@ -83,6 +83,7 @@ button:disabled,.btn.off{opacity:.45;pointer-events:none}
       <button type="button" data-go="poster">My card &amp; poster</button>
       <button type="button" data-go="plan">Subscription</button>
       <button type="button" data-go="settings">Settings</button>
+      <button type="button" data-go="phone">Scanner on my phone</button>
       <a id="scan" target="_blank" rel="noopener">Scanner ↗</a>
     </nav>
     <div class="wrap">
@@ -111,6 +112,15 @@ button:disabled,.btn.off{opacity:.45;pointer-events:none}
           <section class="card"><h2>🏆 Best customer</h2><p id="best"></p></section>
           <section class="card"><h2>Your regulars</h2><ol class="people" id="regulars"></ol></section>
         </div>
+      </div>
+
+      <div class="one page hide" id="page-phone">
+        <section class="card" id="phonecard" style="text-align:center"><h2>Put the scanner on your phone</h2>
+          <p>Point your phone’s camera at this code and open the link.</p>
+          <div class="qr" id="scanqr"></div>
+          <p class="muted" style="margin-top:14px">Then choose “Add to Home Screen” so it works like an app. Keep this code private: anyone who has it can give stamps.</p></section>
+        <section class="card"><h2>At the counter</h2>
+          <p>1. Tap “Start camera”.<br>2. Scan the customer’s code.<br>3. Choose how many stamps and tap “Give”.</p></section>
       </div>
 
       <div class="one page hide" id="page-customers">
@@ -238,12 +248,14 @@ async function manage(){
     $('paym').href='https://buy.stripe.com/fZu8wObqYbUVd6K6AIew800'+ref;
     $('payy').href='https://buy.stripe.com/4gMeVcdz6aQR3wagbiew801'+ref;
     $('scan').href=$('scanbig').href='/app/scan.html#'+id+'.'+key;
+    if(!view)drawQr($('scanqr'),location.origin+$('scan').getAttribute('href'));
     $('copyjoin').onclick=function(){copy(this,join)};$('copyadmin').onclick=function(){copy(this,location.href)};
     if(view){
       $('viewing').textContent='You are looking at what '+r.card.business+' sees. Changes are switched off.';
       $('viewing').classList.remove('hide');
       ['spend','loc','copyadmin'].forEach(function(n){$(n).disabled=true});
       ['paym','payy'].forEach(function(n){$(n).removeAttribute('href');$(n).classList.add('off')});
+      $('scanqr').textContent='Hidden while you are looking along.';
       $('scan').classList.add('hide');$('scanbig').removeAttribute('href');$('scanbig').classList.add('off');
     }
   }catch(x){$('signup').classList.remove('hide');$('err').textContent=x.message}

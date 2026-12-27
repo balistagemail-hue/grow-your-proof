@@ -22,6 +22,7 @@ export type Member = {
   lastScan: number; createdAt: number;
   // Last day at the shop, and the one before it so "undo" can put it back.
   lastVisit?: number; prevVisit?: number;
+  lastAdd?: number; // stamps given at the last scan, so "undo" takes back all of them
 };
 
 // A business the owner is talking to that has no card yet.

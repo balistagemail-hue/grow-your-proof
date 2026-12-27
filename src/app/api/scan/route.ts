@@ -5,25 +5,30 @@ export async function POST(request: Request) {
   const b = await request.json().catch(() => null);
   const token = text(b?.token, 64);
   const action = b?.action;
-  if (!["add", "undo", "redeem"].includes(action)) return fail("Unknown action");
+  if (!["look", "add", "undo", "redeem"].includes(action)) return fail("Unknown action");
+  const count = b?.count === undefined ? 1 : b.count;
+  if (!Number.isInteger(count) || count < 1 || count > 12) return fail("Invalid number of stamps");
   const found = await store.getMember(token);
   const card = found && (await store.getCard(found.cardId));
   // Same message for a wrong key and a wrong card, so nothing leaks.
   const unknown = "This card is not from your business";
   if (!card || card.adminKey !== request.headers.get("x-admin-key")) return fail(unknown, 404);
+  // Show who it is before any stamp is given.
+  if (action === "look") return Response.json({ name: found.name, stamps: found.stamps, goal: card.goal, reward: card.reward });
   const out = await store.changeMember(token, (m) => {
     if (action === "add") {
       if (m.stamps >= card.goal) return { error: "Card is full: redeem the reward first", status: 409 };
       if (Date.now() - m.lastScan < 5000) return { error: "Just stamped. Wait a few seconds.", status: 429 };
-      m.stamps++; m.lastScan = Date.now();
+      const added = Math.min(count, card.goal - m.stamps);
+      m.stamps += added; m.lastAdd = added; m.lastScan = Date.now();
       m.prevVisit = m.lastVisit; m.lastVisit = m.lastScan;
     } else if (action === "undo") {
       if (m.stamps === 0) return { error: "Nothing to undo", status: 409 };
-      m.stamps--; m.lastScan = 0;
+      m.stamps = Math.max(0, m.stamps - (m.lastAdd || 1)); m.lastAdd = undefined; m.lastScan = 0;
       m.lastVisit = m.prevVisit;
     } else {
       if (m.stamps < card.goal) return { error: "Card is not full yet", status: 409 };
-      m.stamps = 0; m.redeemed++; m.lastVisit = Date.now();
+      m.stamps = 0; m.redeemed++; m.lastAdd = undefined; m.lastVisit = Date.now();
     }
     return { member: { ...m } };
   });
@@ -36,7 +41,7 @@ export async function POST(request: Request) {
     await store.putCard({ ...card, walletErrorAt: Date.now() }).catch(() => {});
   });
   return Response.json({
-    name: out.member.name, stamps: out.member.stamps, goal: card.goal,
+    name: out.member.name, stamps: out.member.stamps, goal: card.goal, added: out.member.lastAdd || 0,
     reward: card.reward, walletWarning,
   });
 }
