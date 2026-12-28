@@ -22,6 +22,7 @@ button.wide,.btn.wide{display:block;width:100%;margin-top:10px}
 .pass{border-radius:22px;padding:20px;box-shadow:0 18px 40px rgba(20,35,26,.18)}
 .pass .top{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800;font-size:18px}
 .pass .top img{width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:8px;vertical-align:middle;background:#fff}
+.pass .top img.brandlogo{width:auto;height:42px;max-width:170px;object-fit:contain;border-radius:10px;padding:4px 8px;margin:0;display:block}
 .pass .lab{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .dots{display:grid;grid-template-columns:repeat(5,52px);justify-content:center;justify-items:center;gap:24px 4px;margin:24px 0}
 .dots i{width:40px;height:40px;border-radius:50%;border:2px dashed currentColor;display:grid;place-items:center;font:800 15px/1 inherit;font-style:normal;opacity:.55}

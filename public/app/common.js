@@ -15,8 +15,9 @@ function drawPass(el,card,member){
   el.textContent='';el.className='pass';el.style.background=card.bg;el.style.color=card.fg;el.style.setProperty('--a',card.accent);
   function make(tag,cls,text,parent){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;(parent||el).appendChild(e);return e}
   var top=make('div','top'),name=make('span','',undefined,top);
-  if(card.logo){var img=make('img','',undefined,name);img.src=card.logo;img.alt=''}
-  name.appendChild(document.createTextNode(card.business||'Your business'));
+  // A logo takes the place of the name.
+  if(card.logo){var img=make('img','brandlogo',undefined,name);img.src=card.logo;img.alt=card.business||'Logo'}
+  else name.appendChild(document.createTextNode(card.business||'Your business'));
   var count=make('span','',undefined,top);count.style.textAlign='right';
   make('div','lab','Stamps',count);var n=make('div','count',undefined,count);make('b','',String(has),n);n.appendChild(document.createTextNode('/'+card.goal));
   var dots=make('div','dots');

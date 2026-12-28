@@ -66,7 +66,7 @@ button:disabled,.btn.off{opacity:.45;pointer-events:none}
           <label>Text<input name="fg" type="color" value="#f2f7f3"></label>
           <label>Stamps<input name="accent" type="color" value="#3fbf72"></label>
         </div>
-        <label>Logo (optional)<input id="logo" type="file" accept="image/png,image/jpeg"></label>
+        <label>Logo (optional, shown instead of the name)<input id="logo" type="file" accept="image/png,image/jpeg"></label>
         <button class="wide">Create my card</button>
       </form>
       <div style="margin-top:16px"><div id="preview"></div></div>
@@ -179,8 +179,8 @@ function current(){var f=form.elements;return{business:f.business.value,reward:f
 form.addEventListener('input',function(){drawPass($('preview'),current())});
 $('logo').onchange=function(){
   var file=this.files[0];if(!file)return;var img=new Image();
-  img.onload=function(){var c=document.createElement('canvas');c.width=c.height=128;var s=Math.min(img.width,img.height);
-    c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);logo=c.toDataURL('image/png');URL.revokeObjectURL(img.src);drawPass($('preview'),current())};
+  img.onload=function(){var c=document.createElement('canvas'),s=Math.min(1,240/img.width,96/img.height);c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);logo=c.toDataURL('image/png');URL.revokeObjectURL(img.src);drawPass($('preview'),current())};
   img.src=URL.createObjectURL(file);
 };
 form.onsubmit=async function(e){
@@ -217,7 +217,7 @@ async function manage(){
     if(!r.stats)throw new Error('This dashboard link is not valid');
     document.body.classList.add('in');$('manage').classList.remove('hide');drawPass($('mycard'),r.card);
     $('title').textContent=r.card.business;
-    if(r.card.logo){var img=document.createElement('img');img.src=r.card.logo;img.alt='';$('avatar').textContent='';$('avatar').append(img)}
+    if(r.card.logo){var img=document.createElement('img');img.src=r.card.logo;img.alt='';img.style.objectFit='contain';$('avatar').textContent='';$('avatar').append(img)}
     else $('avatar').textContent=r.card.business.slice(0,1).toUpperCase();
     $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     var join=location.origin+'/app/join.html?c='+r.card.id;
@@ -261,6 +261,6 @@ async function manage(){
     }
   }catch(x){$('signup').classList.remove('hide');$('err').textContent=x.message}
 }
-try{var d=JSON.parse(sessionStorage.getItem('gypDraft')||'null');if(d){if(d.business)form.business.value=d.business;form.reward.value=d.reward;form.goal.value=d.goal;if(d.icon)form.icon.value=d.icon;if(d.bg){form.bg.value=d.bg;form.fg.value=d.fg;form.accent.value=d.accent}}}catch(x){}
+try{var d=JSON.parse(sessionStorage.getItem('gypDraft')||'null');if(d){if(d.business)form.business.value=d.business;form.reward.value=d.reward;form.goal.value=d.goal;if(d.logo)logo=d.logo;if(d.icon)form.icon.value=d.icon;if(d.bg){form.bg.value=d.bg;form.fg.value=d.fg;form.accent.value=d.accent}}}catch(x){}
 drawPass($('preview'),current());manage();
 </script></body></html>
