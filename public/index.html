@@ -275,6 +275,52 @@ footer .sp{margin-right:auto}
 }
 .mprice{display:none}
 @media(max-width:600px){header .acts .login,header .acts .mprice{display:inline}header .acts .btn{display:none}}
+/* phone only: the card stays on screen and changes while the story scrolls past */
+.story,.st-cta{display:none}
+@media(max-width:900px){
+  .story{display:block;--stage:clamp(280px,44svh,400px);background:#FBFAF3}
+  .st-stage{position:sticky;top:68px;z-index:2;height:var(--stage);display:flex;align-items:center;justify-content:center;overflow:hidden;background-color:#C4E6CE;background-image:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.45));transition:background-color .8s}
+  .story[data-scene="1"] .st-stage{background-color:#A9D8B8}
+  .story[data-scene="2"] .st-stage{background-color:#B9C6BD}
+  .story[data-scene="3"] .st-stage{background-color:#8FC4A0}
+  .story[data-scene="4"] .st-stage{background-color:#E9D9B6}
+  .story[data-scene="5"] .st-stage{background-color:#F6CF62}
+  .st-scene{position:relative;width:270px;height:250px}
+  .st-card{position:absolute;inset:18px 6px auto;padding:16px;border-radius:22px;background:#D3AE88;color:#3A2414;box-shadow:0 8px 0 #A98260,0 30px 40px -18px rgba(20,35,26,.55);transform:perspective(900px) rotateY(-10deg) rotate(3deg);transition:transform .7s cubic-bezier(.3,1.4,.5,1),filter .6s;z-index:1}
+  .story[data-scene="1"] .st-card{transform:perspective(900px) rotateY(9deg) rotate(-3deg)}
+  .story[data-scene="2"] .st-card{transform:perspective(900px) rotate(-1deg) scale(.95);filter:saturate(.35)}
+  .story[data-scene="3"] .st-card{transform:perspective(900px) rotateY(-8deg) rotate(4deg) translateY(38px)}
+  .story[data-scene="4"] .st-card{transform:perspective(900px) rotate(-4deg) translate(-8px,6px)}
+  .story[data-scene="5"] .st-card{transform:perspective(900px) rotate(-2deg) scale(1.05)}
+  .st-card.back{height:150px;z-index:0;opacity:0;box-shadow:none}
+  .story[data-scene="4"] .st-card.back{opacity:.55;transform:rotate(6deg) translate(26px,-18px)}
+  .st-top,.st-bot{display:flex;justify-content:space-between;font-weight:800}
+  .st-top{font-size:17px}.st-bot{font-size:13px;margin-top:12px}
+  .st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;justify-items:center}
+  .st-grid i{width:46px;height:48px;display:flex;align-items:center;justify-content:center}
+  .st-grid img{width:44px;height:48px;object-fit:contain;filter:grayscale(1) opacity(.22);transform:scale(.85);transition:filter .3s,transform .45s cubic-bezier(.3,2,.5,1)}
+  .st-grid i.on img{filter:drop-shadow(0 5px 4px rgba(58,36,20,.4));transform:none}
+  .st-pop{position:absolute;z-index:3;background:#fff;color:#14231A;box-shadow:0 18px 30px -14px rgba(20,35,26,.5);opacity:0;transform:translateY(26px) scale(.9);transition:opacity .4s,transform .55s cubic-bezier(.3,1.6,.5,1)}
+  .story[data-scene="0"] [data-on="0"],.story[data-scene="1"] [data-on="1"],.story[data-scene="2"] [data-on="2"],.story[data-scene="3"] [data-on="3"],.story[data-scene="4"] [data-on="4"],.story[data-scene="5"] [data-on="5"]{opacity:1;transform:none;transition-delay:.25s}
+  .st-poster{right:-14px;bottom:0;width:92px;padding:10px;border-radius:14px;text-align:center;font-size:12px;font-weight:800;line-height:1.2;rotate:7deg}
+  .st-poster .q{display:block;width:72px;height:72px;margin-bottom:6px}
+  .st-note{left:-12px;right:-12px;top:-4px;display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:16px;font-size:13px;rotate:-3deg}
+  .st-note img{width:34px;height:34px;object-fit:contain;border-radius:9px;background:#14231A}
+  .st-note b{display:block}
+  .st-pill{left:0;right:0;bottom:-24px;padding:13px;border-radius:99px;text-align:center;font-size:14px;font-weight:800;rotate:-2deg}
+  .st-tree{position:absolute;left:-34px;bottom:-22px;width:64px;z-index:4}
+  .story[data-scene="1"] .st-tree,.story[data-scene="3"] .st-tree,.story[data-scene="5"] .st-tree{animation-duration:1.6s}
+  .st-step{min-height:calc(100svh - 68px - var(--stage));display:flex;flex-direction:column;justify-content:center;padding:28px 24px 96px}
+  .st-step h2{font-family:'Bricolage Grotesque',Geologica,system-ui,sans-serif;font-stretch:80%;font-size:42px;line-height:1;margin:0;text-align:left}
+  .st-step p{margin-top:14px;font-size:17px;line-height:1.55;color:#2F4236}
+  .st-step h2,.st-step p{opacity:0;transform:translateY(34px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.3,1)}
+  .st-step p{transition-delay:.12s}
+  .st-step.seen h2,.st-step.seen p{opacity:1;transform:none}
+  .st-step .u{background:linear-gradient(transparent 58%,#F8CE46 58%,#F8CE46 90%,transparent 90%) 0 0/0 100% no-repeat;transition:background-size .7s .35s}
+  .st-step.seen .u{background-size:100% 100%}
+  .st-cta{display:block;position:fixed;left:16px;right:16px;bottom:14px;z-index:90;padding:17px;border-radius:16px;background:#18793F;color:#fff;text-align:center;font:650 17px Geologica,system-ui,sans-serif;box-shadow:0 6px 0 #0F5A2C,0 14px 30px rgba(20,35,26,.3);transform:translateY(140%);visibility:hidden;transition:transform .35s,visibility .35s}
+  .st-cta.go{transform:none;visibility:visible}
+}
 </style>
 </head>
 <body>
@@ -329,6 +375,33 @@ footer .sp{margin-right:auto}
     </div>
   </div>
 </section>
+
+<section class="story" id="story" data-scene="0" aria-label="How a stamp card brings customers back">
+  <div class="st-stage" aria-hidden="true">
+    <div class="st-scene">
+      <div class="st-card back"></div>
+      <div class="st-card">
+        <div class="st-top"><b>Morning Coffee</b><b id="stcount">0/8</b></div>
+        <div class="st-grid" id="stgrid"></div>
+        <div class="st-bot"><span>For Sara</span><span>Free coffee</span></div>
+      </div>
+      <div class="st-pop st-poster" data-on="0"><span class="q"></span>Scan &amp;<br>collect</div>
+      <div class="st-pop st-note" data-on="1"><img src="tree-cut.png" alt=""><span><b>Morning Coffee</b>+1 stamp · 5 to go</span></div>
+      <div class="st-pop st-pill" data-on="2">Sara · not seen for 30 days</div>
+      <div class="st-pop st-note" data-on="3"><img src="tree-cut.png" alt=""><span><b>Morning Coffee</b>You’re nearby. 2 to go!</span></div>
+      <div class="st-pop st-pill" data-on="4">🎉 This month’s winner: Sara</div>
+      <div class="st-pop st-pill" data-on="5">Enjoy your free coffee, Sara!</div>
+      <img class="st-tree tree" src="tree-cut.png" alt="">
+    </div>
+  </div>
+  <div class="st-step"><h2>Put it on the counter.<br><span class="u">Start collecting.</span></h2><p>Print your own QR poster. Customers scan it and the card is theirs, no app needed.</p></div>
+  <div class="st-step"><h2>Sara shows her code.<br><span class="u">You stamp.</span></h2><p>Scan it with any phone at the counter. The stamp appears on her card right away.</p></div>
+  <div class="st-step"><h2>Staying away?<br><span class="u">You’ll know.</span></h2><p>Your dashboard shows who hasn’t been in for a while, so you can win them back.</p></div>
+  <div class="st-step"><h2>Walking past?<br><span class="u">A little nudge.</span></h2><p>With Google Wallet (coming soon) her card can pop up when she is near your shop.</p></div>
+  <div class="st-step"><h2>Feeling generous?<br><span class="u">Pick a winner.</span></h2><p>Draw one of the customers who came in this month and give them something extra.</p></div>
+  <div class="st-step"><h2>Card full.<br><span class="u">And she starts again.</span></h2><p>She gets her reward, you reset the card with one tap, and the next round begins.</p></div>
+</section>
+<a class="st-cta" id="stcta" href="/app/dashboard.html">Make my card free</a>
 
 <section class="strip"><div class="wrap">
   <p class="rv"><b>Paper cards</b> sit in the other coat, get forgotten or vanish after three stamps.</p>
@@ -505,6 +578,18 @@ $('pause').onclick=function(){paused=!paused;this.textContent=paused?'▶':'❚�
   function set(p){h.style.setProperty('--p',p.toFixed(3))}
   function open(){if(still){set(1);return}var t0;requestAnimationFrame(function f(t){t0=t0||t;var p=Math.min(1,(t-t0)/1100);set(p*p*(3-2*p));if(p<1)requestAnimationFrame(f)})}
   var see=new IntersectionObserver(function(es){if(es[0].isIntersecting){see.disconnect();setTimeout(function(){open();setTimeout(function(){if(!timer)loop()},1500)},2000)}},{threshold:.35});see.observe(st)})();
+
+/* phone story: the step in view decides what the card shows */
+(function(){var story=document.getElementById('story'),grid=document.getElementById('stgrid'),steps=[].slice.call(story.querySelectorAll('.st-step')),filled=[0,3,3,6,6,8];
+  for(var i=0;i<8;i++){var c=document.createElement('i'),m=new Image();m.src=i===7?'gift.svg':'cup.svg';m.alt='';c.appendChild(m);grid.appendChild(c)}
+  story.querySelector('.st-poster .q').innerHTML=qr(7);
+  function show(n){story.dataset.scene=n;document.getElementById('stcount').textContent=filled[n]+'/8';
+    [].forEach.call(grid.children,function(c,i){c.firstChild.style.transitionDelay=(i<filled[n]?i*.09:0)+'s';c.classList.toggle('on',i<filled[n])})}
+  var at=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');show(steps.indexOf(e.target))}})},{rootMargin:'-68% 0px -24% 0px'});
+  steps.forEach(function(s){at.observe(s)});
+  var cta=document.getElementById('stcta'),form=document.getElementById('try'),end=document.querySelector('.final');
+  function bar(){cta.classList.toggle('go',form.getBoundingClientRect().bottom<0&&(!end||end.getBoundingClientRect().top>innerHeight))}
+  addEventListener('scroll',bar,{passive:true});bar()})();
 
 /* scroll reveal */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{threshold:.1});
