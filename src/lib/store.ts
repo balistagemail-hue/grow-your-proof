@@ -17,6 +17,7 @@ export type Card = {
   posterPlaced?: boolean; // the QR poster is at their counter
   icon?: string; // picture on a full stamp
   email?: string; // the business's address, for the owner only: never in publicCard
+  mailedAt?: number; // last login mail, to limit how often one is sent
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;

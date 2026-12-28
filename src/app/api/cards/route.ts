@@ -1,3 +1,6 @@
+import { after } from "next/server";
+import { mailLinks } from "@/lib/login-mail";
+import { mailReady } from "@/lib/mail";
 import { fail, newId, store, text, type Card } from "@/lib/store";
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -22,5 +25,7 @@ export async function POST(request: Request) {
     icon: ICONS.includes(b.icon) ? b.icon : "coffee",
   };
   await store.putCard(card);
+  // The new business gets its link by mail, so it can't get lost.
+  if (mailReady()) after(() => mailLinks(email).catch((e) => console.error("Welcome mail failed:", e.message)));
   return Response.json({ id: card.id, adminKey: card.adminKey }, { status: 201 });
 }

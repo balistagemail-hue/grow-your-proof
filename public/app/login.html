@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Log in | Grow Your Proof</title>
+<link rel="icon" href="/logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/app/app.css">
+<style>
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:linear-gradient(#cfe6d3,#f4f1e4);min-height:100vh}
+.box{border-radius:24px;padding:28px 24px;box-shadow:0 14px 34px rgba(20,35,26,.07)}
+.gyp{text-decoration:none;margin-top:24px}
+input{height:52px;border:1px solid #9aa89f;border-radius:12px}
+button.wide{border-radius:14px;padding:16px;font-weight:700}
+.after{text-align:center;margin-top:18px;font-size:14px}.after a{color:inherit}
+</style>
+</head>
+<body><main class="narrow">
+  <a class="gyp" href="/"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</a>
+  <div class="box">
+    <h1>Log in</h1>
+    <p class="muted" style="margin-bottom:16px">We email you a link to your dashboard. No password needed.</p>
+    <form id="f">
+      <label>Your email address<input name="email" type="email" maxlength="120" autocomplete="email" required></label>
+      <button class="wide">Email me the link</button>
+    </form>
+    <p id="ok" class="hide" role="status"><b>Check your inbox.</b> If this address belongs to a card, the link is on its way. Nothing there? Look in your spam folder.</p>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+  <p class="after">No card yet? <a href="/app/dashboard.html">Start free for 7 days</a></p>
+</main>
+<script src="/app/common.js"></script>
+<script>
+$('f').onsubmit=async function(e){
+  e.preventDefault();$('err').textContent='';var b=this.querySelector('button');b.disabled=true;
+  try{await api('/api/login',{method:'POST',body:{email:this.elements.email.value}});this.classList.add('hide');$('ok').classList.remove('hide')}
+  catch(x){$('err').textContent=x.message;b.disabled=false}
+};
+</script>
+</body>
+</html>
