@@ -21,6 +21,7 @@ function drawPass(el,card,member){
   var count=make('span','',undefined,top);count.style.textAlign='right';
   make('div','lab','Stamps',count);var n=make('div','count',undefined,count);make('b','',String(has),n);n.appendChild(document.createTextNode('/'+card.goal));
   var dots=make('div','dots');
+  dots.style.setProperty('--cols',Math.ceil(card.goal/2)); // always two even rows
   // Empty stamps show their number, the last one a present. A full stamp shows the business's picture.
   var picture=Object.prototype.hasOwnProperty.call(STAMPS,card.icon)?STAMPS[card.icon]:STAMPS.coffee;
   for(var i=0;i<card.goal;i++){

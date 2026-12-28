@@ -59,29 +59,64 @@ button:disabled,.btn.off{opacity:.45;pointer-events:none}
 main :not(:has(#poster)):not(#poster):not(#poster *),#poster button{display:none!important}
 main,main #manage,main .wrap,main .one{margin:0;padding:0;max-width:none;display:block;min-height:0}#poster{box-shadow:none;padding:0;background:none;border:0}@page{margin:12mm}
 .sheet{padding:18mm 12mm 10mm;margin:0}.sheet h2{font-size:52px}.sheet #plogo{height:120px}.sheet .scanme{font-size:40px}.sheet .qr{width:105mm;padding:7mm;margin:9mm auto}.sheet .preward{font-size:30px}.sheet .steps{font-size:17px}}
+/* card maker */
+#signup{max-width:920px;margin:0 auto}
+#signup .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:32px;border-bottom:1px solid var(--line)}
+#signup .head .gyp{flex-direction:row;gap:10px;margin:0;text-decoration:none}#signup .head .gyp span{width:40px}
+#signup .head p{font-size:13px;color:var(--muted);font-weight:600}
+#signup h1{font-size:34px}#signup .lead{font-size:16px;margin-bottom:24px}
+#signup .cols{grid-template-columns:minmax(0,1fr) 360px;gap:32px}
+#signup form{margin:0;border:1px solid var(--line);border-radius:20px;padding:8px 28px 24px}
+#signup fieldset{border:0;border-bottom:1px solid var(--line);padding:20px 0 8px}
+#signup legend{float:left;width:100%;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:14px}
+#signup legend+*{clear:left}
+#signup label{font-weight:600;margin-bottom:14px}#signup label small{font-weight:400;color:var(--muted);margin-left:4px}
+#signup input,#signup select{height:46px;padding:10px 12px}
+#signup input:focus,#signup select:focus{outline:2px solid var(--green);outline-offset:1px}
+#signup input[type=file]{padding:6px;font-size:14px}
+#signup input[type=file]::file-selector-button{font:600 13px inherit;font-family:inherit;border:0;border-radius:7px;background:var(--soft2);color:var(--green);padding:8px 14px;margin-right:12px;cursor:pointer}
+#signup input[type=color]{padding:5px;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:1px solid rgba(20,35,26,.15);border-radius:6px}
+#signup .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#signup button.wide{margin-top:22px;border-radius:12px;padding:15px;font-weight:700}
+#signup .legal{text-align:center;font-size:12px;margin-top:12px}#signup .legal a{color:inherit}
+#signup .live{position:sticky;top:24px;background:#e9f3ec;border-radius:20px;padding:18px 20px 24px}
+#signup .cap{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+@media(max-width:760px){#signup .cols{grid-template-columns:1fr}#signup .live{position:static;order:-1;padding:14px}#signup form{padding:4px 18px 20px}}
 </style></head>
 <body><main>
   <div id="signup">
-    <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
+    <header class="head">
+      <a class="gyp" href="/"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</a>
+      <p>7 days free · no payment details needed</p>
+    </header>
     <h1>Design your card</h1>
-    <p class="muted">Your customers see exactly what is in the preview.</p>
+    <p class="muted lead">Your customers see exactly what is in the preview.</p>
     <div class="cols">
-      <form class="box" id="form" style="margin-top:16px">
-        <label>Business name<input name="business" maxlength="40" required></label>
-        <label>Reward<input name="reward" maxlength="60" placeholder="Free coffee" required></label>
-        <label>Stamps needed<input name="goal" type="number" min="5" max="12" value="10" required></label>
-        <label>Stamp picture<select name="icon"><option value="coffee">Coffee cup</option><option value="bakery">Croissant</option><option value="hair">Scissors</option><option value="snacks">Fries</option><option value="flowers">Flowers</option><option value="tree">Tree</option></select></label>
-        <div class="row3">
-          <label>Card<input name="bg" type="color" value="#14231a"></label>
-          <label>Text<input name="fg" type="color" value="#f2f7f3"></label>
-          <label>Stamps<input name="accent" type="color" value="#3fbf72"></label>
-        </div>
-        <label>Logo (optional, shown instead of the name)<input id="logo" type="file" accept="image/png,image/jpeg"></label>
+      <form class="box" id="form">
+        <fieldset><legend>Your business</legend>
+          <label>Business name<input name="business" maxlength="40" placeholder="e.g. Morning Coffee" required></label>
+          <label>Logo <small>optional, shown instead of the name</small><input id="logo" type="file" accept="image/png,image/jpeg"></label>
+        </fieldset>
+        <fieldset><legend>Reward</legend>
+          <label>What do customers get?<input name="reward" maxlength="60" placeholder="Free coffee" required></label>
+          <div class="row2">
+            <label>Stamps needed<input name="goal" type="number" min="5" max="12" value="10" required></label>
+            <label>Stamp picture<select name="icon"><option value="coffee">Coffee cup</option><option value="bakery">Croissant</option><option value="hair">Scissors</option><option value="snacks">Fries</option><option value="flowers">Flowers</option><option value="tree">Tree</option></select></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Colours</legend>
+          <div class="row3">
+            <label>Card<input name="bg" type="color" value="#14231a"></label>
+            <label>Text<input name="fg" type="color" value="#f2f7f3"></label>
+            <label>Stamps<input name="accent" type="color" value="#3fbf72"></label>
+          </div>
+        </fieldset>
         <button class="wide">Create my card</button>
+        <p class="muted legal">By creating a card you agree to our <a href="/terms-and-conditions.html" target="_blank">terms</a> and <a href="/privacy-policy.html" target="_blank">privacy policy</a>.</p>
       </form>
-      <div style="margin-top:16px"><div id="preview"></div></div>
+      <aside class="live"><p class="cap">Live preview</p><div id="preview"></div></aside>
     </div>
-    <p class="muted" style="text-align:center;margin-top:24px">By creating a card you agree to our <a href="/terms-and-conditions.html" target="_blank">terms</a> and <a href="/privacy-policy.html" target="_blank">privacy policy</a>.</p>
   </div>
   <p class="err" id="err" role="alert" style="text-align:center"></p>
 
