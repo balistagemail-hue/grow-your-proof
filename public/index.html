@@ -124,30 +124,21 @@ header .btn{background:#14231A}
 .stage .tree{position:absolute;left:-70px;bottom:-26px;width:118px;z-index:5}
 @media(max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-top:28px;gap:36px}.stage{width:340px}.stage .phone{width:262px}.stage .pass{left:6px;right:6px;padding:16px}.stage .grid{grid-template-columns:repeat(4,52px)}.stage .s{width:52px;height:52px}.stage .s.on img,.stage .s.on svg{width:48px;height:48px}.stage .grid .s img.cup{width:66px;height:76px}.stage .s.on{font-size:26px}.stage .tree{left:-12px;bottom:-30px;width:80px}.stage .plus{right:0}}
 
-/* scroll: the card slides out of the wallet and grows */
-.wsc{position:relative;height:260vh;background:linear-gradient(#F5F3E7,#E3F0E5)}
-.wsc .pin{position:sticky;top:68px;height:calc(100vh - 68px);height:calc(100svh - 68px);overflow:hidden}
-.wsc .wrap{height:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px}
-.wsc h2{font-family:'Bricolage Grotesque',Geologica,sans-serif;font-stretch:80%;font-size:clamp(38px,5vw,68px);line-height:.98}
-.wsc{--p:0}
-.wph{position:relative;width:300px;height:600px;margin:0 auto}
-.wph .body{position:absolute;inset:0;background:#000;border-radius:50px;padding:10px;box-shadow:0 40px 80px -24px rgba(20,35,26,.5)}
-.wph .scr{height:100%;border-radius:42px;background:#101411;color:#fff;padding:54px 18px 0;overflow:hidden;position:relative}
-.wph .scr:before{content:"";position:absolute;top:14px;left:50%;width:92px;height:24px;margin-left:-46px;border-radius:99px;background:#000}
-.wph h3{font-size:28px;font-weight:800;letter-spacing:-.02em}
-.wph .other{height:62px;border-radius:16px;margin-top:14px;padding:14px 18px;font-size:13px;font-weight:700;color:#14231A;opacity:calc(1 - var(--p) * .7)}
-.wph .other+.other{margin-top:-10px;position:relative}
-.wclip{position:absolute;inset:0;clip-path:inset(-200px -120px 12px -120px);z-index:2}
-.wcard{position:absolute;left:20px;width:260px;top:112px;border-radius:22px;padding:18px;background:#D3AE88;color:#3A2414;box-shadow:0 26px 50px -16px rgba(0,0,0,.55);
-  transform:translateY(calc((1 - var(--p)) * 190px)) scale(calc(.92 + var(--p) * .38))}
-.wcard .row b{font-size:16px}.wcard .row b:last-child{font-size:19px}
-.wcard .cups{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;align-items:center;gap:6px;margin-top:14px;min-height:124px}
-.wcard .cups img{width:50px;height:58px;filter:drop-shadow(0 5px 4px rgba(58,36,20,.4))}
-.wcard .cups i{width:38px;height:38px;border-radius:50%;border:2px dashed rgba(58,36,20,.4);font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center}
-.wcard .qr{width:96px;height:96px;margin:14px auto 0}
-.wcard .rw{text-align:center;font-size:12px;font-weight:700;margin-top:10px}
-.wpocket{position:absolute;left:10px;right:10px;bottom:10px;height:150px;z-index:3;border-radius:28px 28px 42px 42px;background:linear-gradient(#26302A,#171D19);box-shadow:0 -14px 30px rgba(0,0,0,.45);color:#9FB3A6;font-size:12px;font-weight:700;text-align:center;padding-top:20px;opacity:calc(1 - var(--p) * 1.8)}
-@media(max-width:900px){.wsc .wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:8px;padding-top:20px;text-align:center}.wsc h2{font-size:34px;margin-inline:auto}.wsc .lead{font-size:15px;margin:10px auto 0}}
+/* the hero card starts in the wallet and comes out while scrolling */
+.hero{--p:0}
+.stage .float{animation:none}
+.stage .wtitle{padding:70px 20px 0;font-size:28px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.stage .screen{background:#101411}
+.stage .sbar{color:#fff}.stage .sbar b{border-color:rgba(255,255,255,.6)}
+.stage .other{height:58px;margin:12px 16px 0;border-radius:16px;padding:12px 18px;font-size:13px;font-weight:700;color:#14231A}
+.stage .other+.other{position:relative;margin-top:-10px}
+.stage .pass{transform-origin:50% 50%;
+  transform:translate(calc((1 - var(--p)) * -16px),calc((1 - var(--p)) * 100px)) perspective(1100px) rotateY(calc(var(--p) * -9deg)) rotate(calc(7deg - var(--p) * 3.5deg)) scale(calc(.62 + var(--p) * .4));
+  clip-path:inset(-90px -90px calc((1 - var(--p)) * 70px - var(--p) * 90px) -90px)}
+.stage .toast,.stage .plus{filter:opacity(var(--p))}
+.wpocket{position:absolute;left:75px;width:270px;bottom:20px;height:150px;z-index:3;rotate:7deg;transform-origin:135px -140px;border-radius:26px 26px 40px 40px;background:linear-gradient(#2A352E,#171D19);box-shadow:0 -14px 30px rgba(0,0,0,.45);color:#B9CCC0;font-size:12px;font-weight:700;text-align:center;padding-top:22px;opacity:calc(1 - var(--p) * 1.7);pointer-events:none}
+@media(max-width:900px){
+  .wpocket{left:49px;width:242px;transform-origin:121px -140px}}
 
 /* phone */
 .phonebox{position:relative;width:320px;max-width:100%;margin:0 auto}
@@ -299,6 +290,10 @@ footer .sp{margin-right:auto}
       <div class="float" id="float">
         <div class="phone"><div class="screen">
           <div class="sbar"><span>9:41</span><i></i><b></b></div>
+          <p class="wtitle">Wallet</p>
+          <div class="other" style="background:#C9E4F5">Travel card</div>
+          <div class="other" style="background:#E7E1F7">Cinema pass</div>
+          <div class="other" style="background:#F6DCC7">Gym pass</div>
         </div></div>
         <div class="toast in" id="toast" aria-live="polite"><span class="av"><img src="tree-cut.png" alt=""></span><div><p><span class="bn">Morning Coffee</span> <small>now</small></p><p id="msg"></p></div></div>
         <div class="pass">
@@ -308,34 +303,12 @@ footer .sp{margin-right:auto}
           <div class="meta"><div><p class="lab">Cardholder</p><p>Sara V.</p></div><div style="text-align:right"><p class="lab">Reward</p><p id="rew">free coffee</p></div></div>
         </div>
       </div>
+      <div class="wpocket" aria-hidden="true"></div>
       <span class="plus" id="plus" aria-hidden="true">+1 stamp</span>
       <span class="tree" aria-hidden="true"><img src="tree-cut.png" alt=""></span>
     </div>
   </div>
 </section>
-
-<section class="wsc" id="wallet"><div class="pin"><div class="wrap">
-  <div>
-    <p class="eye">In their wallet</p>
-    <h2>Always in their pocket.</h2>
-    <p class="lead">Your card sits between their bank cards. One tap and it's there, ready to scan.</p>
-    <p class="soon">Wallets coming soon.</p>
-  </div>
-  <div class="wph" id="wph" aria-hidden="true">
-    <div class="body"><div class="scr">
-      <h3>Wallet</h3>
-      <div class="other" style="background:#C9E4F5">Travel card</div>
-      <div class="other" style="background:#E7E1F7">Cinema pass</div>
-    </div></div>
-    <div class="wclip"><div class="wcard">
-      <div class="row"><b>Morning Coffee</b><b>5/8</b></div>
-      <div class="cups"><img src="/cup.svg" alt=""><img src="/cup.svg" alt=""><img src="/cup.svg" alt=""><img src="/cup.svg" alt=""><img src="/cup.svg" alt=""><i>6</i><i>7</i><img src="/gift.svg" alt=""></div>
-      <div class="qr"></div>
-      <p class="rw">Free coffee at 8 stamps</p>
-    </div></div>
-    <div class="wpocket">Scroll to open your card</div>
-  </div>
-</div></div></section>
 
 <section class="strip"><div class="wrap">
   <p class="rv"><b>Paper cards</b> sit in the other coat, get forgotten or vanish after three stamps.</p>
@@ -458,7 +431,6 @@ function stamp(){replay($('scan'),'go');setTimeout(function(){n++;paint(n-1);toa
 function loop(){
   if(n>=GOAL){n=3;paint(-1);toast(left())}else stamp();
   setTimeout(loop,n>=GOAL-1?3600:3000)}
-setTimeout(loop,1900);
 
 /* card fan */
 var cards=[['Studio Calm','🧘','●',6,'free yoga class','Nora D.','#E7E1F7','#231942','#6B4EFF'],
@@ -490,13 +462,11 @@ fan.addEventListener('pointerup',up);fan.addEventListener('pointercancel',up);
 fan.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')target=Math.round(target)-1;if(e.key==='ArrowRight')target=Math.round(target)+1});
 $('pause').onclick=function(){paused=!paused;this.textContent=paused?'▶':'❚❚'};
 
-/* wallet card follows the scroll */
-(function(){var w=$('wallet'),ph=$('wph'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  ph.querySelector('.qr').innerHTML=qr(19);
-  function move(){var r=w.getBoundingClientRect(),run=r.height-innerHeight,p=Math.min(1,Math.max(0,(-r.top+68)/(run*.8)));
-    w.style.setProperty('--p',still?1:(p*p*(3-2*p)).toFixed(3))}
-  function fit(){var narrow=innerWidth<=900;ph.style.zoom=Math.min(1,(innerHeight-68-(narrow?190:40))/640);move()}
-  addEventListener('scroll',move,{passive:true});addEventListener('resize',fit);fit()})();
+/* the card comes out of the wallet by itself, 2 seconds after the phone is on screen */
+(function(){var h=document.querySelector('.hero'),st=h.querySelector('.stage'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function set(p){h.style.setProperty('--p',p.toFixed(3))}
+  function open(){if(still){set(1);return}var t0;requestAnimationFrame(function f(t){t0=t0||t;var p=Math.min(1,(t-t0)/1100);set(p*p*(3-2*p));if(p<1)requestAnimationFrame(f)})}
+  var see=new IntersectionObserver(function(es){if(es[0].isIntersecting){see.disconnect();setTimeout(function(){open();setTimeout(loop,1500)},2000)}},{threshold:.35});see.observe(st)})();
 
 /* scroll reveal */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{threshold:.1});
