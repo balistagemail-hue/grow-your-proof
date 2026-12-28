@@ -32,7 +32,7 @@ function drawPass(el,card,member){
   }
   var left=card.goal-has;
   make('div','cheer',left<=0?'🎉 Your reward is ready!':left===1?'Just 1 more to go!':left+' more to go');
-  make('div','lab','Reward');make('div','',card.reward||'Your reward');
-  if(member){make('div','lab','Cardholder').style.marginTop='10px';make('div','',member.name)}
+  make('div','lab','Reward');make('div','val',card.reward||'Your reward');
+  if(member){make('div','lab','Cardholder').style.marginTop='10px';make('div','val',member.name)}
 }
 function drawQr(el,value){var q=qrcode(0,'M');q.addData(value);q.make();el.innerHTML=q.createSvgTag({scalable:true,margin:0})}

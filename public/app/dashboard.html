@@ -70,6 +70,7 @@ body:not(.in){background:linear-gradient(#cfe6d3,#f3f2e6 900px,#f4f1e4);backgrou
 #signup .cols{grid-template-columns:minmax(0,1fr) 340px;gap:40px}
 #signup form{margin:0;border:1px solid var(--line);border-radius:24px;padding:26px 24px;box-shadow:0 14px 34px rgba(20,35,26,.07)}
 #signup label,#signup .lbl{font-size:14px;font-weight:700;margin-bottom:18px}#signup .lbl{margin-bottom:8px}
+#signup .orlogo{margin-top:-8px}
 #signup label small{font-weight:400;color:var(--muted);margin-left:4px}
 #signup input:not([type=checkbox]),#signup select{height:52px;padding:10px 14px;border:1px solid #9aa89f;border-radius:12px}
 #signup input:focus,#signup select:focus{outline:2px solid var(--green);outline-offset:1px}
@@ -105,6 +106,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
         <p class="lead">Within a few minutes your QR code is on your counter. The first 7 days are free, no payment details needed. After that €29 per month, excl. VAT.</p>
         <form class="box" id="form">
           <label>Name of your business<input name="business" maxlength="40" required></label>
+          <label class="orlogo">Or your logo <small>shown on the card instead of the name</small><input id="logo" type="file" accept="image/png,image/jpeg"></label>
           <label>Type of business<select name="icon"><option value="coffee">Coffee bar</option><option value="bakery">Bakery</option><option value="hair">Hair salon</option><option value="snacks">Snack bar</option><option value="flowers">Flower shop</option><option value="tree">Shop or something else</option></select></label>
           <div class="row2">
             <label>Reward<input name="reward" maxlength="60" placeholder="Free coffee" required></label>
@@ -117,7 +119,6 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
             <div class="colour"><span>Text</span><input name="fg" type="color" value="#3a2414" aria-label="Pick text colour"><input class="hex" data-for="fg" value="#3a2414" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Text colour code"></div>
             <div class="colour"><span>Accent</span><input name="accent" type="color" value="#7a4a28" aria-label="Pick accent colour"><input class="hex" data-for="accent" value="#7a4a28" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Accent colour code"></div>
           </div>
-          <label>Logo <small>optional, shown instead of the name</small><input id="logo" type="file" accept="image/png,image/jpeg"></label>
           <label class="check"><input type="checkbox" required> <span>I agree to the <a href="/terms-and-conditions.html" target="_blank">terms</a> and have read the <a href="/privacy-policy.html" target="_blank">privacy policy</a>.</span></label>
           <button class="wide">Create my card</button>
         </form>

@@ -23,6 +23,7 @@ button.wide,.btn.wide{display:block;width:100%;margin-top:10px}
 .pass .top{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800;font-size:18px}
 .pass .top img{width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:8px;vertical-align:middle;background:#fff}
 .pass .top img.brandlogo{width:auto;height:42px;max-width:170px;object-fit:contain;border-radius:10px;padding:4px 8px;margin:0;display:block}
+.pass .top>span:first-child{font-size:21px}.pass .val{font-size:18px;font-weight:800}
 .pass .lab{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .dots{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));justify-items:center;align-items:center;gap:14px 6px;margin:22px 0}
 .dots i{width:100%;max-width:52px;aspect-ratio:1;border-radius:50%;border:1.5px dashed currentColor;display:grid;place-items:center;font:700 14px/1 inherit;font-style:normal;opacity:.5}
