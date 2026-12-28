@@ -15,6 +15,7 @@
 <meta property="og:url" content="https://www.growyourproof.com/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@350;400;600;650;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,800&display=swap">
 <style>
 :root{--ink:#fff;--panel:#F3F8F4;--line:#E1E8E2;--text:#14231A;--muted:#5E6A62;--accent:#18793F;--on:#fff;--glow:rgba(24,121,63,.25)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -75,6 +76,45 @@ header .btn{min-height:44px;padding:0 20px;font-size:15px;font-weight:600}
 .hero .btn.big:active{transform:translateY(6px);box-shadow:0 0 0 #0F5A2C}
 .hero .phonebox{zoom:.8}
 .hero .screen{height:590px}
+
+/* landing hero: big headline, name box, tilted card over the phone */
+header{background:rgba(196,230,206,.9);border-bottom-color:transparent}
+header .btn{background:#14231A}
+.hero{background:linear-gradient(180deg,#C4E6CE 0%,#DCEFDF 45%,#F5F3E7 100%)}
+.hero .wrap{grid-template-columns:1.05fr .95fr;padding-top:40px;padding-bottom:72px}
+.hero h1{font-family:'Bricolage Grotesque',Geologica,system-ui,sans-serif;font-stretch:80%;font-size:clamp(50px,min(7.4vw,12svh),100px);line-height:.95;letter-spacing:-.005em;margin-top:0}
+.mark{position:relative;white-space:nowrap;background:linear-gradient(transparent 56%,#8FE0AE 56% 90%,transparent 90%)}
+.hero .sub{margin-top:22px;color:#2F4236;max-width:520px}
+.try{margin-top:24px;max-width:500px}
+.try label{display:block;font-weight:700;margin-bottom:10px}
+.try input{width:100%;border:0;border-radius:16px;background:#fff;padding:18px 24px;font:400 18px Geologica,system-ui,sans-serif;color:var(--text);box-shadow:0 10px 30px -18px rgba(20,35,26,.5)}
+.try input:focus{outline:3px solid var(--accent)}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.kinds button{border:0;border-radius:12px;background:rgba(20,35,26,.08);color:var(--text);font:600 14px Geologica,system-ui,sans-serif;padding:11px 18px;cursor:pointer}
+.kinds button[aria-pressed=true]{background:#14231A;color:#fff}
+.hero .try .btn.big{margin-top:20px;border:0;border-radius:16px;cursor:pointer;font:650 17px Geologica,system-ui,sans-serif;color:#fff}
+.hero .ticks{margin-top:24px;color:#2F4236;gap:8px 22px}
+.hero .ticks li:before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px}
+.then{font-size:14px;color:#2F4236;margin-top:10px}
+.stage{position:relative;width:420px;max-width:100%;margin:0 auto;padding-bottom:10px}
+.stage .phone{width:290px;margin:0 auto}
+.stage .screen{height:580px;background:linear-gradient(#E4F1E7,#C9DED0)}
+.stage .sbar{color:var(--text)}.stage .sbar b{border-color:rgba(20,35,26,.5)}
+.stage .toast{position:absolute;left:4px;right:4px;top:52px;z-index:4;background:#fff;color:var(--text);box-shadow:0 18px 36px -14px rgba(20,35,26,.4);font-size:13px;transform:rotate(-3deg)}
+.stage .toast .av{background:#14231A}.stage .toast .av img{width:30px;height:30px;object-fit:contain}
+.stage .pass{left:14px;right:14px;top:148px;padding:20px;border-radius:24px;background:#155B33;border:0;transform:rotate(2.5deg);box-shadow:0 8px 0 #0B3D21,0 34px 50px -18px rgba(20,35,26,.55)}
+.stage .pass .row b{font-size:18px}.stage .pass .count{font-size:22px}
+.stage .grid{grid-template-columns:repeat(4,58px);gap:12px 0}
+.stage .s{width:58px;height:58px;font-size:18px}
+.stage .s.on{background:#fff;border:3px solid #fff;overflow:visible;box-shadow:0 6px 10px -4px rgba(0,0,0,.45)}
+.stage .s.on img{width:48px;height:48px;object-fit:contain}
+.stage .s.on:nth-child(odd){rotate:-7deg}.stage .s.on:nth-child(even){rotate:6deg}
+.stage .s.gift{font-size:28px}
+.stage .qr{width:104px;height:104px;margin-top:16px}
+.stage .meta{margin-top:16px;font-size:12px}
+.stage .plus{top:300px;right:-6px}
+.stage .tree{position:absolute;left:-70px;bottom:-26px;width:118px;z-index:5}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-top:28px;gap:36px}.stage{width:340px}.stage .phone{width:262px}.stage .pass{left:6px;right:6px;padding:16px}.stage .grid{grid-template-columns:repeat(4,52px)}.stage .s{width:52px;height:52px}.stage .s.on img{width:42px;height:42px}.stage .tree{left:-12px;bottom:-30px;width:80px}.stage .plus{right:0}}
 
 /* phone */
 .phonebox{position:relative;width:320px;max-width:100%;margin:0 auto}
@@ -198,41 +238,37 @@ footer .sp{margin-right:auto}
 <header><div class="wrap">
   <a class="brand" href="#top"><img src="logo.png" alt=""><span>Grow Your Proof</span><em>.</em></a>
   <nav class="links"><a href="#how">How it works</a><a href="#cards">Cards</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="mailto:Partner@growyourproof.com">Help</a></nav>
-  <div class="acts"><a class="login" href="mailto:Partner@growyourproof.com?subject=Log%20in">Log in</a><a class="btn" href="#start">Start now</a></div>
+  <div class="acts"><a class="login" href="mailto:Partner@growyourproof.com?subject=Log%20in">Log in</a><a class="btn" href="/app/dashboard.html">Start now</a></div>
 </div></header>
 
 <main id="top">
 <section class="hero">
-  <span class="dot o" style="left:21%;top:4%;width:20px;height:20px;--d:13s"></span>
-  <span class="dot" style="left:5%;top:11%;width:13px;height:13px;--d:11s"></span>
-  <span class="dot o" style="left:45%;top:8%;width:7px;height:7px;--d:17s"></span>
-  <span class="dot" style="left:52%;top:56%;width:6px;height:6px;--d:15s"></span>
-  <span class="dot o" style="left:38%;top:88%;width:18px;height:18px;--d:12s"></span>
-  <span class="dot" style="left:92%;top:16%;width:9px;height:9px;--d:16s"></span>
-  <span class="dot o" style="left:94%;top:78%;width:17px;height:17px;--d:10s"></span>
-  <span class="dot" style="left:8%;top:82%;width:8px;height:8px;--d:19s"></span>
   <div class="wrap">
     <div>
-      <span class="chip fu"><span class="ping"></span>Made for <span class="word" id="biz">coffee bars</span></span>
-      <h1><span class="fu" style="animation-delay:.08s">Your loyalty card,</span><span class="fu" style="animation-delay:.18s">in their <span class="u">pocket<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10C45 2 80 4 110 8S170 10 197 4" fill="none" stroke="#18793F" stroke-width="5" stroke-linecap="round"/></svg></span><span class="period">.</span></span></h1>
-      <p class="sub fu" style="animation-delay:.3s">Your customers keep your card on their phone. No paper cards going missing, no app to install. You scan, they come back.</p>
-      <div class="cta-row fu" style="animation-delay:.4s"><a class="btn big" href="#start">Start now <span>→</span></a></div>
-      <ul class="ticks fu" style="animation-delay:.5s"><li>7 days free</li><li>No payment details needed</li><li>Works on every smartphone</li></ul>
+      <h1><span class="fu" style="animation-delay:.08s">Bring your</span><span class="fu" style="animation-delay:.16s">customers back</span><span class="fu" style="animation-delay:.24s"><i class="mark" style="font-style:normal">more often</i></span></h1>
+      <p class="sub fu" style="animation-delay:.3s">Your own digital stamp card, on your customer's phone. One scan and they're collecting. No app needed.</p>
+      <form class="try fu" id="try" style="animation-delay:.4s">
+        <label for="bizname">See it with your own name</label>
+        <input id="bizname" maxlength="40" placeholder="Your business name" autocomplete="organization">
+        <div class="kinds" id="kinds" role="group" aria-label="Type of business"></div>
+        <button class="btn big">Make my card free</button>
+      </form>
+      <ul class="ticks fu" style="animation-delay:.5s"><li>7 days free</li><li>No payment details needed</li><li>Cancel monthly</li></ul>
+      <p class="then fu" style="animation-delay:.55s">After that €29 per month, excl. VAT.</p>
     </div>
-    <div class="phonebox fu" style="animation-delay:.3s">
+    <div class="stage fu" style="animation-delay:.3s">
       <div class="glow"></div>
       <div class="float" id="float">
         <div class="phone"><div class="screen">
           <div class="sbar"><span>9:41</span><i></i><b></b></div>
-          <div class="toast in" id="toast" aria-live="polite"><span class="av">🥐</span><div><p>Morning Bakery <small>now</small></p><p id="msg"></p></div></div>
-          <div class="pass">
-            <div class="row"><b>🥐 Morning Bakery</b><div><p class="lab">Stamps</p><p class="count" id="count"></p></div></div>
-            <div class="grid" id="stamps"></div>
-            <div class="meta"><div><p class="lab">Reward</p><p>free cappuccino</p></div><div style="text-align:right"><p class="lab">Cardholder</p><p>Sara V.</p></div></div>
-            <div class="qr"><span class="q"></span><span class="scan" id="scan"></span></div>
-            <p class="show">Show at the counter</p>
-          </div>
         </div></div>
+        <div class="toast in" id="toast" aria-live="polite"><span class="av"><img src="tree-cut.png" alt=""></span><div><p><span class="bn">Morning Coffee</span> <small>now</small></p><p id="msg"></p></div></div>
+        <div class="pass">
+          <div class="row"><b class="bn">Morning Coffee</b><p class="count" id="count"></p></div>
+          <div class="grid" id="stamps"></div>
+          <div class="qr"><span class="q"></span><span class="scan" id="scan"></span></div>
+          <div class="meta"><div><p class="lab">Cardholder</p><p>Sara V.</p></div><div style="text-align:right"><p class="lab">Reward</p><p id="rew">free coffee</p></div></div>
+        </div>
       </div>
       <span class="plus" id="plus" aria-hidden="true">+1 stamp</span>
       <span class="tree" aria-hidden="true"><img src="tree-cut.png" alt=""></span>
@@ -294,7 +330,7 @@ footer .sp{margin-right:auto}
     <p class="amt">€ 29 <small>/ month</small></p>
     <p>or € 290 per year, 2 months free</p>
     <ul><li>Your own digital stamp card</li><li>Unlimited customers</li><li>Scanner on your own phone</li><li>Poster with QR code</li><li>7 days free, cancel monthly</li></ul>
-    <a class="btn" href="#start">Start now</a>
+    <a class="btn" href="/app/dashboard.html">Start now</a>
   </div>
 </section>
 
@@ -314,8 +350,8 @@ footer .sp{margin-right:auto}
 
 <section class="wrap" id="start"><div class="final rv">
   <h2>Your first stamp can be today.</h2>
-  <p>Email us and design your card. The first 7 days are free and you don't have to enter payment details.</p>
-  <a class="btn" href="mailto:Partner@growyourproof.com?subject=My%20digital%20stamp%20card">Start now</a>
+  <p>Design your card now. The first 7 days are free and you don't have to enter payment details.</p>
+  <a class="btn" href="/app/dashboard.html">Start now</a>
   <span class="tree" aria-hidden="true"><img src="tree-cut.png" alt=""></span>
   <div class="deco" aria-hidden="true"><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i></div>
 </div></section>
@@ -338,28 +374,29 @@ function qr(seed){var r='',n=21;function rnd(){seed=(seed*16807)%2147483647;retu
 function stamps(n,icon,fresh){var h='';for(var i=0;i<10;i++){var on=i<n;h+='<span class="s'+(on?' on':'')+(i===fresh?' new':'')+'">'+(on?icon:(i===9?'★':''))+'</span>'}return h}
 function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
 
-/* phone loop */
+/* phone loop: the card gets scanned and collects a stamp */
 document.querySelector('.pass .q').innerHTML=qr(7);
-var n=3;
-function left(){return n<10?'+1 stamp · '+(10-n)+' to go for your free cappuccino':'Card full! Your free cappuccino is waiting.'}
+var n=3,GOAL=8,kinds=[['Coffee','Morning Coffee','free coffee'],['Bakery','Morning Bakery','free bread'],['Hair','Sharp Cuts','free haircut'],['Snacks','Corner Snacks','free fries'],['Flowers','Bloom & Co','free bouquet']],kind=kinds[0];
+function left(){return n<GOAL?'+1 stamp · '+(GOAL-n)+' to go for your '+kind[2]:'Card full! Your '+kind[2]+' is waiting.'}
 function toast(t){$('msg').textContent=t;replay($('toast'),'in')}
-function paint(fresh){$('stamps').innerHTML=stamps(n,'☕',fresh);$('count').innerHTML='<span class="pop" style="display:inline-block">'+n+'/10</span>'}
+function paint(fresh){var h='';for(var i=0;i<GOAL;i++){var on=i<n;h+='<span class="s'+(on?' on':'')+(i===fresh?' new':'')+(!on&&i===GOAL-1?' gift':'')+'">'+(on?'<img src="tree-cut.png" alt="">':(i===GOAL-1?'🎁':i+1))+'</span>'}
+  $('stamps').innerHTML=h;$('count').innerHTML='<span class="pop" style="display:inline-block">'+n+'/'+GOAL+'</span>'}
+function names(){var v=$('bizname').value.trim()||kind[1];document.querySelectorAll('.bn').forEach(function(e){e.textContent=v});$('rew').textContent=kind[2]}
+kinds.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.textContent=k[0];b.setAttribute('aria-pressed',i===0);
+  b.onclick=function(){kind=k;[].forEach.call($('kinds').children,function(x){x.setAttribute('aria-pressed',x===b)});names();$('msg').textContent=left()};$('kinds').appendChild(b)});
+$('bizname').addEventListener('input',names);
+$('try').addEventListener('submit',function(e){e.preventDefault();
+  try{sessionStorage.setItem('gypDraft',JSON.stringify({business:$('bizname').value.trim(),reward:kind[2].charAt(0).toUpperCase()+kind[2].slice(1),goal:GOAL}))}catch(x){}
+  location.href='/app/dashboard.html'});
 paint(-1);$('msg').textContent=left();
 function confetti(){var c=['#3FBF72','#8FE0AE','#FFF0C7','#F7DDEA','#fff'];for(var i=0;i<36;i++){var e=document.createElement('i');e.className='conf';
   e.style.cssText='background:'+c[i%5]+';--dx:'+(Math.random()*320-160)+'px;--dy:'+(Math.random()*340-200)+'px;--rot:'+(Math.random()*720-360)+'deg';
   $('float').appendChild(e);setTimeout(function(x){x.remove()},1500,e)}}
-var beat=0;
-function stamp(){replay($('scan'),'go');setTimeout(function(){n++;paint(n-1);toast(left());replay($('plus'),'go');if(n===10)confetti()},900)}
-function loop(){beat++;
-  if(n>=10){n=3;paint(-1);toast(left())}
-  else if(beat===2)toast('Saturday: double stamps on all pastries!');
-  else stamp();
-  setTimeout(loop,n>=9&&beat>2?3600:3000)}
+function stamp(){replay($('scan'),'go');setTimeout(function(){n++;paint(n-1);toast(left());replay($('plus'),'go');if(n===GOAL)confetti()},900)}
+function loop(){
+  if(n>=GOAL){n=3;paint(-1);toast(left())}else stamp();
+  setTimeout(loop,n>=GOAL-1?3600:3000)}
 setTimeout(loop,1900);
-
-/* rotating word */
-var words=['coffee bars','bakeries','hair salons','florists','pizzerias','yoga studios'],w=0;
-setInterval(function(){w=(w+1)%words.length;var b=$('biz');b.textContent=words[w];b.style.animation='none';void b.offsetWidth;b.style.animation=''},2300);
 
 /* card fan */
 var cards=[['Studio Calm','🧘','●',6,'free yoga class','Nora D.','#E7E1F7','#231942','#6B4EFF'],

@@ -260,5 +260,6 @@ async function manage(){
     }
   }catch(x){$('signup').classList.remove('hide');$('err').textContent=x.message}
 }
+try{var d=JSON.parse(sessionStorage.getItem('gypDraft')||'null');if(d){if(d.business)form.business.value=d.business;form.reward.value=d.reward;form.goal.value=d.goal}}catch(x){}
 drawPass($('preview'),current());manage();
 </script></body></html>
