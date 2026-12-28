@@ -101,6 +101,9 @@ button:disabled,.btn.off{opacity:.45;pointer-events:none}
 
       <div class="grid page" id="page-home">
         <div class="col">
+          <section class="card hide" id="nearby"><h2>📍 Nearby notifications</h2>
+            <p class="muted" id="nearmsg">Customers with your card in Google Wallet can get a notification when they are near your shop. Stand in your shop and tap the button once.</p>
+            <button type="button" class="wide" id="loc2">I’m in my shop: turn on</button></section>
           <div class="card money"><p>Estimated revenue</p><p class="big" id="rev">€0</p><p id="revnote"></p></div>
           <a class="btn wide" id="scanbig" target="_blank" rel="noopener" style="margin:0;padding:18px;font-size:18px">📷 Scan a customer</a>
           <div class="card links">
@@ -162,7 +165,7 @@ button:disabled,.btn.off{opacity:.45;pointer-events:none}
           <label>Amount (€)<input id="spend" type="number" min="0" max="10000" step="0.5" placeholder="6"></label>
           <p class="muted">Used for your estimated revenue: stamps × this amount. An estimate, not your till.</p></section>
         <section class="card"><h2>Shop location</h2>
-          <p class="muted" id="locmsg">Stand in your shop and save the location. Used for “you are nearby” reminders through Google Wallet (coming soon).</p>
+          <p class="muted" id="locmsg">Stand in your shop and save the location. Used for the “you are nearby” notification in Google Wallet (coming soon).</p>
           <button type="button" class="ghost wide" id="loc">Use my current location</button></section>
         <section class="card"><h2>Your private link</h2>
           <p class="muted">Keep your links private: anyone with them can give stamps.</p>
@@ -238,12 +241,18 @@ async function manage(){
     $('status').textContent=r.plan==='monthly'?'Monthly plan':r.plan==='yearly'?'Yearly plan':
       r.trialDaysLeft?'Free trial: '+r.trialDaysLeft+(r.trialDaysLeft===1?' day left':' days left'):'Your free trial has ended';
     if(r.hasLocation)$('loc').textContent='Location saved ✓ (click to update)';
-    $('loc').onclick=function(){var b=this;
+    else if(!view)$('nearby').classList.remove('hide');
+    function saveLocation(b,msg){
+      function fail(t){$(msg).textContent=t;b.disabled=false}
+      b.disabled=true;
       navigator.geolocation.getCurrentPosition(async function(g){
-        try{await api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{lat:g.coords.latitude,lng:g.coords.longitude}});b.textContent='Location saved ✓ (click to update)'}
-        catch(x){$('locmsg').textContent=x.message}
-      },function(){$('locmsg').textContent='Location not available. Allow location access and try again.'});
-    };
+        try{await api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{lat:g.coords.latitude,lng:g.coords.longitude}});
+          b.disabled=false;$('loc').textContent='Location saved ✓ (click to update)';
+          if(b.id==='loc2'){b.classList.add('hide');$(msg).textContent='Location saved ✓ Nearby notifications are on for Google Wallet cards.'}}
+        catch(x){fail(x.message)}
+      },function(){fail('Location not available. Allow location access and try again.')});
+    }
+    $('loc').onclick=function(){saveLocation(this,'locmsg')};$('loc2').onclick=function(){saveLocation(this,'nearmsg')};
     // The card id lets us match a payment in Stripe to this shop.
     var ref='?client_reference_id='+encodeURIComponent(id);
     $('paym').href='https://buy.stripe.com/fZu8wObqYbUVd6K6AIew800'+ref;

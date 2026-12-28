@@ -1,3 +1,4 @@
+import { googleUpdate } from "@/lib/google-wallet";
 import { fail, publicCard, store } from "@/lib/store";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -48,6 +49,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const lat = b?.lat, lng = b?.lng;
   if (typeof lat !== "number" || typeof lng !== "number" || !(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180))
     return fail("Invalid location");
-  await store.putCard({ ...card, lat, lng });
+  const moved = { ...card, lat, lng };
+  await store.putCard(moved);
+  // Cards already saved in a wallet need the new location too.
+  const members = await store.listMembers(id);
+  for (let i = 0; i < members.length; i += 10)
+    await Promise.allSettled(members.slice(i, i + 10).map((m) => googleUpdate(moved, m)));
   return Response.json({ ok: true });
 }
