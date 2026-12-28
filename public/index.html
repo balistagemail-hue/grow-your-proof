@@ -264,13 +264,24 @@ footer .sp{margin-right:auto}
 .fan{height:470px}.fanin{transform:scale(.78)}.sec{padding-top:80px;padding-bottom:80px}.plus{right:-10px}}
 @media(max-width:600px){.feats{grid-template-columns:1fr}.login{display:none}.brand{font-size:16px}.final{padding:40px 24px 130px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+/* on a phone: the card first, then the headline, one field and the button */
+@media(max-width:900px){
+  .hero .wrap{padding-top:14px;gap:22px}
+  .hero .stage{order:-1;zoom:.66}
+  .hero .try{display:flex;flex-direction:column;align-items:stretch}
+  .hero .try .uplogo{order:2;margin-top:18px}.hero .try .kinds{order:3}
+  .hero .try .btn.big{order:1;width:100%;margin-top:12px}
+  .hero .ticks{flex-direction:column;align-items:flex-start}
+}
+.mprice{display:none}
+@media(max-width:600px){header .acts .login,header .acts .mprice{display:inline}header .acts .btn{display:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="brand" href="#top"><img src="logo.png" alt=""><span>Grow Your Proof</span><em>.</em></a>
   <nav class="links"><a href="#how">How it works</a><a href="#cards">Cards</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="mailto:Partner@growyourproof.com">Help</a></nav>
-  <div class="acts"><a class="login" href="/app/login.html">Log in</a><a class="btn" href="/app/dashboard.html">Start now</a></div>
+  <div class="acts"><a class="mprice" href="#pricing">Pricing</a><a class="login" href="/app/login.html">Log in</a><a class="btn" href="/app/dashboard.html">Start now</a></div>
 </div></header>
 
 <main id="top">
