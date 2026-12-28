@@ -112,7 +112,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
           <label>Name of your business<input name="business" maxlength="40" required></label>
           <label class="orlogo">Or your logo <small>shown on the card instead of the name</small><input id="logo" type="file" accept="image/png,image/jpeg"></label>
           <label>Your email address<input name="email" type="email" maxlength="120" autocomplete="email" required></label>
-          <label>Type of business<select name="icon"><option value="coffee">Coffee bar</option><option value="bakery">Bakery</option><option value="hair">Hair salon</option><option value="snacks">Snack bar</option><option value="flowers">Flower shop</option><option value="tree">Shop or something else</option></select></label>
+          <label>Type of business<select name="icon"><option value="coffee">Coffee bar</option><option value="bakery">Bakery</option><option value="hair">Hair salon</option><option value="snacks">Snack bar</option><option value="flowers">Flower shop</option><option value="cars">Cars (car wash or garage)</option><option value="tree">Shop or something else</option></select></label>
           <div class="row2">
             <label>Reward<input name="reward" maxlength="60" placeholder="Free coffee" required></label>
             <label>Stamps needed<input name="goal" type="number" min="5" max="12" value="10" required></label>
@@ -269,7 +269,7 @@ hexes.forEach(function(h){
   h.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();h.blur()}});
 });
 // Choosing a type of business suggests its reward, unless one was typed.
-var rewards={coffee:'Free coffee',bakery:'Free bread',hair:'Free haircut',snacks:'Free fries',flowers:'Free bouquet',tree:'Free gift'};
+var rewards={coffee:'Free coffee',bakery:'Free bread',hair:'Free haircut',snacks:'Free fries',flowers:'Free bouquet',cars:'Free car wash',tree:'Free gift'};
 form.elements.icon.addEventListener('change',function(){
   var r=form.elements.reward;if(!r.value||Object.values(rewards).indexOf(r.value)>-1)r.value=rewards[this.value];preview();
 });

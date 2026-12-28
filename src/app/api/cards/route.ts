@@ -4,7 +4,7 @@ import { mailReady } from "@/lib/mail";
 import { fail, newId, store, text, type Card } from "@/lib/store";
 
 const HEX = /^#[0-9a-f]{6}$/i;
-const ICONS = ["coffee", "bakery", "hair", "snacks", "flowers", "tree"];
+const ICONS = ["coffee", "bakery", "hair", "snacks", "flowers", "cars", "tree"];
 const LOGO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
 
 export async function POST(request: Request) {

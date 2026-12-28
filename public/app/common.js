@@ -8,7 +8,7 @@ async function api(url,opts){
   return d;
 }
 // The picture on a full stamp. Cards made before this choice get the coffee cup.
-var STAMPS={coffee:'<img class="cup" src="/cup.svg" alt="">',bakery:'<img class="cup" src="/croissant.svg" alt="">',hair:'<img class="cup" src="/scissors.svg" alt="">',snacks:'<img class="cup" src="/fries.svg" alt="">',flowers:'<img class="cup" src="/flower.svg" alt="">',tree:'<img class="cup" src="/tree-cut.png" alt="">'};
+var STAMPS={coffee:'<img class="cup" src="/cup.svg" alt="">',bakery:'<img class="cup" src="/croissant.svg" alt="">',hair:'<img class="cup" src="/scissors.svg" alt="">',snacks:'<img class="cup" src="/fries.svg" alt="">',cars:'<img class="cup" src="/car.svg" alt="">',flowers:'<img class="cup" src="/flower.svg" alt="">',tree:'<img class="cup" src="/tree-cut.png" alt="">'};
 // Renders a card. User text is always set with textContent.
 function drawPass(el,card,member){
   var before=el.dataset.stamps===undefined?null:+el.dataset.stamps,has=member?member.stamps:3;el.dataset.stamps=has;

@@ -375,7 +375,7 @@ h1,h2,h3,.hero h1,.st-step h2{font-family:Anybody,Inter,system-ui,sans-serif;fon
   .hero .stage .pass{transition:transform .9s cubic-bezier(.3,1.55,.45,1),opacity .35s}
   .hero .stage.tucked .pass{transform:translateY(120px) scale(.35) rotate(14deg);opacity:0}
   .hero .stage .s.new img{animation:stampin .8s cubic-bezier(.25,1.2,.4,1) both}
-  .hero .stage.full .s img{animation:jig 1.4s ease-in-out 1}
+  .hero .stage.full .s:not(.gift) img{animation:jig 1.4s ease-in-out 1}
   .hero .stage.full .s:nth-child(even) img{animation-delay:.12s}
   .hero .stage .toast,.hero .stage .toast.in{top:150px;animation:none;filter:none;opacity:0;pointer-events:none;transform:translateY(34px) scale(.85);transition:opacity .3s,transform .6s cubic-bezier(.3,1.6,.45,1)}
   .hero .stage.full .toast{opacity:1;transform:rotate(-3deg);font-size:15px}
@@ -413,8 +413,6 @@ header{background:rgba(233,246,238,.92)}
       <form class="try fu" id="try" style="animation-delay:.4s">
         <label for="bizname">See it with your own name</label>
         <input id="bizname" maxlength="40" placeholder="Your business name" autocomplete="organization">
-        <div class="uplogo"><label for="logofile">Or upload your logo</label><input id="logofile" type="file" accept="image/png,image/jpeg"><button type="button" id="nologo" hidden>Remove logo</button></div>
-        <div class="kinds" id="kinds" role="group" aria-label="Type of business"></div>
         <button class="btn big">Make my card free</button>
       </form>
       <ul class="ticks fu" style="animation-delay:.5s"><li>7 days free</li><li>No payment details needed</li><li>Cancel monthly</li></ul>
@@ -581,20 +579,15 @@ var n=3,GOAL=8,CUP='<img class="cup" src="/cup.svg" alt="">',
   kinds=[['Coffee','Morning Coffee','free coffee',CUP],['Bakery','Morning Bakery','free bread','<img class="cup" src="/croissant.svg" alt="">'],['Hair','Sharp Cuts','free haircut','<img class="cup" src="/scissors.svg" alt="">'],['Snacks','Corner Snacks','free fries','<img class="cup" src="/fries.svg" alt="">'],['Flowers','Bloom & Co','free bouquet','<img class="cup" src="/flower.svg" alt="">']],kind=kinds[0];
 function left(){return n<GOAL?'+1 stamp · '+(GOAL-n)+' to go for your '+kind[2]:'Card full! Your '+kind[2]+' is waiting.'}
 function toast(t){$('msg').textContent=t;replay($('toast'),'in')}
-function paint(fresh){var h='';for(var i=0;i<GOAL;i++){var on=i<n;h+='<span class="s'+(on?' on':'')+(i===fresh?' new':'')+(!on&&i===GOAL-1?' gift':'')+'">'+(on?kind[3]:(i===GOAL-1?'<img class="cup" src="/gift.svg" alt="">':i+1))+'</span>'}
-  $('stamps').innerHTML=h;$('count').innerHTML='<span class="pop" style="display:inline-block">'+n+'/'+GOAL+'</span>'}
+function paint(fresh){var grid=$('stamps');while(grid.children.length<GOAL)grid.appendChild(document.createElement('span'));
+  // Only the slot that changes is redrawn, so the other cups stay still. The last slot is always the gift.
+  for(var i=0;i<GOAL;i++){var e=grid.children[i],gift=i===GOAL-1,on=!gift&&i<n,h=gift?'<img class="cup" src="/gift.svg" alt="">':(on?kind[3]:String(i+1)),c='s'+(gift?' gift':'')+(on?' on':'')+(on&&i===fresh?' new':'');
+    if(e.className!==c)e.className=c;if(e.getAttribute('data-h')!==h){e.setAttribute('data-h',h);e.innerHTML=h}}
+  $('count').innerHTML='<span class="pop" style="display:inline-block">'+n+'/'+GOAL+'</span>'}
 var hlogo='';
 function names(){var v=$('bizname').value.trim()||kind[1];document.querySelectorAll('.bn').forEach(function(e){e.textContent=v});$('rew').textContent=kind[2];
   if(hlogo){var b=document.querySelector('.pass .bn'),i=new Image();i.className='hlogo';i.alt=v;i.src=hlogo;b.textContent='';b.appendChild(i)}
   var a=document.querySelector('.toast .av img');a.src=hlogo||'tree-cut.png';a.className=hlogo?'tlogo':''}
-/* a logo is shown instead of the name; it keeps its shape and never leaves the browser until a card is made */
-$('logofile').onchange=function(){var f=this.files[0];if(!f)return;var img=new Image();
-  img.onload=function(){var s=Math.min(1,240/img.width,96/img.height),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);hlogo=c.toDataURL('image/png');URL.revokeObjectURL(img.src);$('nologo').hidden=false;names()};
-  img.src=URL.createObjectURL(f)};
-$('nologo').onclick=function(){hlogo='';$('logofile').value='';this.hidden=true;names()};
-kinds.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.textContent=k[0];b.setAttribute('aria-pressed',i===0);
-  b.onclick=function(){kind=k;[].forEach.call($('kinds').children,function(x){x.setAttribute('aria-pressed',x===b)});names();play()};$('kinds').appendChild(b)});
 $('bizname').addEventListener('input',names);
 $('try').addEventListener('submit',function(e){e.preventDefault();
   try{sessionStorage.setItem('gypDraft',JSON.stringify({business:$('bizname').value.trim(),reward:kind[2].charAt(0).toUpperCase()+kind[2].slice(1),goal:GOAL,logo:hlogo,icon:kind[0].toLowerCase(),bg:'#d3ae88',fg:'#3a2414',accent:'#7a4a28'}))}catch(x){}
@@ -629,7 +622,8 @@ var cards=[['Studio Calm','🧘','●',6,'free yoga class','Nora D.','#E7E1F7','
 ['Sharp Cuts','✂️','',4,'free haircut','Ayla B.','#18793F','#F2FFF6','#FFDf7A'],
 ['Page Books','📚','',3,'€10 gift card','Wout S.','#1F2F6E','#EEF2FF','#8FB4F5'],
 ['Fries Corner','🍟','',9,'free large fries','Emma R.','#F7DDEA','#3A1022','#8A2752'],
-['Bean Bar','☕','',2,'free coffee','Mehdi K.','#3B2A20','#FBF1E6','#E9B97A']];
+['Bean Bar','☕','',2,'free coffee','Mehdi K.','#3B2A20','#FBF1E6','#E9B97A'],
+['Shine Car Wash','🚗','',6,'free car wash','Tom B.','#0F3D4C','#EAF8FC','#7FD6F0']];
 var N=cards.length,fan=$('fan'),els=cards.map(function(c,i){var d=document.createElement('div');d.className='fc';d.style.cssText='--bg:'+c[6]+';--fg:'+c[7]+';--lc:'+c[8];
   d.innerHTML='<div class="row"><span class="nm"><span class="av">'+c[1]+'</span>'+c[0]+'</span><div style="text-align:right"><p class="lab">Stamps</p><p style="font-size:14px;font-weight:600">'+c[3]+'/10</p></div></div>'+
   '<div class="grid">'+stamps(c[3],c[2],-1)+'</div><p class="left">'+c[3]+'/10 · '+(10-c[3])+' to go</p>'+
