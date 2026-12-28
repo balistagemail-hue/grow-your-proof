@@ -102,19 +102,23 @@ header .btn{background:#14231A}
 .stage .sbar{color:var(--text)}.stage .sbar b{border-color:rgba(20,35,26,.5)}
 .stage .toast{position:absolute;left:4px;right:4px;top:52px;z-index:4;background:#fff;color:var(--text);box-shadow:0 18px 36px -14px rgba(20,35,26,.4);font-size:13px;transform:rotate(-3deg)}
 .stage .toast .av{background:#14231A}.stage .toast .av img{width:30px;height:30px;object-fit:contain}
-.stage .pass{left:14px;right:14px;top:148px;padding:20px;border-radius:24px;background:#155B33;border:0;transform:rotate(2.5deg);box-shadow:0 8px 0 #0B3D21,0 34px 50px -18px rgba(20,35,26,.55)}
+.stage .pass{left:14px;right:14px;top:148px;padding:20px;border-radius:24px;background:#D3AE88;color:#3A2414;border:0;transform:rotate(2.5deg);box-shadow:0 8px 0 #A98260,0 34px 50px -18px rgba(20,35,26,.55)}
 .stage .pass .row b{font-size:18px}.stage .pass .count{font-size:22px}
 .stage .grid{grid-template-columns:repeat(4,58px);gap:12px 0}
 .stage .s{width:58px;height:58px;font-size:18px}
 .stage .s.on{background:#fff;border:3px solid #fff;overflow:visible;box-shadow:0 6px 10px -4px rgba(0,0,0,.45)}
-.stage .s.on img{width:48px;height:48px;object-fit:contain}
+.stage .s.on img,.stage .s.on svg{width:54px;height:54px;flex:none;object-fit:contain}
+.stage .s.on{font-size:30px}
+.stage .pass .lab{color:#6B452A}
+.stage .pass .s:not(.on){border-color:rgba(58,36,20,.35);color:rgba(58,36,20,.6)}
+.stage .pass .s.new:after{border-color:#fff}
 .stage .s.on:nth-child(odd){rotate:-7deg}.stage .s.on:nth-child(even){rotate:6deg}
 .stage .s.gift{font-size:28px}
 .stage .qr{width:104px;height:104px;margin-top:16px}
 .stage .meta{margin-top:16px;font-size:12px}
 .stage .plus{top:300px;right:-6px}
 .stage .tree{position:absolute;left:-70px;bottom:-26px;width:118px;z-index:5}
-@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-top:28px;gap:36px}.stage{width:340px}.stage .phone{width:262px}.stage .pass{left:6px;right:6px;padding:16px}.stage .grid{grid-template-columns:repeat(4,52px)}.stage .s{width:52px;height:52px}.stage .s.on img{width:42px;height:42px}.stage .tree{left:-12px;bottom:-30px;width:80px}.stage .plus{right:0}}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-top:28px;gap:36px}.stage{width:340px}.stage .phone{width:262px}.stage .pass{left:6px;right:6px;padding:16px}.stage .grid{grid-template-columns:repeat(4,52px)}.stage .s{width:52px;height:52px}.stage .s.on img,.stage .s.on svg{width:48px;height:48px}.stage .s.on{font-size:26px}.stage .tree{left:-12px;bottom:-30px;width:80px}.stage .plus{right:0}}
 
 /* phone */
 .phonebox{position:relative;width:320px;max-width:100%;margin:0 auto}
@@ -376,17 +380,18 @@ function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classLis
 
 /* phone loop: the card gets scanned and collects a stamp */
 document.querySelector('.pass .q').innerHTML=qr(7);
-var n=3,GOAL=8,kinds=[['Coffee','Morning Coffee','free coffee'],['Bakery','Morning Bakery','free bread'],['Hair','Sharp Cuts','free haircut'],['Snacks','Corner Snacks','free fries'],['Flowers','Bloom & Co','free bouquet']],kind=kinds[0];
+var n=3,GOAL=8,CUP='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="5" width="22" height="5" rx="2" fill="#5A3620"/><rect x="10" y="9" width="28" height="6" rx="2.5" fill="#6F442A"/><path d="M13 15h22l-3 27a3 3 0 0 1-3 2.6H19a3 3 0 0 1-3-2.6z" fill="#FFF4E2" stroke="#6F442A" stroke-width="1.6"/><path d="M14.3 23h19.4l-1.4 13H15.7z" fill="#C98F55"/><path d="M24 33.5c-7-4.5-3.5-9 0-5.6 3.5-3.400 7 1.100 0 5.600z" fill="#5A3620"/></svg>',
+  kinds=[['Coffee','Morning Coffee','free coffee',CUP],['Bakery','Morning Bakery','free bread','🥐'],['Hair','Sharp Cuts','free haircut','✂️'],['Snacks','Corner Snacks','free fries','🍟'],['Flowers','Bloom & Co','free bouquet','💐']],kind=kinds[0];
 function left(){return n<GOAL?'+1 stamp · '+(GOAL-n)+' to go for your '+kind[2]:'Card full! Your '+kind[2]+' is waiting.'}
 function toast(t){$('msg').textContent=t;replay($('toast'),'in')}
-function paint(fresh){var h='';for(var i=0;i<GOAL;i++){var on=i<n;h+='<span class="s'+(on?' on':'')+(i===fresh?' new':'')+(!on&&i===GOAL-1?' gift':'')+'">'+(on?'<img src="tree-cut.png" alt="">':(i===GOAL-1?'🎁':i+1))+'</span>'}
+function paint(fresh){var h='';for(var i=0;i<GOAL;i++){var on=i<n;h+='<span class="s'+(on?' on':'')+(i===fresh?' new':'')+(!on&&i===GOAL-1?' gift':'')+'">'+(on?kind[3]:(i===GOAL-1?'🎁':i+1))+'</span>'}
   $('stamps').innerHTML=h;$('count').innerHTML='<span class="pop" style="display:inline-block">'+n+'/'+GOAL+'</span>'}
 function names(){var v=$('bizname').value.trim()||kind[1];document.querySelectorAll('.bn').forEach(function(e){e.textContent=v});$('rew').textContent=kind[2]}
 kinds.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.textContent=k[0];b.setAttribute('aria-pressed',i===0);
-  b.onclick=function(){kind=k;[].forEach.call($('kinds').children,function(x){x.setAttribute('aria-pressed',x===b)});names();$('msg').textContent=left()};$('kinds').appendChild(b)});
+  b.onclick=function(){kind=k;[].forEach.call($('kinds').children,function(x){x.setAttribute('aria-pressed',x===b)});names();paint(-1);$('msg').textContent=left()};$('kinds').appendChild(b)});
 $('bizname').addEventListener('input',names);
 $('try').addEventListener('submit',function(e){e.preventDefault();
-  try{sessionStorage.setItem('gypDraft',JSON.stringify({business:$('bizname').value.trim(),reward:kind[2].charAt(0).toUpperCase()+kind[2].slice(1),goal:GOAL}))}catch(x){}
+  try{sessionStorage.setItem('gypDraft',JSON.stringify({business:$('bizname').value.trim(),reward:kind[2].charAt(0).toUpperCase()+kind[2].slice(1),goal:GOAL,bg:'#d3ae88',fg:'#3a2414',accent:'#7a4a28'}))}catch(x){}
   location.href='/app/dashboard.html'});
 paint(-1);$('msg').textContent=left();
 function confetti(){var c=['#3FBF72','#8FE0AE','#FFF0C7','#F7DDEA','#fff'];for(var i=0;i<36;i++){var e=document.createElement('i');e.className='conf';
