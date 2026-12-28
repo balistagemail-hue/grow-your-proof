@@ -83,7 +83,7 @@ header .btn{background:#14231A}
 .hero{background:linear-gradient(180deg,#C4E6CE 0%,#DCEFDF 45%,#F5F3E7 100%)}
 .hero .wrap{grid-template-columns:1.05fr .95fr;padding-top:40px;padding-bottom:72px}
 .hero h1{font-family:'Bricolage Grotesque',Geologica,system-ui,sans-serif;font-stretch:80%;font-size:clamp(50px,min(7.4vw,12svh),100px);line-height:.95;letter-spacing:-.005em;margin-top:0}
-.mark{position:relative;white-space:nowrap;background:linear-gradient(transparent 56%,#8FE0AE 56% 90%,transparent 90%)}
+.mark{position:relative;white-space:nowrap;background:linear-gradient(transparent 56%,#F8CE46 56% 90%,transparent 90%)}
 .hero .sub{margin-top:22px;color:#2F4236;max-width:520px}
 .try{margin-top:24px;max-width:500px}
 .try label{display:block;font-weight:700;margin-bottom:10px}
@@ -94,17 +94,19 @@ header .btn{background:#14231A}
 .kinds button[aria-pressed=true]{background:#14231A;color:#fff}
 .hero .try .btn.big{margin-top:20px;border:0;border-radius:16px;cursor:pointer;font:650 17px Geologica,system-ui,sans-serif;color:#fff}
 .hero .ticks{margin-top:24px;color:#2F4236;gap:8px 22px}
-.hero .ticks li:before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px}
+.hero .ticks li:before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#F8CE46;color:#14231A;font-size:11px}
 .then{font-size:14px;color:#2F4236;margin-top:10px}
+.hero .wallets{justify-content:flex-start;margin-top:18px}
+.soon{font-size:12px;color:#2F4236;margin-top:6px}
 .stage{position:relative;width:420px;max-width:100%;margin:0 auto;padding-bottom:10px}
-.stage .phone{width:290px;margin:0 auto}
+.stage .phone{width:290px;margin:0 auto;rotate:7deg}
 .stage .screen{height:580px;background:linear-gradient(#E4F1E7,#C9DED0)}
 .stage .sbar{color:var(--text)}.stage .sbar b{border-color:rgba(20,35,26,.5)}
 .stage .toast{position:absolute;left:4px;right:4px;top:52px;z-index:4;background:#fff;color:var(--text);box-shadow:0 18px 36px -14px rgba(20,35,26,.4);font-size:13px;transform:rotate(-3deg)}
 .stage .toast .av{background:#14231A}.stage .toast .av img{width:30px;height:30px;object-fit:contain}
-.stage .pass{left:14px;right:14px;top:148px;padding:20px;border-radius:24px;background:#D3AE88;color:#3A2414;border:0;transform:rotate(2.5deg);box-shadow:0 8px 0 #A98260,0 34px 50px -18px rgba(20,35,26,.55)}
+.stage .pass{left:14px;right:14px;top:148px;padding:20px;border-radius:24px;background:#D3AE88;color:#3A2414;border:0;transform:perspective(1100px) rotateY(-9deg) rotate(3.5deg);box-shadow:0 8px 0 #A98260,0 34px 50px -18px rgba(20,35,26,.55)}
 .stage .pass .row b{font-size:18px}.stage .pass .count{font-size:22px}
-.stage .grid{grid-template-columns:repeat(4,58px);gap:12px 0}
+.stage .grid{grid-template-columns:repeat(4,58px);gap:32px 0;margin-top:30px}
 .stage .s{width:58px;height:58px;font-size:18px}
 .stage .s.on{background:#fff;border:3px solid #fff;overflow:visible;box-shadow:0 6px 10px -4px rgba(0,0,0,.45)}
 .stage .s.on img,.stage .s.on svg{width:54px;height:54px;flex:none;object-fit:contain}
@@ -112,13 +114,15 @@ header .btn{background:#14231A}
 .stage .pass .lab{color:#6B452A}
 .stage .pass .s:not(.on){border-color:rgba(58,36,20,.35);color:rgba(58,36,20,.6)}
 .stage .pass .s.new:after{border-color:#fff}
+.stage .s:has(.cup){background:none;border:0;box-shadow:none}
+.stage .grid .s img.cup{width:76px;height:88px;flex:none;filter:drop-shadow(0 7px 5px rgba(58,36,20,.4))}
 .stage .s.on:nth-child(odd){rotate:-7deg}.stage .s.on:nth-child(even){rotate:6deg}
-.stage .s.gift{font-size:28px}
+.stage .s.gift{border:0}.stage .grid .s.gift img.cup{width:70px;height:70px}
 .stage .qr{width:104px;height:104px;margin-top:16px}
 .stage .meta{margin-top:16px;font-size:12px}
 .stage .plus{top:300px;right:-6px}
 .stage .tree{position:absolute;left:-70px;bottom:-26px;width:118px;z-index:5}
-@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-top:28px;gap:36px}.stage{width:340px}.stage .phone{width:262px}.stage .pass{left:6px;right:6px;padding:16px}.stage .grid{grid-template-columns:repeat(4,52px)}.stage .s{width:52px;height:52px}.stage .s.on img,.stage .s.on svg{width:48px;height:48px}.stage .s.on{font-size:26px}.stage .tree{left:-12px;bottom:-30px;width:80px}.stage .plus{right:0}}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-top:28px;gap:36px}.stage{width:340px}.stage .phone{width:262px}.stage .pass{left:6px;right:6px;padding:16px}.stage .grid{grid-template-columns:repeat(4,52px)}.stage .s{width:52px;height:52px}.stage .s.on img,.stage .s.on svg{width:48px;height:48px}.stage .grid .s img.cup{width:66px;height:76px}.stage .s.on{font-size:26px}.stage .tree{left:-12px;bottom:-30px;width:80px}.stage .plus{right:0}}
 
 /* phone */
 .phonebox{position:relative;width:320px;max-width:100%;margin:0 auto}
@@ -259,6 +263,11 @@ footer .sp{margin-right:auto}
       </form>
       <ul class="ticks fu" style="animation-delay:.5s"><li>7 days free</li><li>No payment details needed</li><li>Cancel monthly</li></ul>
       <p class="then fu" style="animation-delay:.55s">After that €29 per month, excl. VAT.</p>
+      <div class="wallets fu" style="animation-delay:.6s">
+        <span class="wal"><i></i><span><small>Add to</small>Apple Wallet</span></span>
+        <span class="wal g"><i></i><span><small>Add to</small>Google Wallet</span></span>
+      </div>
+      <p class="soon fu" style="animation-delay:.6s">Wallets coming soon.</p>
     </div>
     <div class="stage fu" style="animation-delay:.3s">
       <div class="glow"></div>
@@ -380,11 +389,11 @@ function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classLis
 
 /* phone loop: the card gets scanned and collects a stamp */
 document.querySelector('.pass .q').innerHTML=qr(7);
-var n=3,GOAL=8,CUP='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="5" width="22" height="5" rx="2" fill="#5A3620"/><rect x="10" y="9" width="28" height="6" rx="2.5" fill="#6F442A"/><path d="M13 15h22l-3 27a3 3 0 0 1-3 2.6H19a3 3 0 0 1-3-2.6z" fill="#FFF4E2" stroke="#6F442A" stroke-width="1.6"/><path d="M14.3 23h19.4l-1.4 13H15.7z" fill="#C98F55"/><path d="M24 33.5c-7-4.5-3.5-9 0-5.6 3.5-3.400 7 1.100 0 5.600z" fill="#5A3620"/></svg>',
-  kinds=[['Coffee','Morning Coffee','free coffee',CUP],['Bakery','Morning Bakery','free bread','🥐'],['Hair','Sharp Cuts','free haircut','✂️'],['Snacks','Corner Snacks','free fries','🍟'],['Flowers','Bloom & Co','free bouquet','💐']],kind=kinds[0];
+var n=3,GOAL=8,CUP='<img class="cup" src="/cup.svg" alt="">',
+  kinds=[['Coffee','Morning Coffee','free coffee',CUP],['Bakery','Morning Bakery','free bread','<img class="cup" src="/croissant.svg" alt="">'],['Hair','Sharp Cuts','free haircut','<img class="cup" src="/scissors.svg" alt="">'],['Snacks','Corner Snacks','free fries','<img class="cup" src="/fries.svg" alt="">'],['Flowers','Bloom & Co','free bouquet','<img class="cup" src="/flower.svg" alt="">']],kind=kinds[0];
 function left(){return n<GOAL?'+1 stamp · '+(GOAL-n)+' to go for your '+kind[2]:'Card full! Your '+kind[2]+' is waiting.'}
 function toast(t){$('msg').textContent=t;replay($('toast'),'in')}
-function paint(fresh){var h='';for(var i=0;i<GOAL;i++){var on=i<n;h+='<span class="s'+(on?' on':'')+(i===fresh?' new':'')+(!on&&i===GOAL-1?' gift':'')+'">'+(on?kind[3]:(i===GOAL-1?'🎁':i+1))+'</span>'}
+function paint(fresh){var h='';for(var i=0;i<GOAL;i++){var on=i<n;h+='<span class="s'+(on?' on':'')+(i===fresh?' new':'')+(!on&&i===GOAL-1?' gift':'')+'">'+(on?kind[3]:(i===GOAL-1?'<img class="cup" src="/gift.svg" alt="">':i+1))+'</span>'}
   $('stamps').innerHTML=h;$('count').innerHTML='<span class="pop" style="display:inline-block">'+n+'/'+GOAL+'</span>'}
 function names(){var v=$('bizname').value.trim()||kind[1];document.querySelectorAll('.bn').forEach(function(e){e.textContent=v});$('rew').textContent=kind[2]}
 kinds.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.textContent=k[0];b.setAttribute('aria-pressed',i===0);

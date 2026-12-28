@@ -23,10 +23,12 @@ button.wide,.btn.wide{display:block;width:100%;margin-top:10px}
 .pass .top{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800;font-size:18px}
 .pass .top img{width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:8px;vertical-align:middle;background:#fff}
 .pass .lab{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
-.dots{display:grid;grid-template-columns:repeat(5,40px);justify-content:center;gap:10px;margin:20px 0}
+.dots{display:grid;grid-template-columns:repeat(5,52px);justify-content:center;justify-items:center;gap:24px 4px;margin:24px 0}
 .dots i{width:40px;height:40px;border-radius:50%;border:2px dashed currentColor;display:grid;place-items:center;font:800 15px/1 inherit;font-style:normal;opacity:.55}
 .dots i.on{border:0;opacity:1;font-size:23px;background:#fff;border:3px solid var(--a);box-shadow:0 0 0 3px rgba(255,255,255,.18)}
-.dots i.on img{width:30px;height:30px}.dots i.on svg{width:36px;height:36px}
+.dots i.on img{width:30px;height:30px}
+.dots i:has(.cup){background:none;border:0;box-shadow:none;opacity:1}
+.dots i img.cup{width:60px;height:62px;max-width:none;filter:drop-shadow(0 5px 4px rgba(0,0,0,.35))}
 .dots i:nth-child(odd).on{transform:rotate(-9deg)}.dots i:nth-child(even).on{transform:rotate(8deg)}
 .dots i.gift:not(.on){opacity:1;font-size:19px;animation:wiggle 3s ease-in-out infinite}
 .dots i.new{animation:stamp .6s cubic-bezier(.2,1.6,.4,1)}
