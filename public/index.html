@@ -220,6 +220,12 @@ h2{font-size:clamp(30px,4.2vw,48px);line-height:1.02;letter-spacing:-.03em;font-
 .cell{background:var(--ink);padding:24px}.cell h3{font-size:16px}
 .price{max-width:440px;margin:48px auto 0;border:2px solid var(--accent);border-radius:16px;background:var(--panel);padding:24px}
 .price h3{font-size:20px}
+.bill{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:16px 0 6px;padding:4px;border-radius:99px;background:rgba(24,121,63,.12)}
+.bill:before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:#18793F;transition:transform .4s cubic-bezier(.3,1.3,.4,1)}
+.bill.year:before{transform:translateX(100%)}
+.bill button{position:relative;min-height:44px;border:0;background:none;font:700 15px Inter,system-ui,sans-serif;color:var(--text);cursor:pointer}
+.bill button[aria-pressed=true]{color:#fff}
+.price .save{display:inline-block;margin-top:4px;padding:6px 12px;border-radius:99px;background:#F8CE46;color:#14231A;font-size:13px;font-weight:700}
 .amt{font-size:48px;font-weight:800;letter-spacing:-.03em;margin-top:8px}.amt small{font-size:16px;font-weight:500;color:var(--muted)}
 .price ul{list-style:none;margin:16px 0 28px;font-size:14px;display:grid;gap:10px}
 .price li:before{content:"✓";color:var(--accent);font-weight:800;margin-right:10px}
@@ -273,52 +279,74 @@ footer .sp{margin-right:auto}
 }
 .mprice{display:none}
 @media(max-width:600px){header .acts .login,header .acts .mprice{display:inline}header .acts .btn{display:none}}
-/* phone only: the card stays on screen and changes while the story scrolls past */
+/* phone only: the scene on top changes with every step of the story */
 .story,.st-cta{display:none}
 @media(max-width:900px){
-  .story{display:block;--stage:clamp(280px,44svh,400px);background:#FBFAF3}
-  .st-stage{position:sticky;top:68px;z-index:2;height:var(--stage);display:flex;align-items:center;justify-content:center;overflow:hidden;background-color:#C4E6CE;background-image:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.45));transition:background-color .8s}
-  .story[data-scene="1"] .st-stage{background-color:#A9D8B8}
-  .story[data-scene="2"] .st-stage{background-color:#B9C6BD}
-  .story[data-scene="3"] .st-stage{background-color:#8FC4A0}
-  .story[data-scene="4"] .st-stage{background-color:#E9D9B6}
-  .story[data-scene="5"] .st-stage{background-color:#F6CF62}
-  .st-scene{position:relative;width:270px;height:250px}
-  .st-card{position:absolute;inset:18px 6px auto;padding:16px;border-radius:22px;background:#D3AE88;color:#3A2414;box-shadow:0 8px 0 #A98260,0 30px 40px -18px rgba(20,35,26,.55);transform:perspective(900px) rotateY(-10deg) rotate(3deg);transition:transform .7s cubic-bezier(.3,1.4,.5,1),filter .6s;z-index:1}
-  .story[data-scene="1"] .st-card{transform:perspective(900px) rotateY(9deg) rotate(-3deg)}
-  .story[data-scene="2"] .st-card{transform:perspective(900px) rotate(-1deg) scale(.95);filter:saturate(.35)}
-  .story[data-scene="3"] .st-card{transform:perspective(900px) rotateY(-8deg) rotate(4deg) translateY(38px)}
-  .story[data-scene="4"] .st-card{transform:perspective(900px) rotate(-4deg) translate(-8px,6px)}
-  .story[data-scene="5"] .st-card{transform:perspective(900px) rotate(-2deg) scale(1.05)}
-  .st-card.back{height:150px;z-index:0;opacity:0;box-shadow:none}
-  .story[data-scene="4"] .st-card.back{opacity:.55;transform:rotate(6deg) translate(26px,-18px)}
+  .story{display:block;--stage:clamp(280px,42svh,380px);background:#FDFDF9}
+  .st-stage{position:sticky;top:68px;z-index:2;height:var(--stage);display:flex;align-items:center;justify-content:center;overflow:hidden;background-color:#EAF6EE;transition:background-color 1s}
+  .story[data-scene="1"] .st-stage{background-color:#E2F3E8}
+  .story[data-scene="2"] .st-stage{background-color:#EEF1EC}
+  .story[data-scene="3"] .st-stage{background-color:#E2F3E8}
+  .story[data-scene="4"] .st-stage{background-color:#F4F1E4}
+  .story[data-scene="5"] .st-stage{background-color:#FCEFC4}
+  .st-scene{position:relative;width:min(316px,calc(100vw - 40px));height:250px}
+  .st-card{position:absolute;left:4px;right:4px;top:34px;padding:14px 18px;border-radius:22px;background:#D3AE88;color:#3A2414;box-shadow:0 7px 0 #A98260,0 26px 36px -20px rgba(20,35,26,.45);transform:translateY(40px) scale(.85);opacity:0;transition:transform .9s cubic-bezier(.25,1.2,.4,1),opacity .5s,filter .8s}
+  .story:not([data-scene="0"]):not([data-scene="4"]) .st-card{opacity:1;transform:rotate(-2deg)}
+  .story[data-scene="3"] .st-card{transform:translateY(44px) rotate(2deg)}
   .st-top,.st-bot{display:flex;justify-content:space-between;font-weight:800}
-  .st-top{font-size:17px}.st-bot{font-size:13px;margin-top:12px}
-  .st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;justify-items:center}
-  .st-grid i{width:46px;height:48px;display:flex;align-items:center;justify-content:center}
-  .st-grid img{width:44px;height:48px;object-fit:contain;filter:grayscale(1) opacity(.22);transform:scale(.85);transition:filter .3s,transform .45s cubic-bezier(.3,2,.5,1)}
-  .st-grid i.on img{filter:drop-shadow(0 5px 4px rgba(58,36,20,.4));transform:none}
-  .st-pop{position:absolute;z-index:3;background:#fff;color:#14231A;box-shadow:0 18px 30px -14px rgba(20,35,26,.5);opacity:0;transform:translateY(26px) scale(.9);transition:opacity .4s,transform .55s cubic-bezier(.3,1.6,.5,1)}
-  .story[data-scene="0"] [data-on="0"],.story[data-scene="1"] [data-on="1"],.story[data-scene="2"] [data-on="2"],.story[data-scene="3"] [data-on="3"],.story[data-scene="4"] [data-on="4"],.story[data-scene="5"] [data-on="5"]{opacity:1;transform:none;transition-delay:.25s}
-  .st-poster{right:-14px;bottom:0;width:92px;padding:10px;border-radius:14px;text-align:center;font-size:12px;font-weight:800;line-height:1.2;rotate:7deg}
-  .st-poster .q{display:block;width:72px;height:72px;margin-bottom:6px}
-  .st-note{left:-12px;right:-12px;top:-4px;display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:16px;font-size:13px;rotate:-3deg}
+  .st-top{font-size:17px}.st-bot{font-size:13px;margin-top:8px}
+  .st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 6px;margin-top:8px;justify-items:center}
+  .st-grid i{width:48px;height:46px;display:flex;align-items:center;justify-content:center}
+  .st-grid img{width:44px;height:46px;object-fit:contain;filter:grayscale(1) opacity(.2);transform:scale(.88);transition:filter .7s ease,transform .8s cubic-bezier(.25,1.25,.4,1)}
+  .st-grid i.on img{filter:drop-shadow(0 4px 4px rgba(58,36,20,.3));transform:none}
+  /* step 1: the poster on the counter */
+  .st-counter{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+  .story[data-scene="0"] .st-counter{opacity:1}
+  .st-desk{position:absolute;left:-40px;right:-40px;bottom:0;height:34px;border-radius:10px;background:linear-gradient(#B98A62 0 9px,#96694A 9px);box-shadow:0 14px 20px -12px rgba(20,35,26,.5)}
+  .st-sheet{position:absolute;left:50%;bottom:28px;width:138px;margin-left:-84px;padding:12px 10px;border-radius:12px;background:#fff;text-align:center;box-shadow:0 18px 30px -16px rgba(20,35,26,.5);transform:translateY(-70px);opacity:0;transition:transform 1s cubic-bezier(.3,1.3,.4,1) .15s,opacity .4s .15s;color:#14231A}
+  .story[data-scene="0"] .st-sheet{transform:none;opacity:1}
+  .st-sheet img{width:34px;height:34px;object-fit:contain;display:block;margin:0 auto}
+  .st-sheet b{display:block;font-size:13px}.st-sheet small{display:block;font-size:10px;font-weight:700}
+  .st-sheet .q{display:block;width:88px;height:88px;margin:8px auto}
+  .st-cupbig{position:absolute;right:34px;bottom:30px;width:64px;height:76px;object-fit:contain}
+  /* step 2: her code is scanned */
+  .st-code{position:absolute;inset:0;border-radius:22px;background:rgba(211,174,136,.96);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .45s}
+  .st-code .q{display:block;width:118px;height:118px;padding:9px;border-radius:14px;background:#fff}
+  .st-code i{position:absolute;left:50%;width:140px;height:3px;margin-left:-70px;top:24%;border-radius:3px;background:#18793F;box-shadow:0 0 14px 4px rgba(24,121,63,.55)}
+  .st-scene.coding .st-code{opacity:1}
+  .st-scene.coding .st-code i{animation:stscan 1.5s ease-in-out both}
+  .st-pop{position:absolute;z-index:3;background:#fff;color:#14231A;box-shadow:0 16px 28px -16px rgba(20,35,26,.5);opacity:0;transform:translateY(22px);transition:opacity .5s,transform .8s cubic-bezier(.25,1.25,.4,1);pointer-events:none}
+  .st-pop.go{opacity:1;transform:none}
+  .st-note{left:-6px;right:-6px;bottom:-4px;display:flex;gap:10px;align-items:center;padding:12px;border-radius:16px;font-size:13px}
   .st-note img{width:34px;height:34px;object-fit:contain;border-radius:9px;background:#14231A}
   .st-note b{display:block}
-  .st-pill{left:0;right:0;bottom:-24px;padding:13px;border-radius:99px;text-align:center;font-size:14px;font-weight:800;rotate:-2deg}
-  .st-tree{position:absolute;left:-34px;bottom:-22px;width:64px;z-index:4}
-  .story[data-scene="1"] .st-tree,.story[data-scene="3"] .st-tree,.story[data-scene="5"] .st-tree{animation-duration:1.6s}
+  .st-note.p3{bottom:auto;top:-2px}
+  .st-pill{left:24px;right:24px;bottom:-4px;padding:12px;border-radius:99px;text-align:center;font-size:14px;font-weight:800}
+  .st-pin{position:absolute;left:0;bottom:0;font-size:34px;opacity:0;transition:opacity .4s}
+  .story[data-scene="3"] .st-pin{opacity:1;animation:stwalk 3.2s ease-in-out infinite}
+  /* step 5: who comes most */
+  .st-board{position:absolute;left:8px;right:8px;top:20px;padding:16px 18px;border-radius:20px;background:#fff;color:#14231A;box-shadow:0 26px 36px -22px rgba(20,35,26,.5);opacity:0;transform:translateY(30px);transition:opacity .5s,transform .8s cubic-bezier(.25,1.2,.4,1)}
+  .story[data-scene="4"] .st-board{opacity:1;transform:none}
+  .st-board h3{margin:0 0 8px;font-size:18px;text-align:left}
+  .st-board p{display:grid;grid-template-columns:1fr auto;margin:10px 0 0;font-size:14px;font-weight:700}
+  .st-board i{grid-column:1/-1;height:8px;margin-top:5px;border-radius:8px;background:#18793F;width:0;transition:width 1.1s cubic-bezier(.3,.9,.4,1) .3s}
+  .story[data-scene="4"] .st-board i{width:var(--w)}
+  .st-tree{position:absolute;right:-8px;top:-8px;width:50px;z-index:4}
+  .story[data-scene="0"] .st-tree{top:auto;bottom:26px;left:6px;right:auto;width:66px}
   .st-step{min-height:calc(100svh - 68px - var(--stage));display:flex;flex-direction:column;justify-content:center;padding:28px 24px 96px}
-  .st-step h2{font-family:Anybody,Inter,system-ui,sans-serif;font-stretch:75%;font-weight:900;font-size:42px;line-height:1;margin:0;text-align:left}
+  .st-step h2{font-size:min(10.2vw,48px);line-height:1;margin:0;text-align:left}
   .st-step p{margin-top:14px;font-size:17px;line-height:1.55;color:#2F4236}
-  .st-step h2,.st-step p{opacity:0;transform:translateY(34px);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.3,1)}
+  .st-step p em{font-style:normal;font-size:13px;font-weight:700;color:#6B7A70}
+  .st-step h2,.st-step p{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .8s cubic-bezier(.2,.8,.3,1)}
   .st-step p{transition-delay:.12s}
   .st-step.seen h2,.st-step.seen p{opacity:1;transform:none}
-  .st-step .u{background:linear-gradient(transparent 58%,#F8CE46 58%,#F8CE46 90%,transparent 90%) 0 0/0 100% no-repeat;transition:background-size .7s .35s}
+  .st-step .u{background:linear-gradient(transparent 58%,#F8CE46 58%,#F8CE46 90%,transparent 90%) 0 0/0 100% no-repeat;transition:background-size .8s .35s}
   .st-step.seen .u{background-size:100% 100%}
   .st-cta{display:block;position:fixed;left:16px;right:16px;bottom:14px;z-index:90;padding:17px;border-radius:16px;background:#18793F;color:#fff;text-align:center;font:650 17px Inter,system-ui,sans-serif;box-shadow:0 6px 0 #0F5A2C,0 14px 30px rgba(20,35,26,.3);transform:translateY(140%);visibility:hidden;transition:transform .35s,visibility .35s}
   .st-cta.go{transform:none;visibility:visible}
 }
+@keyframes stscan{0%{top:22%}50%{top:76%}100%{top:30%}}
+@keyframes stwalk{0%{transform:translateX(-10px)}50%{transform:translateX(60px)}100%{transform:translateX(-10px)}}
 /* phone only: a wide card that lies in front of the top of a phone */
 @media(max-width:900px){
   .hero .stage{zoom:1;width:min(340px,100%);height:318px;padding:0;margin-bottom:-6px}
@@ -338,14 +366,6 @@ footer .sp{margin-right:auto}
   .hero .stage .plus{top:128px;right:-4px}
   .hero .stage .tree{left:-10px;bottom:auto;top:-4px;width:58px}
 
-  .st-scene{width:min(316px,calc(100vw - 48px));height:240px}
-  .st-card{inset:30px 4px auto;padding:14px 18px}
-  .st-grid{gap:2px 6px;margin-top:8px}
-  .st-grid i{width:48px;height:46px}.st-grid img{width:44px;height:46px}
-  .st-bot{margin-top:8px}
-  .st-note{top:auto;bottom:-20px}
-  .story[data-scene="3"] .st-card{transform:perspective(900px) rotateY(-8deg) rotate(4deg)}
-  .st-tree{left:auto;right:-14px;top:-14px;bottom:auto;width:52px}
   .hero .stage .tree{left:auto;right:-6px;top:-12px}
   .hero .stage .pass .count{margin-right:44px}
 }
@@ -354,15 +374,24 @@ h1,h2,h3,.hero h1,.st-step h2{font-family:Anybody,Inter,system-ui,sans-serif;fon
 @media(max-width:900px){
   .hero .stage .pass{transition:transform .9s cubic-bezier(.3,1.55,.45,1),opacity .35s}
   .hero .stage.tucked .pass{transform:translateY(120px) scale(.35) rotate(14deg);opacity:0}
-  .hero .stage .s.new img{animation:stampin .45s cubic-bezier(.3,1.8,.5,1) both}
-  .hero .stage.full .s img{animation:jig .7s ease-in-out 2}
+  .hero .stage .s.new img{animation:stampin .8s cubic-bezier(.25,1.2,.4,1) both}
+  .hero .stage.full .s img{animation:jig 1.4s ease-in-out 1}
   .hero .stage.full .s:nth-child(even) img{animation-delay:.12s}
   .hero .stage .toast,.hero .stage .toast.in{top:150px;animation:none;filter:none;opacity:0;pointer-events:none;transform:translateY(34px) scale(.85);transition:opacity .3s,transform .6s cubic-bezier(.3,1.6,.45,1)}
   .hero .stage.full .toast{opacity:1;transform:rotate(-3deg);font-size:15px}
   .hero .stage .plus{display:none}
 }
-@keyframes stampin{from{transform:scale(2.2) rotate(-18deg);opacity:0}}
-@keyframes jig{25%{transform:translateY(-7px) rotate(-10deg)}60%{transform:translateY(0) rotate(9deg)}}
+@media(max-width:900px){
+  .hero .wrap{padding-top:6px;gap:8px}
+  .hero .stage{height:262px;margin-bottom:0}
+  .hero .stage .screen{height:242px}
+  .hero .stage .pass{top:16px}
+  .hero .stage .toast,.hero .stage .toast.in{top:136px}
+}
+.hero{background:linear-gradient(180deg,#E9F6EE 0%,#F4FAF5 45%,#FDFDF9 100%)}
+header{background:rgba(233,246,238,.92)}
+@keyframes stampin{from{transform:scale(1.35);opacity:0}}
+@keyframes jig{35%{transform:translateY(-4px) rotate(-4deg)}70%{transform:translateY(0) rotate(3deg)}}
 @media(max-width:900px) and (prefers-reduced-motion:reduce){.hero .stage .toast{opacity:1;transform:none}}
 .hero h1{font-size:clamp(44px,min(4.7vw,11svh),70px);line-height:1}
 @media(max-width:900px){.hero h1{font-size:min(11vw,56px)}.st-step h2{font-size:min(10.2vw,48px)}}
@@ -371,7 +400,7 @@ h1,h2,h3,.hero h1,.st-step h2{font-family:Anybody,Inter,system-ui,sans-serif;fon
 <body>
 <header><div class="wrap">
   <a class="brand" href="#top"><img src="logo.png" alt=""><span>Grow Your Proof</span><em>.</em></a>
-  <nav class="links"><a href="#how">How it works</a><a href="#cards">Cards</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="mailto:Partner@growyourproof.com">Help</a></nav>
+  <nav class="links"><a href="#cards">Cards</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="mailto:Partner@growyourproof.com">Help</a></nav>
   <div class="acts"><a class="mprice" href="#pricing">Pricing</a><a class="login" href="/app/login.html">Log in</a><a class="btn" href="/app/dashboard.html">Start now</a></div>
 </div></header>
 
@@ -423,48 +452,41 @@ h1,h2,h3,.hero h1,.st-step h2{font-family:Anybody,Inter,system-ui,sans-serif;fon
 
 <section class="story" id="story" data-scene="0" aria-label="How a stamp card brings customers back">
   <div class="st-stage" aria-hidden="true">
-    <div class="st-scene">
-      <div class="st-card back"></div>
+    <div class="st-scene" id="stscene">
+      <div class="st-counter">
+        <div class="st-sheet"><img src="tree-cut.png" alt=""><b>Morning Coffee</b><span class="q"></span><small>Scan &amp; collect stamps</small></div>
+        <img class="st-cupbig" src="cup.svg" alt="">
+        <div class="st-desk"></div>
+      </div>
       <div class="st-card">
         <div class="st-top"><b>Morning Coffee</b><b id="stcount">0/8</b></div>
         <div class="st-grid" id="stgrid"></div>
         <div class="st-bot"><span>For Sara</span><span>Free coffee</span></div>
+        <div class="st-code"><span class="q"></span><i></i></div>
       </div>
-      <div class="st-pop st-poster" data-on="0"><span class="q"></span>Scan &amp;<br>collect</div>
-      <div class="st-pop st-note" data-on="1"><img src="tree-cut.png" alt=""><span><b>Morning Coffee</b>+1 stamp · 5 to go</span></div>
-      <div class="st-pop st-pill" data-on="2">Sara · not seen for 30 days</div>
-      <div class="st-pop st-note" data-on="3"><img src="tree-cut.png" alt=""><span><b>Morning Coffee</b>You’re nearby. 2 to go!</span></div>
-      <div class="st-pop st-pill" data-on="4">🎉 This month’s winner: Sara</div>
-      <div class="st-pop st-pill" data-on="5">Enjoy your free coffee, Sara!</div>
+      <div class="st-pop st-pill p1">+1 stamp ✓</div>
+      <div class="st-pop st-note p2"><img src="tree-cut.png" alt=""><span><b>Morning Coffee</b>Your card is almost full! Only 2 to go.</span></div>
+      <div class="st-pin">📍</div>
+      <div class="st-pop st-note p3"><img src="tree-cut.png" alt=""><span><b>Morning Coffee</b>You’re nearby. Come get your stamp!</span></div>
+      <div class="st-board"><h3>Your regulars</h3>
+        <p><span>👑 Sara V.</span><b>24</b><i style="--w:100%"></i></p>
+        <p><span>Jonas P.</span><b>17</b><i style="--w:70%"></i></p>
+        <p><span>Lien M.</span><b>12</b><i style="--w:50%"></i></p>
+      </div>
+      <div class="st-pop st-pill p4">🎁 Give Sara a treat</div>
+      <div class="st-pop st-pill p5">🎉 Free coffee for Sara!</div>
+      <div class="st-pop st-pill p6">🥳 New card, new round!</div>
       <img class="st-tree tree" src="tree-cut.png" alt="">
     </div>
   </div>
   <div class="st-step"><h2>Put it on the counter.<br><span class="u">Start collecting.</span></h2><p>Print your own QR poster. Customers scan it and the card is theirs, no app needed.</p></div>
-  <div class="st-step"><h2>Sara shows her code.<br><span class="u">You stamp.</span></h2><p>Scan it with any phone at the counter. The stamp appears on her card right away.</p></div>
-  <div class="st-step"><h2>Staying away?<br><span class="u">You’ll know.</span></h2><p>Your dashboard shows who hasn’t been in for a while, so you can win them back.</p></div>
-  <div class="st-step"><h2>Walking past?<br><span class="u">A little nudge.</span></h2><p>With Google Wallet (coming soon) her card can pop up when she is near your shop.</p></div>
-  <div class="st-step"><h2>Feeling generous?<br><span class="u">Pick a winner.</span></h2><p>Draw one of the customers who came in this month and give them something extra.</p></div>
-  <div class="st-step"><h2>Card full.<br><span class="u">And she starts again.</span></h2><p>She gets her reward, you reset the card with one tap, and the next round begins.</p></div>
+  <div class="st-step"><h2>She shows her code.<br><span class="u">A stamp appears.</span></h2><p>Scan her QR code with any phone at the counter. The stamp is on her card right away.</p></div>
+  <div class="st-step"><h2>Staying away?<br><span class="u">Nudge her back.</span></h2><p>A message that her card is almost full brings her back in. <em>Coming soon.</em></p></div>
+  <div class="st-step"><h2>Walking past?<br><span class="u">She gets a ping.</span></h2><p>Her phone can show your card when she is near your shop. <em>With Google Wallet, coming soon.</em></p></div>
+  <div class="st-step"><h2>Your best customer?<br><span class="u">You’ll know.</span></h2><p>Your dashboard shows who comes most. Give them something extra, or make them part of your marketing.</p></div>
+  <div class="st-step"><h2>Card full.<br><span class="u">And she starts again.</span></h2><p>She celebrates her reward, gets a fresh card and the next round begins.</p></div>
 </section>
 <a class="st-cta" id="stcta" href="/app/dashboard.html">Make my card free</a>
-
-<section class="strip"><div class="wrap">
-  <p class="rv"><b>Paper cards</b> sit in the other coat, get forgotten or vanish after three stamps.</p>
-  <p class="rv"><b>A separate app</b> is something nobody installs for one bakery. And they cost a fortune.</p>
-  <p class="rv"><b class="a">Grow Your Proof</b> lives on the phone they already carry. Nothing to lose, nothing to install.</p>
-</div></section>
-
-<section class="wrap sec" id="how">
-  <p class="eye rv">How it works</p>
-  <h2 class="rv">Set up today, first stamp tomorrow.</h2>
-  <p class="lead rv">No installation, no till integration, no technical knowledge.</p>
-  <ol class="steps">
-    <li class="panel rv"><span class="num">1</span><h3>Design your card</h3><p>Logo, colours, reward. You see straight away how it looks.</p></li>
-    <li class="panel rv" style="animation-delay:.1s"><span class="num">2</span><h3>Put up the poster</h3><p>You get a poster with a QR code. Customers scan it at the counter.</p></li>
-    <li class="panel rv" style="animation-delay:.2s"><span class="num">3</span><h3>Customer saves the card</h3><p>Name and email, one tap, and the card is on their phone.</p></li>
-    <li class="panel rv" style="animation-delay:.3s"><span class="num">4</span><h3>Scan at every purchase</h3><p>Scan the card with your own phone. Their card updates right away.</p></li>
-  </ol>
-</section>
 
 <section class="sec" id="cards">
   <div class="wrap center">
@@ -479,6 +501,12 @@ h1,h2,h3,.hero h1,.st-step h2{font-family:Anybody,Inter,system-ui,sans-serif;fon
   <div class="center"><p id="fname"></p><p id="ftext"></p>
     <div class="ctrl"><button type="button" id="pause" aria-label="Pause">❚❚</button>Drag the cards or tap one</div></div>
 </section>
+
+<section class="strip"><div class="wrap">
+  <p class="rv"><b>Paper cards</b> sit in the other coat, get forgotten or vanish after three stamps.</p>
+  <p class="rv"><b>A separate app</b> is something nobody installs for one bakery. And they cost a fortune.</p>
+  <p class="rv"><b class="a">Grow Your Proof</b> lives on the phone they already carry. Nothing to lose, nothing to install.</p>
+</div></section>
 
 <section class="wrap sec">
   <p class="eye rv">More than stamps</p>
@@ -499,8 +527,9 @@ h1,h2,h3,.hero h1,.st-step h2{font-family:Anybody,Inter,system-ui,sans-serif;fon
   <p class="lead rv">Everything included, excl. VAT. Pay monthly and cancel monthly, or pay yearly. The first 7 days are free and start once your card is live.</p>
   <div class="price rv">
     <h3>Stamp card</h3>
-    <p class="amt">€ 29 <small>/ month</small></p>
-    <p>or € 290 per year, 2 months free</p>
+    <div class="bill" id="bill" role="group" aria-label="Pay monthly or yearly"><button type="button" aria-pressed="true" data-p="m">Monthly</button><button type="button" aria-pressed="false" data-p="y">Yearly</button></div>
+    <p class="amt" aria-live="polite"><span id="amt">€ 29</span> <small id="per">/ month</small></p>
+    <p class="save" id="save"></p>
     <ul><li>Your own digital stamp card</li><li>Unlimited customers</li><li>Scanner on your own phone</li><li>Poster with QR code</li><li>7 days free, cancel monthly</li></ul>
     <a class="btn" href="/app/dashboard.html">Start now</a>
   </div>
@@ -590,7 +619,7 @@ function play(){
     n++;paint(n-1);toast(left());replay($('plus'),'go');
     if(n<GOAL)next();
     else if(small.matches){timer=setTimeout(function(){full();timer=setTimeout(play,5200)},600)}
-    else{confetti();timer=setTimeout(loop,3600)}},small.matches?320:550)})()}
+    else{confetti();timer=setTimeout(loop,3600)}},small.matches?430:550)})()}
 
 /* card fan */
 var cards=[['Studio Calm','🧘','●',6,'free yoga class','Nora D.','#E7E1F7','#231942','#6B4EFF'],
@@ -633,17 +662,41 @@ $('pause').onclick=function(){paused=!paused;this.textContent=paused?'▶':'❚�
     if(pop){set(1);setTimeout(function(){st.classList.remove('tucked')},500);setTimeout(function(){if(!timer)play()},1300);return}
     setTimeout(function(){open();setTimeout(function(){if(!timer)loop()},1500)},2000)}},{threshold:.35});see.observe(st)})();
 
-/* phone story: the step in view decides what the card shows */
-(function(){var story=document.getElementById('story'),grid=document.getElementById('stgrid'),steps=[].slice.call(story.querySelectorAll('.st-step')),filled=[0,3,3,6,6,8];
+/* phone story: each step plays its own little scene */
+(function(){var story=document.getElementById('story'),scene=document.getElementById('stscene'),grid=document.getElementById('stgrid'),steps=[].slice.call(story.querySelectorAll('.st-step')),timers=[],now=-1;
   for(var i=0;i<8;i++){var c=document.createElement('i'),m=new Image();m.src=i===7?'gift.svg':'cup.svg';m.alt='';c.appendChild(m);grid.appendChild(c)}
-  story.querySelector('.st-poster .q').innerHTML=qr(7);
-  function show(n){story.dataset.scene=n;document.getElementById('stcount').textContent=filled[n]+'/8';
-    [].forEach.call(grid.children,function(c,i){c.firstChild.style.transitionDelay=(i<filled[n]?i*.09:0)+'s';c.classList.toggle('on',i<filled[n])})}
+  story.querySelectorAll('.q').forEach(function(q,i){q.innerHTML=qr(7+i*4)});
+  function later(ms,f){timers.push(setTimeout(f,ms))}
+  function fill(n,slow){document.getElementById('stcount').textContent=n+'/8';
+    [].forEach.call(grid.children,function(c,i){c.firstChild.style.transitionDelay=(slow&&i<n?i*.14:0)+'s';c.classList.toggle('on',i<n)})}
+  function pop(k,on){scene.querySelector('.p'+k).classList.toggle('go',on!==false)}
+  var scenes=[
+    function(){fill(0)},
+    function again(){pop(1,false);fill(3);scene.classList.add('coding');
+      later(1700,function(){scene.classList.remove('coding')});later(2300,function(){fill(4)});later(2700,function(){pop(1)});later(5200,again)},
+    function(){fill(6,true);later(1100,function(){pop(2)})},
+    function(){fill(6);later(1300,function(){pop(3)})},
+    function(){fill(6);later(1200,function(){pop(4)})},
+    function again(){pop(6,false);fill(8,true);later(1400,function(){pop(5);party()});
+      later(3900,function(){pop(5,false);fill(0)});later(4700,function(){pop(6);party()});later(7600,again)}];
+  function party(){var cl=['#18793F','#8FE0AE','#F8CE46','#D3AE88','#F7DDEA'];for(var i=0;i<26;i++){var e=document.createElement('i');e.className='conf';
+    e.style.cssText='background:'+cl[i%5]+';--dx:'+(Math.random()*260-130)+'px;--dy:'+(Math.random()*240-160)+'px;--rot:'+(Math.random()*540-270)+'deg';
+    scene.appendChild(e);setTimeout(function(x){x.remove()},1500,e)}}
+  function show(n){if(n===now)return;now=n;timers.forEach(clearTimeout);timers=[];scene.classList.remove('coding');for(var k=1;k<7;k++)pop(k,false);story.dataset.scene=n;scenes[n]()}
   var at=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');show(steps.indexOf(e.target))}})},{rootMargin:'-68% 0px -24% 0px'});
-  steps.forEach(function(s){at.observe(s)});
+  steps.forEach(function(x){at.observe(x)});
   var cta=document.getElementById('stcta'),form=document.getElementById('try'),end=document.querySelector('.final');
   function bar(){cta.classList.toggle('go',form.getBoundingClientRect().bottom<0&&(!end||end.getBoundingClientRect().top>innerHeight))}
   addEventListener('scroll',bar,{passive:true});bar()})();
+
+/* prices: the saving is worked out from these two numbers */
+(function(){var MONTH=29,YEAR=290,bill=$('bill');
+  function money(n){return '€ '+(Math.round(n*100)%100?n.toFixed(2):n)}
+  var saved=money(Math.round((MONTH*12-YEAR)*100)/100);
+  function show(y){bill.classList.toggle('year',y);[].forEach.call(bill.children,function(b){b.setAttribute('aria-pressed',(b.dataset.p==='y')===y)});
+    $('amt').textContent=money(y?YEAR:MONTH);$('per').textContent=y?'/ year':'/ month';
+    $('save').textContent=y?'You save '+saved+' a year':'Pay yearly and save '+saved}
+  bill.onclick=function(e){var b=e.target.closest('button');if(b)show(b.dataset.p==='y')};show(false)})();
 
 /* scroll reveal */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{threshold:.1});
