@@ -45,10 +45,20 @@ body.in main{max-width:none;padding:0}
 .links a:hover,.links button:hover{background:var(--panel)}
 #mycard{max-width:340px;margin-top:12px}
 #poster{text-align:center}
+.sheet{background:var(--pbg,#dff0e3);color:var(--pfg,#14231a);border-radius:18px;padding:26px 18px 16px;margin-bottom:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet h2{color:inherit;font-size:28px;margin:0}
+.sheet #plogo{display:block;max-width:70%;height:64px;object-fit:contain;margin:0 auto;background:#fff;border-radius:12px;padding:6px 12px}
+.sheet p{color:inherit;margin:10px 0}.sheet .scanme{font-size:22px;font-weight:800}
+.sheet .qr{background:#fff;border-radius:16px;padding:14px;width:230px;max-width:100%;margin:12px auto}
+.sheet .preward{font-size:18px;font-weight:700}.sheet .steps{font-size:12px}
 button:disabled,.btn.off{opacity:.45;pointer-events:none}
 .err:empty{display:none}
 @media(max-width:900px){.side{position:static;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center}.side .gyp{margin:0;width:100%}.side button,.side a{width:auto}.wrap{margin-left:0}.band{padding:28px 20px 120px}.grid,.one{grid-template-columns:1fr;padding:0 16px 40px}}
-@media print{body,body.in{background:#fff}.side,.banner,.band,.page:not(#page-poster),#page-poster>:not(#poster),#poster button{display:none!important}.wrap{margin:0}.one{margin:0;padding:0;display:block}#poster{box-shadow:none}#poster .qr{width:320px}}
+@media print{body,body.in{background:#fff}
+/* only the poster goes on paper */
+main :not(:has(#poster)):not(#poster):not(#poster *),#poster button{display:none!important}
+main,main #manage,main .wrap,main .one{margin:0;padding:0;max-width:none;display:block;min-height:0}#poster{box-shadow:none;padding:0;background:none;border:0}@page{margin:12mm}
+.sheet{padding:18mm 12mm 10mm;margin:0}.sheet h2{font-size:52px}.sheet #plogo{height:120px}.sheet .scanme{font-size:40px}.sheet .qr{width:105mm;padding:7mm;margin:9mm auto}.sheet .preward{font-size:30px}.sheet .steps{font-size:17px}}
 </style></head>
 <body><main>
   <div id="signup">
@@ -142,10 +152,14 @@ button:disabled,.btn.off{opacity:.45;pointer-events:none}
       <div class="one page hide" id="page-poster">
         <section class="card"><h2>Your card</h2><div id="mycard"></div></section>
         <section class="card" id="poster">
-          <h2 id="pname"></h2>
-          <p>Scan to get your stamp card</p>
-          <div class="qr" id="qr"></div>
-          <p class="muted" id="preward"></p>
+          <div class="sheet">
+            <img id="plogo" class="hide" alt="">
+            <h2 id="pname"></h2>
+            <p class="scanme">Scan &amp; collect stamps</p>
+            <div class="qr" id="qr"></div>
+            <p class="preward" id="preward"></p>
+            <p class="steps">Open your camera · Point at the code · No app needed</p>
+          </div>
           <button type="button" class="wide" onclick="print()">Print poster</button>
           <button type="button" class="ghost wide" id="copyjoin">Copy sign-up link</button>
         </section>
@@ -224,7 +238,9 @@ async function manage(){
     else $('avatar').textContent=r.card.business.slice(0,1).toUpperCase();
     $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     var join=location.origin+'/app/join.html?c='+r.card.id;
-    $('pname').textContent=r.card.business;$('preward').textContent=r.card.goal+' stamps = '+r.card.reward;drawQr($('qr'),join);
+    $('pname').textContent=r.card.business;
+    if(r.card.logo){$('plogo').src=r.card.logo;$('plogo').alt=r.card.business;$('plogo').classList.remove('hide');$('pname').classList.add('hide')}$('preward').textContent=r.card.goal+' stamps = '+r.card.reward;
+    document.querySelector('.sheet').style.setProperty('--pbg',r.card.bg);document.querySelector('.sheet').style.setProperty('--pfg',r.card.fg);drawQr($('qr'),join);
     $('s1').textContent=r.stats.customers;$('s2').textContent=r.stats.stamps;$('s3').textContent=r.stats.rewards;$('s4').textContent=r.stats.returning;
     var spend=$('spend');
     function revenue(){var v=+spend.value||0;$('rev').textContent='€'+Math.round(r.stats.stamps*v).toLocaleString('en-GB');
