@@ -435,7 +435,7 @@ $('logofile').onchange=function(){var f=this.files[0];if(!f)return;var img=new I
   img.src=URL.createObjectURL(f)};
 $('nologo').onclick=function(){hlogo='';$('logofile').value='';this.hidden=true;names()};
 kinds.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.textContent=k[0];b.setAttribute('aria-pressed',i===0);
-  b.onclick=function(){kind=k;[].forEach.call($('kinds').children,function(x){x.setAttribute('aria-pressed',x===b)});names();paint(-1);$('msg').textContent=left()};$('kinds').appendChild(b)});
+  b.onclick=function(){kind=k;[].forEach.call($('kinds').children,function(x){x.setAttribute('aria-pressed',x===b)});names();play()};$('kinds').appendChild(b)});
 $('bizname').addEventListener('input',names);
 $('try').addEventListener('submit',function(e){e.preventDefault();
   try{sessionStorage.setItem('gypDraft',JSON.stringify({business:$('bizname').value.trim(),reward:kind[2].charAt(0).toUpperCase()+kind[2].slice(1),goal:GOAL,logo:hlogo,icon:kind[0].toLowerCase(),bg:'#d3ae88',fg:'#3a2414',accent:'#7a4a28'}))}catch(x){}
@@ -444,10 +444,19 @@ paint(-1);$('msg').textContent=left();
 function confetti(){var c=['#3FBF72','#8FE0AE','#FFF0C7','#F7DDEA','#fff'];for(var i=0;i<36;i++){var e=document.createElement('i');e.className='conf';
   e.style.cssText='background:'+c[i%5]+';--dx:'+(Math.random()*320-160)+'px;--dy:'+(Math.random()*340-200)+'px;--rot:'+(Math.random()*720-360)+'deg';
   $('float').appendChild(e);setTimeout(function(x){x.remove()},1500,e)}}
-function stamp(){replay($('scan'),'go');setTimeout(function(){n++;paint(n-1);toast(left());replay($('plus'),'go');if(n===GOAL)confetti()},900)}
+var timer=0,scanning=0;
+function stamp(){replay($('scan'),'go');scanning=setTimeout(function(){n++;paint(n-1);toast(left());replay($('plus'),'go');if(n===GOAL)confetti()},900)}
 function loop(){
   if(n>=GOAL){n=3;paint(-1);toast(left())}else stamp();
-  setTimeout(loop,n>=GOAL-1?3600:3000)}
+  timer=setTimeout(loop,n>=GOAL-1?3600:3000)}
+/* a click on a type of business fills its card one stamp at a time */
+function play(){
+  clearTimeout(timer);clearTimeout(scanning);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){timer=0;paint(-1);$('msg').textContent=left();return}
+  n=0;paint(-1);$('msg').textContent=left();
+  (function next(){timer=setTimeout(function(){
+    n++;paint(n-1);toast(left());replay($('plus'),'go');
+    if(n<GOAL)next();else{confetti();timer=setTimeout(loop,3600)}},550)})()}
 
 /* card fan */
 var cards=[['Studio Calm','🧘','●',6,'free yoga class','Nora D.','#E7E1F7','#231942','#6B4EFF'],
@@ -483,7 +492,7 @@ $('pause').onclick=function(){paused=!paused;this.textContent=paused?'▶':'❚�
 (function(){var h=document.querySelector('.hero'),st=h.querySelector('.stage'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   function set(p){h.style.setProperty('--p',p.toFixed(3))}
   function open(){if(still){set(1);return}var t0;requestAnimationFrame(function f(t){t0=t0||t;var p=Math.min(1,(t-t0)/1100);set(p*p*(3-2*p));if(p<1)requestAnimationFrame(f)})}
-  var see=new IntersectionObserver(function(es){if(es[0].isIntersecting){see.disconnect();setTimeout(function(){open();setTimeout(loop,1500)},2000)}},{threshold:.35});see.observe(st)})();
+  var see=new IntersectionObserver(function(es){if(es[0].isIntersecting){see.disconnect();setTimeout(function(){open();setTimeout(function(){if(!timer)loop()},1500)},2000)}},{threshold:.35});see.observe(st)})();
 
 /* scroll reveal */
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{threshold:.1});
