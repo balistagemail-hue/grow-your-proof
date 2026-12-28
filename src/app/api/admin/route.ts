@@ -79,7 +79,7 @@ export async function GET(request: Request) {
       returning: people.filter((p) => p.stamps >= 2).length,
       stamps: people.reduce((n, p) => n + p.stamps, 0),
       lastVisit, lost, trialDaysLeft, problems, people,
-      plan: c.plan || "", category: c.category || "", website: c.website || "", posterPlaced: !!c.posterPlaced, card: publicCard(c),
+      plan: c.plan || (c.paidUntil && c.paidUntil > now ? c.paidPlan || "" : ""), category: c.category || "", website: c.website || "", posterPlaced: !!c.posterPlaced, card: publicCard(c),
     };
   }));
   const leads = (await store.listLeads()).sort((a, b) => b.createdAt - a.createdAt);

@@ -21,9 +21,13 @@ body.in main{max-width:none;padding:0}
 .side .gyp{flex-direction:row;gap:10px;margin:0 0 26px;padding:0 8px}.side .gyp span{width:44px}
 .side button,.side a{display:block;width:100%;text-align:left;background:none;border:0;border-radius:16px;padding:12px 16px;font:500 15px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--muted);text-decoration:none;cursor:pointer}
 .side button:hover,.side a:hover{background:var(--panel);color:var(--green)}
+.side #scannav{background:var(--green);color:#fff;font-weight:700;margin-bottom:8px}.side #scannav.on{box-shadow:0 0 0 3px var(--soft2)}
+#page-scanner{grid-template-columns:minmax(0,560px);justify-content:center}
+#scanframe{width:100%;height:640px;border:0;border-radius:18px;background:var(--panel)}
 .side button.on{background:var(--soft2);color:var(--green);font-weight:700}
 .wrap{margin-left:250px}
 .banner{background:var(--ink);color:#fff;text-align:center;padding:10px 16px;font-size:14px}
+#paused{background:#8a3a10}#paused button{margin-left:10px;background:#fff;color:#8a3a10;padding:6px 14px;font-size:13px;font-weight:700}
 .band{background:var(--soft2);padding:44px 40px 140px}
 .band .in,.grid,.one{max-width:1200px;margin:0 auto}
 .band .in{display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:flex-end}
@@ -132,16 +136,18 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
   <div class="hide" id="manage">
     <nav class="side">
       <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
+      <button type="button" data-go="scanner" id="scannav">📷&nbsp; Scan stamps</button>
       <button type="button" class="on" data-go="home">Dashboard</button>
       <button type="button" data-go="customers">Customers</button>
       <button type="button" data-go="giveaway">Giveaway</button>
       <button type="button" data-go="poster">My card &amp; poster</button>
       <button type="button" data-go="plan">Subscription</button>
       <button type="button" data-go="settings">Settings</button>
-      <button type="button" data-go="phone">Scanner on my phone</button>
-      <a id="scan" target="_blank" rel="noopener">Scanner ↗</a>
+      <button type="button" data-go="phone">Employee scanner</button>
+      <a id="scan" class="hide" target="_blank" rel="noopener">Scanner ↗</a>
     </nav>
     <div class="wrap">
+      <div class="banner hide" id="paused" role="alert">Your free days are over, so your card is paused: no new stamps or sign-ups. <button type="button" id="pausedbtn">Choose a plan</button></div>
       <div class="banner hide" id="viewing"></div>
       <div class="band"><div class="in">
         <div class="who"><i id="avatar"></i><div><h1 id="title"></h1><p class="muted" id="today"></p></div></div>
@@ -172,11 +178,19 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
         </div>
       </div>
 
+      <div class="one page hide" id="page-scanner">
+        <section class="card"><h2>Give stamps</h2>
+          <p class="muted">Tap “Start camera” and scan the customer’s code.</p>
+          <iframe id="scanframe" title="Stamp scanner" allow="camera"></iframe></section>
+      </div>
+
       <div class="one page hide" id="page-phone">
-        <section class="card" id="phonecard" style="text-align:center"><h2>Put the scanner on your phone</h2>
+        <section class="card" id="phonecard" style="text-align:center"><h2>Scanner for your employees</h2>
           <p>Point your phone’s camera at this code and open the link.</p>
           <div class="qr" id="scanqr"></div>
-          <p class="muted" style="margin-top:14px">Then choose “Add to Home Screen” so it works like an app. Keep this code private: anyone who has it can give stamps.</p></section>
+          <p class="muted" style="margin-top:14px">Then choose “Add to Home Screen” so it works like an app. This link can only scan and give stamps, not open your dashboard.</p>
+          <button type="button" class="ghost wide" id="copystaff">Copy employee link</button>
+          <button type="button" class="ghost wide" id="newstaff">Make a new link (switches the old one off)</button></section>
         <section class="card"><h2>At the counter</h2>
           <p>1. Tap “Start camera”.<br>2. Scan the customer’s code.<br>3. Choose how many stamps and tap “Give”.</p></section>
       </div>
@@ -212,7 +226,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
       <div class="one page hide" id="page-plan">
         <section class="card"><h2>Subscription</h2>
           <p class="big" id="status"></p>
-          <p class="muted">7 days free, no payment details needed to start. Then €29 per month or €290 per year, excl. VAT.</p>
+          <p class="muted">7 days free, no payment details needed to start. Then €29 per month or €290 per year, excl. VAT. Paid? Your card switches on by itself within a minute.</p>
           <a class="btn wide" id="paym" target="_blank" rel="noopener noreferrer">Choose monthly</a>
           <a class="btn wide" id="payy" target="_blank" rel="noopener noreferrer">Choose yearly (2 months free)</a>
         </section>
@@ -289,6 +303,9 @@ function people(list,rows,empty){
 function go(page){
   document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('hide',p.id!=='page-'+page)});
   document.querySelectorAll('.side [data-go]').forEach(function(x){x.classList.toggle('on',x.dataset.go===page)});
+  // The scanner is only loaded while its page is open, so the camera stops when you leave.
+  var frame=$('scanframe'),link=$('scan').getAttribute('href');
+  if(page==='scanner'&&link){if(frame.getAttribute('src')!==link)frame.src=link}else frame.removeAttribute('src');
   window.scrollTo(0,0);
 }
 document.querySelectorAll('[data-go]').forEach(function(btn){btn.onclick=function(){go(btn.dataset.go)}});
@@ -322,6 +339,7 @@ async function manage(){
     people($('quiet'),r.quiet,'Nobody. Everyone has been in recently.');
     $('status').textContent=r.plan==='monthly'?'Monthly plan':r.plan==='yearly'?'Yearly plan':
       r.trialDaysLeft?'Free trial: '+r.trialDaysLeft+(r.trialDaysLeft===1?' day left':' days left'):'Your free trial has ended';
+    if(r.paused){$('paused').classList.remove('hide');$('pausedbtn').onclick=function(){document.querySelector('.side [data-go=plan]').click()}}
     if(r.hasLocation)$('loc').textContent='Location saved ✓ (click to update)';
     else if(!view)$('nearby').classList.remove('hide');
     function saveLocation(b,msg){
@@ -339,16 +357,24 @@ async function manage(){
     var ref='?client_reference_id='+encodeURIComponent(id);
     $('paym').href='https://buy.stripe.com/fZu8wObqYbUVd6K6AIew800'+ref;
     $('payy').href='https://buy.stripe.com/4gMeVcdz6aQR3wagbiew801'+ref;
-    $('scan').href=$('scanbig').href='/app/scan.html#'+id+'.'+key;
+    // Scanner links carry the employees' key, which can only stamp.
+    $('scan').href=$('scanbig').href='/app/scan.html#'+id+'.'+r.staffKey;
+    $('copystaff').onclick=function(){copy(this,location.origin+$('scan').getAttribute('href'))};
+    $('newstaff').onclick=async function(){
+      if(!confirm('Make a new employee link? The old one stops working on every phone.'))return;
+      try{var n=await api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{newStaffKey:true}});
+        $('scan').href=$('scanbig').href='/app/scan.html#'+id+'.'+n.staffKey;
+        drawQr($('scanqr'),location.origin+$('scan').getAttribute('href'));this.textContent='New link made ✓'}
+      catch(x){$('err').textContent=x.message}};
     if(!view)drawQr($('scanqr'),location.origin+$('scan').getAttribute('href'));
     $('copyjoin').onclick=function(){copy(this,join)};$('copyadmin').onclick=function(){copy(this,location.href)};
     if(view){
       $('viewing').textContent='You are looking at what '+r.card.business+' sees. Changes are switched off.';
       $('viewing').classList.remove('hide');
-      ['spend','loc','copyadmin'].forEach(function(n){$(n).disabled=true});
+      ['spend','loc','copyadmin','copystaff','newstaff'].forEach(function(n){$(n).disabled=true});
       ['paym','payy'].forEach(function(n){$(n).removeAttribute('href');$(n).classList.add('off')});
       $('scanqr').textContent='Hidden while you are looking along.';
-      $('scan').classList.add('hide');$('scanbig').removeAttribute('href');$('scanbig').classList.add('off');
+      $('scannav').classList.add('hide');$('scanbig').removeAttribute('href');$('scanbig').classList.add('off');
     }
   }catch(x){$('signup').classList.remove('hide');$('err').textContent=x.message}
 }

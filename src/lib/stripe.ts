@@ -58,3 +58,27 @@ export async function stripePayments(key: string, names: Map<string, string>) {
   ]);
   return toPayments(sessions, invoices, names);
 }
+
+// How long a card's latest payment lasts, with a few days of grace for a late
+// renewal. A cancelled subscription gets no new invoice, so it simply runs out.
+export function paidFor(cardId: string, sessions: Session[], invoices: Invoice[]) {
+  const subs = new Map(sessions.filter((s) => s.subscription && s.client_reference_id === cardId)
+    .map((s) => [s.subscription!, s.amount_subtotal ?? 0]));
+  let best: { until: number; plan: "monthly" | "yearly" } | null = null;
+  for (const i of invoices) {
+    if (!(i.amount_paid > 0) || !i.subscription || !subs.has(i.subscription)) continue;
+    const plan = subs.get(i.subscription)! >= 10000 ? "yearly" as const : "monthly" as const;
+    const paidAt = (i.status_transitions?.paid_at || i.created) * 1000;
+    const until = paidAt + ((plan === "yearly" ? 366 : 31) + 4) * 24 * 60 * 60 * 1000;
+    if (!best || until > best.until) best = { until, plan };
+  }
+  return best;
+}
+
+export async function stripePaid(key: string, cardId: string) {
+  const [sessions, invoices] = await Promise.all([
+    list<Session>("checkout/sessions?status=complete", key),
+    list<Invoice>("invoices?status=paid", key),
+  ]);
+  return paidFor(cardId, sessions, invoices);
+}

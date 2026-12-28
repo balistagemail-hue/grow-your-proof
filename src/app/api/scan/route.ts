@@ -1,3 +1,4 @@
+import { access } from "@/lib/access";
 import { googleUpdate } from "@/lib/google-wallet";
 import { fail, store, text } from "@/lib/store";
 
@@ -12,9 +13,14 @@ export async function POST(request: Request) {
   const card = found && (await store.getCard(found.cardId));
   // Same message for a wrong key and a wrong card, so nothing leaks.
   const unknown = "This card is not from your business";
-  if (!card || card.adminKey !== request.headers.get("x-admin-key")) return fail(unknown, 404);
+  // The owner's key and the employees' key can both stamp.
+  const key = request.headers.get("x-admin-key");
+  if (!card || !key || (key !== card.adminKey && key !== card.staffKey)) return fail(unknown, 404);
   // Show who it is before any stamp is given.
   if (action === "look") return Response.json({ name: found.name, stamps: found.stamps, goal: card.goal, reward: card.reward });
+  // Only new stamps stop after the trial: a full card can always be redeemed.
+  if (action === "add" && !(await access(card)).ok)
+    return fail("Your free days are over. Choose a plan in your dashboard to give stamps again.", 402);
   const out = await store.changeMember(token, (m) => {
     if (action === "add") {
       if (m.stamps >= card.goal) return { error: "Card is full: redeem the reward first", status: 409 };
