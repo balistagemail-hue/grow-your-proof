@@ -16,6 +16,7 @@ export type Card = {
   category?: string; website?: string; // noted by the owner for their overview
   posterPlaced?: boolean; // the QR poster is at their counter
   icon?: string; // picture on a full stamp
+  email?: string; // the business's address, for the owner only: never in publicCard
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;

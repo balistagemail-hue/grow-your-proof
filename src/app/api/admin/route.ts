@@ -74,7 +74,7 @@ export async function GET(request: Request) {
     else if (lastVisit < now - 7 * day) problems.push("No stamps in the last 7 days");
     if (lost) problems.push(lost + (lost === 1 ? " customer has" : " customers have") + " not been in for 30 days");
     return {
-      id: c.id, key: c.adminKey, business: c.business, createdAt: c.createdAt,
+      id: c.id, key: c.adminKey, business: c.business, email: c.email || "", createdAt: c.createdAt,
       customers: members.length,
       returning: people.filter((p) => p.stamps >= 2).length,
       stamps: people.reduce((n, p) => n + p.stamps, 0),

@@ -107,6 +107,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
         <form class="box" id="form">
           <label>Name of your business<input name="business" maxlength="40" required></label>
           <label class="orlogo">Or your logo <small>shown on the card instead of the name</small><input id="logo" type="file" accept="image/png,image/jpeg"></label>
+          <label>Your email address<input name="email" type="email" maxlength="120" autocomplete="email" required></label>
           <label>Type of business<select name="icon"><option value="coffee">Coffee bar</option><option value="bakery">Bakery</option><option value="hair">Hair salon</option><option value="snacks">Snack bar</option><option value="flowers">Flower shop</option><option value="tree">Shop or something else</option></select></label>
           <div class="row2">
             <label>Reward<input name="reward" maxlength="60" placeholder="Free coffee" required></label>
@@ -235,7 +236,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 <script src="/app/common.js"></script>
 <script>
 var form=$('form'),logo='';
-function current(){var f=form.elements;return{business:f.business.value,reward:f.reward.value,goal:Math.min(12,Math.max(5,+f.goal.value||10)),bg:f.bg.value,fg:f.fg.value,accent:f.accent.value,icon:f.icon.value,logo:logo}}
+function current(){var f=form.elements;return{business:f.business.value,email:f.email.value,reward:f.reward.value,goal:Math.min(12,Math.max(5,+f.goal.value||10)),bg:f.bg.value,fg:f.fg.value,accent:f.accent.value,icon:f.icon.value,logo:logo}}
 function preview(){
   drawPass($('preview'),current(),{name:'Sara V.',stamps:3});
   var box=document.createElement('div'),code=document.createElement('div'),text=document.createElement('p');

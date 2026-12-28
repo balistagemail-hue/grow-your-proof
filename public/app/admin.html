@@ -294,6 +294,7 @@ function drawPayments(list){
         input.onchange=function(){save(b,{website:input.value},cards)};web.append(input);more.append(web);
         more.append(pick('Subscription (check in Stripe)',[['','Not paying yet'],['monthly','Monthly · €29'],['yearly','Yearly · €290']],b.plan,
           function(v){save(b,{plan:v},function(){cards();board()})}));
+        if(b.email){var mail=el('a',b.email,'site');mail.href='mailto:'+encodeURIComponent(b.email).replace('%40','@');more.append(mail)}
         more.append(el('p',b.stamps+' stamps · last stamp: '+day(b.lastVisit)+' · started '+day(b.createdAt),'muted'));
         b.problems.forEach(function(t){more.append(el('p','⚠️ '+t,'warn'))});
         var list=el('ul','','people');

@@ -10,12 +10,14 @@ export async function POST(request: Request) {
   const business = text(b.business, 40);
   const reward = text(b.reward, 60);
   const goal = Number(b.goal);
+  const email = text(b.email, 120).toLowerCase();
   if (!business || !reward) return fail("Business name and reward are required");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("Enter a valid email address");
   if (!Number.isInteger(goal) || goal < 5 || goal > 12) return fail("Choose 5 to 12 stamps");
   if (![b.bg, b.fg, b.accent].every((c) => typeof c === "string" && HEX.test(c))) return fail("Invalid colour");
   const logo = typeof b.logo === "string" && b.logo.length < 150_000 && LOGO.test(b.logo) ? b.logo : "";
   const card: Card = {
-    id: newId(), adminKey: newId(24), business, reward, goal,
+    id: newId(), adminKey: newId(24), business, email, reward, goal,
     bg: b.bg, fg: b.fg, accent: b.accent, logo, createdAt: Date.now(),
     icon: ICONS.includes(b.icon) ? b.icon : "coffee",
   };
