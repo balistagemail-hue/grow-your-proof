@@ -1,6 +1,7 @@
 import { fail, newId, store, text, type Card } from "@/lib/store";
 
 const HEX = /^#[0-9a-f]{6}$/i;
+const ICONS = ["coffee", "bakery", "hair", "snacks", "flowers", "tree"];
 const LOGO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
 
 export async function POST(request: Request) {
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
   const card: Card = {
     id: newId(), adminKey: newId(24), business, reward, goal,
     bg: b.bg, fg: b.fg, accent: b.accent, logo, createdAt: Date.now(),
+    icon: ICONS.includes(b.icon) ? b.icon : "coffee",
   };
   await store.putCard(card);
   return Response.json({ id: card.id, adminKey: card.adminKey }, { status: 201 });

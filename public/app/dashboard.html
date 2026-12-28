@@ -60,6 +60,7 @@ button:disabled,.btn.off{opacity:.45;pointer-events:none}
         <label>Business name<input name="business" maxlength="40" required></label>
         <label>Reward<input name="reward" maxlength="60" placeholder="Free coffee" required></label>
         <label>Stamps needed<input name="goal" type="number" min="5" max="12" value="10" required></label>
+        <label>Stamp picture<select name="icon"><option value="coffee">Coffee cup</option><option value="bakery">Croissant</option><option value="hair">Scissors</option><option value="snacks">Fries</option><option value="flowers">Flowers</option><option value="tree">Tree</option></select></label>
         <div class="row3">
           <label>Card<input name="bg" type="color" value="#14231a"></label>
           <label>Text<input name="fg" type="color" value="#f2f7f3"></label>
@@ -174,7 +175,7 @@ button:disabled,.btn.off{opacity:.45;pointer-events:none}
 <script src="/app/common.js"></script>
 <script>
 var form=$('form'),logo='';
-function current(){var f=form.elements;return{business:f.business.value,reward:f.reward.value,goal:Math.min(12,Math.max(5,+f.goal.value||10)),bg:f.bg.value,fg:f.fg.value,accent:f.accent.value,logo:logo}}
+function current(){var f=form.elements;return{business:f.business.value,reward:f.reward.value,goal:Math.min(12,Math.max(5,+f.goal.value||10)),bg:f.bg.value,fg:f.fg.value,accent:f.accent.value,icon:f.icon.value,logo:logo}}
 form.addEventListener('input',function(){drawPass($('preview'),current())});
 $('logo').onchange=function(){
   var file=this.files[0];if(!file)return;var img=new Image();
@@ -260,6 +261,6 @@ async function manage(){
     }
   }catch(x){$('signup').classList.remove('hide');$('err').textContent=x.message}
 }
-try{var d=JSON.parse(sessionStorage.getItem('gypDraft')||'null');if(d){if(d.business)form.business.value=d.business;form.reward.value=d.reward;form.goal.value=d.goal;if(d.bg){form.bg.value=d.bg;form.fg.value=d.fg;form.accent.value=d.accent}}}catch(x){}
+try{var d=JSON.parse(sessionStorage.getItem('gypDraft')||'null');if(d){if(d.business)form.business.value=d.business;form.reward.value=d.reward;form.goal.value=d.goal;if(d.icon)form.icon.value=d.icon;if(d.bg){form.bg.value=d.bg;form.fg.value=d.fg;form.accent.value=d.accent}}}catch(x){}
 drawPass($('preview'),current());manage();
 </script></body></html>

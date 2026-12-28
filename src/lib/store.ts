@@ -15,6 +15,7 @@ export type Card = {
   walletErrorAt?: number; // last time Google Wallet could not be updated
   category?: string; website?: string; // noted by the owner for their overview
   posterPlaced?: boolean; // the QR poster is at their counter
+  icon?: string; // picture on a full stamp
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;
@@ -167,7 +168,7 @@ export const store: Store = url ? postgres(url) : localFile();
 
 export const publicCard = (c: Card) => ({
   id: c.id, business: c.business, reward: c.reward, goal: c.goal,
-  bg: c.bg, fg: c.fg, accent: c.accent, logo: c.logo,
+  bg: c.bg, fg: c.fg, accent: c.accent, logo: c.logo, icon: c.icon,
 });
 export const fail = (error: string, status = 400) => Response.json({ error }, { status });
 export const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");

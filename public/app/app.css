@@ -25,8 +25,8 @@ button.wide,.btn.wide{display:block;width:100%;margin-top:10px}
 .pass .lab{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .dots{display:grid;grid-template-columns:repeat(5,40px);justify-content:center;gap:10px;margin:20px 0}
 .dots i{width:40px;height:40px;border-radius:50%;border:2px dashed currentColor;display:grid;place-items:center;font:800 15px/1 inherit;font-style:normal;opacity:.55}
-.dots i.on{border:0;opacity:1;background:var(--a);box-shadow:0 0 0 3px rgba(255,255,255,.18)}
-.dots i.on img{width:34px;height:34px}
+.dots i.on{border:0;opacity:1;font-size:23px;background:#fff;border:3px solid var(--a);box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.dots i.on img{width:30px;height:30px}.dots i.on svg{width:36px;height:36px}
 .dots i:nth-child(odd).on{transform:rotate(-9deg)}.dots i:nth-child(even).on{transform:rotate(8deg)}
 .dots i.gift:not(.on){opacity:1;font-size:19px;animation:wiggle 3s ease-in-out infinite}
 .dots i.new{animation:stamp .6s cubic-bezier(.2,1.6,.4,1)}
