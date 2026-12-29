@@ -16,7 +16,6 @@ function sign(payload: object, key: string) {
   return `${body}.${createSign("RSA-SHA256").update(body).sign(key, "base64url")}`;
 }
 
-const logo = { sourceUri: { uri: "https://www.growyourproof.com/logo.png" } };
 
 function passObject(issuer: string, card: Card, m: Member) {
   return {
@@ -40,7 +39,7 @@ export function googleSaveUrl(card: Card, m: Member): string | null {
     payload: {
       loyaltyClasses: [{
         id: `${c.issuer}.c_${card.id}`, issuerName: card.business,
-        programName: `${card.goal} stamps = ${card.reward}`, programLogo: logo,
+        programName: `${card.goal} stamps = ${card.reward}`, programLogo: { sourceUri: { uri: `https://www.growyourproof.com/api/cards/${card.id}/logo` } },
         hexBackgroundColor: card.bg, reviewStatus: "UNDER_REVIEW",
       }],
       loyaltyObjects: [passObject(c.issuer, card, m)],

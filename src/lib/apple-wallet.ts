@@ -2,10 +2,10 @@
 // APPLE_PASS_CERT and APPLE_PASS_KEY (both PEM text).
 import { createHash, createHmac, timingSafeEqual, X509Certificate } from "node:crypto";
 import http2 from "node:http2";
-import { IMAGES } from "./apple-images";
 import { sign, zip } from "./apple-sign";
 import { stampStrip } from "./apple-strip";
 import { APPLE_WWDR } from "./apple-wwdr";
+import { businessLogo } from "./card-logo";
 import type { Card, Member } from "./store";
 
 const SERVICE = "https://www.growyourproof.com/api/apple";
@@ -74,8 +74,8 @@ export async function buildPass(card: Card, m: Member): Promise<Buffer | null> {
   const files: Record<string, Buffer> = {
     "pass.json": Buffer.from(JSON.stringify(passJson(card, m, c.passType, c.team, c.key))),
   };
-  for (const [name, data] of Object.entries(IMAGES)) files[name] = Buffer.from(data, "base64");
-  // A business with its own logo shows that instead of the tree.
+  // The icon shows in notifications. On the card itself: the business's logo, or just its name.
+  [files["icon.png"], files["icon@2x.png"], files["icon@3x.png"]] = await Promise.all([29, 58, 87].map((n) => businessLogo(card, n)));
   const logo = /^data:image\/png;base64,(.+)$/.exec(card.logo || "")?.[1];
   if (logo) files["logo.png"] = files["logo@2x.png"] = Buffer.from(logo, "base64");
   [files["strip@2x.png"], files["strip@3x.png"]] = await Promise.all([stampStrip(card, m.stamps, 2), stampStrip(card, m.stamps, 3)]);
