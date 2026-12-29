@@ -1,0 +1,40 @@
+name: TestFlight
+# Runs only when a tag named testflight-… is pushed.
+on:
+  push:
+    tags: ["testflight-*"]
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      KEY_ID: F3LQW4ZSLY
+      ISSUER_ID: 34ef3336-adac-45c9-a714-84a080804d4c
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive
+        run: |
+          xcodebuild archive -project ios/GrowYourProof.xcodeproj -scheme GrowYourProof \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO
+      - name: Sign and upload to Apple
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY" > "$key"
+          trap 'rm -f "$key"' EXIT
+          cat > "$RUNNER_TEMP/export.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>DKMFVN76S7</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/app.xcarchive" -exportPath "$RUNNER_TEMP/out" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
