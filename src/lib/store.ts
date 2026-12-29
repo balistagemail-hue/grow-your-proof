@@ -17,6 +17,7 @@ export type Card = {
   posterPlaced?: boolean; // the QR poster is at their counter
   icon?: string; // picture on a full stamp
   stamp?: string; // the business's own picture for a full stamp, instead of icon
+  designedAt?: number; // last change of the design, so wallets fetch the new logo
   email?: string; // the business's address, for the owner only: never in publicCard
   mailedAt?: number; // last login mail, to limit how often one is sent
   staffKey?: string; // for employees: can scan and stamp, nothing else
@@ -30,7 +31,7 @@ export type Member = {
   lastVisit?: number; prevVisit?: number;
   lastAdd?: number; // stamps given at the last scan, so "undo" takes back all of them
   applePush?: Record<string, string>; // iPhones holding the pass: device id to push token
-  updatedAt?: number; // last time the stamps changed
+  updatedAt?: number; // last time something on the card changed
 };
 
 // A business the owner is talking to that has no card yet.

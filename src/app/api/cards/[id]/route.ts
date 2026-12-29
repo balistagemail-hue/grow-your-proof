@@ -1,7 +1,22 @@
+import { after } from "next/server";
 import { access } from "@/lib/access";
-import { googleUpdate } from "@/lib/google-wallet";
+import { applePush } from "@/lib/apple-wallet";
+import { googleDesign, googleUpdate } from "@/lib/google-wallet";
 import { ICONS, PICTURE } from "@/lib/pictures";
-import { fail, newId, publicCard, store } from "@/lib/store";
+import { fail, newId, publicCard, store, text, type Card } from "@/lib/store";
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+// Cards already saved in a wallet have to change too.
+async function refreshWallets(card: Card) {
+  const members = await store.listMembers(card.id);
+  await googleDesign(card).catch((e) => console.error("Google design failed:", e.message));
+  for (let i = 0; i < members.length; i += 10)
+    await Promise.allSettled(members.slice(i, i + 10).map(async ({ token }) => {
+      const m = await store.changeMember(token, (m) => { m.updatedAt = Date.now(); return { ...m }; });
+      if (m) await Promise.allSettled([googleUpdate(card, m), applePush(m)]);
+    }));
+}
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -42,7 +57,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   });
 }
 
-// The business saves where the shop is, what a visit is worth, or another stamp picture.
+// The business saves its design, its stamp picture, where the shop is, or what a visit is worth.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const card = await store.getCard(id);
@@ -58,7 +73,22 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const stamp = b.stamp || "";
     if (stamp && !(typeof stamp === "string" && stamp.length < 150_000 && PICTURE.test(stamp))) return fail("Use a PNG or JPEG picture");
     if (!stamp && !ICONS.includes(b.icon)) return fail("Choose a stamp");
-    await store.putCard({ ...card, stamp, icon: ICONS.includes(b.icon) ? b.icon : card.icon });
+    const changed = { ...card, stamp, icon: ICONS.includes(b.icon) ? b.icon : card.icon };
+    await store.putCard(changed);
+    after(() => refreshWallets(changed));
+    return Response.json({ ok: true });
+  }
+  if (b?.design) {
+    const d = b.design;
+    const business = text(d.business, 40), reward = text(d.reward, 60), goal = Number(d.goal);
+    if (!business || !reward) return fail("Business name and reward are required");
+    if (!Number.isInteger(goal) || goal < 5 || goal > 12) return fail("Choose 5 to 12 stamps");
+    if (![d.bg, d.fg, d.accent].every((c) => typeof c === "string" && HEX.test(c))) return fail("Invalid colour");
+    const logo = d.logo || "";
+    if (logo && !(typeof logo === "string" && logo.length < 150_000 && PICTURE.test(logo))) return fail("Use a PNG or JPEG logo");
+    const changed = { ...card, business, reward, goal, bg: d.bg, fg: d.fg, accent: d.accent, logo, designedAt: Date.now() };
+    await store.putCard(changed);
+    after(() => refreshWallets(changed));
     return Response.json({ ok: true });
   }
   if (b?.spend !== undefined) {
@@ -71,9 +101,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return fail("Invalid location");
   const moved = { ...card, lat, lng };
   await store.putCard(moved);
-  // Cards already saved in a wallet need the new location too.
-  const members = await store.listMembers(id);
-  for (let i = 0; i < members.length; i += 10)
-    await Promise.allSettled(members.slice(i, i + 10).map((m) => googleUpdate(moved, m)));
+  after(() => refreshWallets(moved));
   return Response.json({ ok: true });
 }

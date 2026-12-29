@@ -47,7 +47,7 @@ body.in main{max-width:none;padding:0}
 .links{padding:12px}
 .links a,.links button{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-radius:16px;padding:12px 16px;font:500 14px 'Plus Jakarta Sans',sans-serif;color:var(--ink);text-decoration:none;cursor:pointer}
 .links a:hover,.links button:hover{background:var(--panel)}
-#mycard{max-width:340px;margin-top:12px}
+#designpreview{max-width:340px}
 #poster{text-align:center}
 .sheet{background:var(--pbg,#dff0e3);color:var(--pfg,#14231a);border-radius:18px;padding:26px 18px 16px;margin-bottom:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet h2{color:inherit;font-size:28px;margin:0}
@@ -84,10 +84,10 @@ body:not(.in){background:linear-gradient(#cfe6d3,#f3f2e6 900px,#f4f1e4);backgrou
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:1px solid rgba(20,35,26,.2);border-radius:5px}
 #signup .row2{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:12px}
 #signup .hint{font-size:13px;margin:-4px 0 12px}
-#signup .colours{display:grid;gap:10px;margin-bottom:18px}
-#signup .colour{display:grid;grid-template-columns:minmax(0,1fr) 62px 130px;align-items:center;gap:10px;font-size:14px;font-weight:600}
-#signup .colour input{margin:0}
-#signup .colour input.hex{text-transform:uppercase;font-variant-numeric:tabular-nums;font-weight:600}
+#signup .colours,#design .colours{display:grid;gap:10px;margin-bottom:18px}
+#signup .colour,#design .colour{display:grid;grid-template-columns:minmax(0,1fr) 62px 130px;align-items:center;gap:10px;font-size:14px;font-weight:600}
+#signup .colour input,#design .colour input{margin:0}
+#signup .colour input.hex,#design .colour input.hex{text-transform:uppercase;font-variant-numeric:tabular-nums;font-weight:600}
 #signup .check{display:flex;font-weight:400}#signup .check input{width:20px;height:20px;margin:0}#signup .check a{color:inherit}
 #signup button.wide{margin-top:4px;border-radius:14px;padding:17px;font-weight:700}
 #signup .live{position:sticky;top:20px}
@@ -210,7 +210,29 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
       </div>
 
       <div class="one page hide" id="page-poster">
-        <section class="card"><h2>Your card</h2><div id="mycard"></div></section>
+        <section class="card"><h2>Your card</h2>
+          <p class="muted">You can change your design whenever you like.</p>
+          <div id="designpreview" style="margin:14px 0 20px"></div>
+          <p class="lbl">Your stamp</p>
+          <p class="muted" id="stampmsg">Pick one of ours, or upload your own picture.</p>
+          <div id="mystamps"></div>
+          <form id="design">
+            <label>Name of your business<input name="business" maxlength="40" required></label>
+            <label>Logo <small>shown instead of the name</small><input id="newlogo" type="file" accept="image/png,image/jpeg"></label>
+            <button type="button" class="ghost wide hide" id="nologo">Remove logo</button>
+            <div class="row2">
+              <label>Reward<input name="reward" maxlength="60" required></label>
+              <label>Stamps needed<input name="goal" type="number" min="5" max="12" required></label>
+            </div>
+            <p class="lbl">Your colours</p>
+            <div class="colours">
+              <div class="colour"><span>Background</span><input name="bg" type="color" value="#d3ae88" aria-label="Pick background colour"><input class="hex" data-for="bg" value="#d3ae88" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Background colour code"></div>
+              <div class="colour"><span>Text</span><input name="fg" type="color" value="#3a2414" aria-label="Pick text colour"><input class="hex" data-for="fg" value="#3a2414" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Text colour code"></div>
+              <div class="colour"><span>Accent</span><input name="accent" type="color" value="#7a4a28" aria-label="Pick accent colour"><input class="hex" data-for="accent" value="#7a4a28" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Accent colour code"></div>
+            </div>
+            <button class="wide" id="savedesign" style="margin-top:14px">Save design</button>
+            <p class="muted" id="designmsg" role="status"></p>
+          </form></section>
         <section class="card" id="poster">
           <div class="sheet">
             <img id="plogo" class="hide" alt="">
@@ -235,9 +257,6 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
       </div>
 
       <div class="one page hide" id="page-settings">
-        <section class="card"><h2>Your stamp</h2>
-          <p class="muted" id="stampmsg">Pick one of ours, or upload your own picture.</p>
-          <div id="mystamps"></div></section>
         <section class="card"><h2>Average amount per visit</h2>
           <label>Amount (€)<input id="spend" type="number" min="0" max="10000" step="0.5" placeholder="6"></label>
           <p class="muted">Used for your estimated revenue: stamps × this amount. An estimate, not your till.</p></section>
@@ -263,28 +282,33 @@ function preview(){
   box.append(code,text);$('preview').appendChild(box);drawQr(code,location.origin+'/?sample');
 }
 // Each colour can be picked, or typed as a code such as #18793F.
-var hexes=[].slice.call(document.querySelectorAll('.hex'));
-function showcodes(){hexes.forEach(function(h){if(h!==document.activeElement)h.value=form.elements[h.dataset.for].value})}
-hexes.forEach(function(h){
-  h.addEventListener('input',function(){
-    var v=h.value.trim().replace(/^#/,'');if(v.length===3)v=v.replace(/./g,'$&$&');
-    if(/^[0-9a-f]{6}$/i.test(v))form.elements[h.dataset.for].value='#'+v.toLowerCase();
+function wireColours(f){
+  var hexes=[].slice.call(f.querySelectorAll('.hex'));
+  function show(){hexes.forEach(function(h){if(h!==document.activeElement)h.value=f.elements[h.dataset.for].value})}
+  hexes.forEach(function(h){
+    h.addEventListener('input',function(){
+      var v=h.value.trim().replace(/^#/,'');if(v.length===3)v=v.replace(/./g,'$&$&');
+      if(/^[0-9a-f]{6}$/i.test(v))f.elements[h.dataset.for].value='#'+v.toLowerCase();
+    });
+    h.addEventListener('blur',function(){h.value=f.elements[h.dataset.for].value});
+    h.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();h.blur()}});
   });
-  h.addEventListener('blur',function(){h.value=form.elements[h.dataset.for].value});
-  h.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();h.blur()}});
-});
+  f.addEventListener('input',show);return show;
+}
+var showcodes=wireColours(form),showdesign=wireColours($('design'));
+function readLogo(file,done){
+  var img=new Image();
+  img.onload=function(){var c=document.createElement('canvas'),s=Math.min(1,240/img.width,96/img.height);c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);done(c.toDataURL('image/png'))};
+  img.src=URL.createObjectURL(file);
+}
 // Choosing one of our stamps suggests its reward, unless one was typed.
 var rewards={coffee:'Free coffee',bakery:'Free bread',hair:'Free haircut',snacks:'Free fries',flowers:'Free bouquet',cars:'Free car wash',tree:'Free gift'};
 function picker(){stampPicker($('stamps'),'pickstamp',icon,stamp,function(i,own){
   icon=i;stamp=own;var r=form.elements.reward;if(!own&&(!r.value||Object.values(rewards).indexOf(r.value)>-1))r.value=rewards[i];preview();
 },function(t){$('err').textContent=t})}
-form.addEventListener('input',function(){showcodes();preview()});
-$('logo').onchange=function(){
-  var file=this.files[0];if(!file)return;var img=new Image();
-  img.onload=function(){var c=document.createElement('canvas'),s=Math.min(1,240/img.width,96/img.height);c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);logo=c.toDataURL('image/png');URL.revokeObjectURL(img.src);preview()};
-  img.src=URL.createObjectURL(file);
-};
+form.addEventListener('input',preview);
+$('logo').onchange=function(){if(this.files[0])readLogo(this.files[0],function(data){logo=data;preview()})};
 form.onsubmit=async function(e){
   e.preventDefault();$('err').textContent='';
   try{var r=await api('/api/cards',{method:'POST',body:current()});
@@ -320,7 +344,7 @@ async function manage(){
   $('signup').classList.add('hide');
   try{var r=await api('/api/cards/'+encodeURIComponent(id),{key:key});
     if(!r.stats)throw new Error('This dashboard link is not valid');
-    document.body.classList.add('in');$('manage').classList.remove('hide');drawPass($('mycard'),r.card);
+    document.body.classList.add('in');$('manage').classList.remove('hide');
     $('title').textContent=r.card.business;
     if(r.card.logo){var img=document.createElement('img');img.src=r.card.logo;img.alt='';img.style.objectFit='contain';$('avatar').textContent='';$('avatar').append(img)}
     else $('avatar').textContent=r.card.business.slice(0,1).toUpperCase();
@@ -337,11 +361,27 @@ async function manage(){
     spend.onchange=function(){api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{spend:+spend.value||0}}).catch(function(x){$('err').textContent=x.message})};
     function mine(){stampPicker($('mystamps'),'mystamp',r.card.icon||'coffee',r.card.stamp||'',async function(i,own){
       try{await api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{icon:i,stamp:own}});
-        r.card.icon=i;r.card.stamp=own;drawPass($('mycard'),r.card);$('stampmsg').textContent='Saved ✓ Cards in a wallet change at the next stamp.'}
+        r.card.icon=i;r.card.stamp=own;$('design').oninput();$('stampmsg').textContent='Saved ✓ Cards in a wallet change by themselves.'}
       catch(x){$('stampmsg').textContent=x.message}
     },function(t){$('stampmsg').textContent=t})}
     mine();
     if(view)$('mystamps').querySelectorAll('input').forEach(function(x){x.disabled=true});
+    var design=$('design'),f=design.elements,newLogo=r.card.logo||'';
+    ['business','reward','goal','bg','fg','accent'].forEach(function(n){f[n].value=r.card[n]});showdesign();
+    function chosen(){return{business:f.business.value,reward:f.reward.value,goal:Math.min(12,Math.max(5,+f.goal.value||10)),bg:f.bg.value,fg:f.fg.value,accent:f.accent.value,logo:newLogo}}
+    function show(){drawPass($('designpreview'),Object.assign({},r.card,chosen()),{name:'Sara V.',stamps:3});$('nologo').classList.toggle('hide',!newLogo)}
+    show();design.oninput=show;
+    $('newlogo').onchange=function(){if(this.files[0])readLogo(this.files[0],function(data){newLogo=data;show()})};
+    $('nologo').onclick=function(){newLogo='';$('newlogo').value='';show()};
+    design.onsubmit=async function(e){
+      e.preventDefault();if(view)return;
+      try{await api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{design:chosen()}});
+        // Loading again redraws the poster, the card and the header with the new design.
+        sessionStorage.setItem('gypSaved','1');location.reload()}
+      catch(x){$('designmsg').textContent=x.message}
+    };
+    if(view)design.querySelectorAll('input,button').forEach(function(x){x.disabled=true});
+    if(sessionStorage.getItem('gypSaved')){sessionStorage.removeItem('gypSaved');go('poster');$('designmsg').textContent='Saved ✓ Cards in a wallet change by themselves.'}
     var top=r.regulars[0];
     $('best').textContent=top?top.name+' · '+top.stamps+' stamps':'No stamps given yet.';
     $('draw').onclick=function(){

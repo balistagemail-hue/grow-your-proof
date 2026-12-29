@@ -17,6 +17,16 @@ function sign(payload: object, key: string) {
 }
 
 
+// What every card of one business shares.
+function classObject(issuer: string, card: Card) {
+  return {
+    id: `${issuer}.c_${card.id}`, issuerName: card.business,
+    programName: `${card.goal} stamps = ${card.reward}`, hexBackgroundColor: card.bg,
+    // The number makes Google fetch a changed logo again.
+    programLogo: { sourceUri: { uri: `https://www.growyourproof.com/api/cards/${card.id}/logo?v=${card.designedAt || 0}` } },
+  };
+}
+
 function passObject(issuer: string, card: Card, m: Member) {
   return {
     id: `${issuer}.m_${m.token}`,
@@ -37,21 +47,14 @@ export function googleSaveUrl(card: Card, m: Member): string | null {
   const token = sign({
     iss: c.email, aud: "google", typ: "savetowallet", iat: Math.floor(Date.now() / 1000),
     payload: {
-      loyaltyClasses: [{
-        id: `${c.issuer}.c_${card.id}`, issuerName: card.business,
-        programName: `${card.goal} stamps = ${card.reward}`, programLogo: { sourceUri: { uri: `https://www.growyourproof.com/api/cards/${card.id}/logo` } },
-        hexBackgroundColor: card.bg, reviewStatus: "UNDER_REVIEW",
-      }],
+      loyaltyClasses: [{ ...classObject(c.issuer, card), reviewStatus: "UNDER_REVIEW" }],
       loyaltyObjects: [passObject(c.issuer, card, m)],
     },
   }, c.key);
   return `https://pay.google.com/gp/v/save/${token}`;
 }
 
-// Pushes the new stamp count to a pass that is already saved.
-export async function googleUpdate(card: Card, m: Member) {
-  const c = config();
-  if (!c) return;
+async function send(c: NonNullable<ReturnType<typeof config>>, path: string, body: object) {
   const now = Math.floor(Date.now() / 1000);
   const assertion = sign({
     iss: c.email, scope: "https://www.googleapis.com/auth/wallet_object.issuer",
@@ -63,12 +66,27 @@ export async function googleUpdate(card: Card, m: Member) {
   });
   if (!auth.ok) throw new Error(`Google auth failed: ${auth.status}`);
   const { access_token } = await auth.json();
-  const o = passObject(c.issuer, card, m);
-  const res = await fetch(`https://walletobjects.googleapis.com/walletobjects/v1/loyaltyObject/${o.id}`, {
+  const res = await fetch(`https://walletobjects.googleapis.com/walletobjects/v1/${path}`, {
     method: "PATCH",
     headers: { authorization: `Bearer ${access_token}`, "content-type": "application/json" },
-    body: JSON.stringify({ loyaltyPoints: o.loyaltyPoints, merchantLocations: o.merchantLocations }),
+    body: JSON.stringify(body),
   });
   // 404 = the customer never added it to Google Wallet
   if (!res.ok && res.status !== 404) throw new Error(`Google update failed: ${res.status}`);
+}
+
+// Pushes the new stamp count to a pass that is already saved.
+export async function googleUpdate(card: Card, m: Member) {
+  const c = config();
+  if (!c) return;
+  const o = passObject(c.issuer, card, m);
+  await send(c, `loyaltyObject/${o.id}`, { loyaltyPoints: o.loyaltyPoints, merchantLocations: o.merchantLocations });
+}
+
+// Pushes a new design to the cards of a business that are already saved.
+export async function googleDesign(card: Card) {
+  const c = config();
+  if (!c) return;
+  const o = classObject(c.issuer, card);
+  await send(c, `loyaltyClass/${o.id}`, { ...o, reviewStatus: "UNDER_REVIEW" });
 }
