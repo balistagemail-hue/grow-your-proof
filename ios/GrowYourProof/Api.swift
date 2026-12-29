@@ -43,14 +43,26 @@ enum Api {
         let _: Reply = try await send(request)
     }
 
-    /// Mails the manager their private link.
-    static func mailLink(to email: String) async throws {
+    static func logIn(email: String, password: String) async throws -> Login {
+        struct Reply: Decodable { let cardId, key, business: String }
+        let reply: Reply = try await send(appLogin(["email": email, "password": password]))
+        return Login(cardId: reply.cardId, staffKey: reply.key, business: reply.business, owner: true)
+    }
+
+    static func newPassword(for email: String) async throws {
+        struct Body: Encodable { let email: String; let reset = true }
         struct Reply: Decodable { let ok: Bool }
-        var request = URLRequest(url: base.appending(path: "login"))
+        var request = try appLogin([:])
+        request.httpBody = try JSONEncoder().encode(Body(email: email))
+        let _: Reply = try await send(request)
+    }
+
+    private static func appLogin(_ body: [String: String]) throws -> URLRequest {
+        var request = URLRequest(url: base.appending(path: "app-login"))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "content-type")
-        request.httpBody = try JSONEncoder().encode(["email": email])
-        let _: Reply = try await send(request)
+        request.httpBody = try JSONEncoder().encode(body)
+        return request
     }
 
     static func business(cardId: String) async throws -> String {

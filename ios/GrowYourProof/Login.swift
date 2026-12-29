@@ -10,6 +10,13 @@ struct Login: Codable, Equatable {
     var owner: Bool?
     var isOwner: Bool { owner == true }
 
+    init(cardId: String, staffKey: String, business: String, owner: Bool) {
+        self.cardId = cardId
+        self.staffKey = staffKey
+        self.business = business
+        self.owner = owner
+    }
+
     /// Reads the employee code (…/app/scan.html#<card>.<key>) or the manager's
     /// private link (…/app/dashboard.html#<card>.<key>).
     init?(code: String) {
