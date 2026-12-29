@@ -18,7 +18,7 @@ function applyFont(el,key){
   el.classList.toggle('custom',own);if(own)el.style.setProperty('--font',FONTS[key]);
 }
 // Renders a card. User text is always set with textContent.
-function drawPass(el,card,member){
+function drawPass(el,card,member,code){
   var before=el.dataset.stamps===undefined?null:+el.dataset.stamps,has=member?member.stamps:3;el.dataset.stamps=has;
   el.textContent='';el.className='pass';applyFont(el,card.font);el.style.background=card.bg;el.style.color=card.fg;el.style.setProperty('--a',card.accent);
   function make(tag,cls,text,parent){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;(parent||el).appendChild(e);return e}
@@ -26,9 +26,7 @@ function drawPass(el,card,member){
   // A logo takes the place of the name.
   if(card.logo){var img=make('img','brandlogo',undefined,name);img.src=card.logo;img.alt=card.business||'Logo'}
   else name.appendChild(document.createTextNode(card.business||'Your business'));
-  var count=make('span','',undefined,top);count.style.textAlign='right';
-  make('div','lab','Stamps',count);var n=make('div','count',undefined,count);make('b','',String(has),n);n.appendChild(document.createTextNode('/'+card.goal));
-  var dots=make('div','dots');
+  var dots=make('div','dots',undefined,make('div','panel'));
   dots.style.setProperty('--cols',Math.ceil(card.goal/2)); // always two even rows
   // Empty stamps show their number, the last one a present. A full stamp shows the business's picture.
   var picture=Object.prototype.hasOwnProperty.call(STAMPS,card.icon)?STAMPS[card.icon]:STAMPS.coffee;
@@ -40,10 +38,13 @@ function drawPass(el,card,member){
     if(on&&card.stamp){dot.textContent='';var own=make('img','cup',undefined,dot);own.src=card.stamp;own.alt=''}
     else if(on)dot.innerHTML=picture; // one of the fixed pictures above, never user text
   }
-  var left=card.goal-has;
-  make('div','cheer',left<=0?'🎉 Your reward is ready!':left===1?'Just 1 more to go!':left+' more to go');
+  var left=Math.max(0,card.goal-has),tally=make('div','tally');
+  make('span','',left?'Remaining: '+left:'🎉 Your reward is ready!',tally);
+  make('span','','Stamps: '+has+'/'+card.goal,tally);
   make('div','lab','Reward');make('div','val',card.reward||'Your reward');
   if(member){make('div','lab','Cardholder').style.marginTop='10px';make('div','val',member.name)}
+  // The QR code is part of the card, on its own white block so it always scans.
+  if(code)drawQr(make('div','code'),code);
 }
 // The stamp choice: our pictures, or the business's own upload.
 var STAMP_NAMES={coffee:'Coffee',bakery:'Bakery',hair:'Hair',snacks:'Snacks',flowers:'Flowers',cars:'Cars',tree:'Tree'};

@@ -312,10 +312,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 var form=$('form'),logo='',icon='coffee',stamp='';
 function current(){var f=form.elements;return{business:f.business.value,email:f.email.value,reward:f.reward.value,goal:Math.min(12,Math.max(5,+f.goal.value||10)),bg:f.bg.value,fg:f.fg.value,accent:f.accent.value,icon:icon,stamp:stamp,logo:logo}}
 function preview(){
-  drawPass($('preview'),current(),{name:'Sara V.',stamps:3});
-  var box=document.createElement('div'),code=document.createElement('div'),text=document.createElement('p');
-  box.className='scanbox';code.className='qr';text.textContent='Show this code at the counter.';
-  box.append(code,text);$('preview').appendChild(box);drawQr(code,location.origin+'/?sample');
+  drawPass($('preview'),current(),{name:'Sara V.',stamps:3},location.origin+'/?sample');
 }
 // Each colour can be picked, or typed as a code such as #18793F.
 function wireColours(f){
@@ -425,7 +422,7 @@ async function manage(){
     // Card and poster change while you choose; customers see it after "Save design".
     function show(){
       var c=chosen(),sheet=document.querySelector('.sheet');
-      drawPass($('designpreview'),Object.assign({},r.card,c),{name:'Sara V.',stamps:3});
+      drawPass($('designpreview'),Object.assign({},r.card,c),{name:'Sara V.',stamps:3},location.origin+'/?sample');
       sheet.style.setProperty('--pbg',c.posterBg||c.bg);sheet.style.setProperty('--pfg',c.posterFg||c.fg);applyFont(sheet,c.font);
       $('pname').textContent=c.business;$('pname').classList.toggle('hide',!!newLogo);$('plogo').classList.toggle('hide',!newLogo);
       if(newLogo){$('plogo').src=newLogo;$('plogo').alt=c.business}

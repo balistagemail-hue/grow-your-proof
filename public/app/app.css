@@ -71,3 +71,9 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:1;object-fit:co
 .custom,.custom *{font-family:var(--font)!important}
 .pass .lab{color:var(--a);opacity:1}.pass .cheer{color:var(--a)}
 .pass .dots i:not(.on):not(.gift){color:var(--a);opacity:.85}
+.pass .panel{background:#fff;border-radius:16px;padding:14px 8px;margin:16px 0 10px}
+.pass .panel .dots{margin:0}
+.pass .tally{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-weight:800;font-size:15px;margin-bottom:16px}
+.pass .code{background:#fff;border-radius:14px;padding:12px;width:176px;margin:18px auto 0}
+.pass .code svg{display:block;width:100%;height:auto}
+.pass .panel .dots i:not(.on):not(.gift){color:color-mix(in srgb,var(--a) 55%,#444);opacity:.8}

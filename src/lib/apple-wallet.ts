@@ -54,19 +54,22 @@ export function passJson(card: Card, m: Member, passType: string, team: string, 
       locations: [{ latitude: card.lat, longitude: card.lng, relevantText: `You’re near ${card.business}` }],
     }),
     // The stamps themselves are drawn in strip.png.
+    suppressStripShine: true,
     storeCard: {
-      headerFields: [{ key: "count", label: "STAMPS", value: `${m.stamps}/${card.goal}`, changeMessage: "Your stamps: %@" }],
       secondaryFields: [
+        { key: "left", label: "REMAINING", value: toGo(card.goal - m.stamps) },
+        { key: "count", label: "STAMPS", value: `${m.stamps}/${card.goal}`, changeMessage: "Your stamps: %@", textAlignment: "PKTextAlignmentRight" },
+      ],
+      auxiliaryFields: [
         { key: "reward", label: "REWARD", value: card.reward },
         { key: "name", label: "CARDHOLDER", value: m.name, textAlignment: "PKTextAlignmentRight" },
       ],
-      auxiliaryFields: [{ key: "left", label: "", value: toGo(card.goal - m.stamps) }],
       backFields: [{ key: "about", label: "How it works", value: "Show the code at the counter to collect stamps." }],
     },
   };
 }
 
-const toGo = (left: number) => (left <= 0 ? "🎉 Your reward is ready!" : left === 1 ? "Just 1 more to go!" : `${left} more to go`);
+const toGo = (left: number) => (left <= 0 ? "🎉 Reward ready!" : String(left));
 
 export async function buildPass(card: Card, m: Member): Promise<Buffer | null> {
   const c = appleConfig();
