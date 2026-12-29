@@ -8,7 +8,7 @@ struct PairScreen: View {
         NavigationStack {
             VStack(spacing: 16) {
                 Spacer()
-                Image("Tree").resizable().scaledToFit().frame(height: 140)
+                CardsBehindTree()
                 Text("Grow Your Proof").font(.largeTitle.bold())
                 Text("Who are you?").foregroundStyle(.secondary)
                 Spacer()
