@@ -1,0 +1,3 @@
+// What a business may choose or upload for its card.
+export const ICONS = ["coffee", "bakery", "hair", "snacks", "flowers", "cars", "tree"];
+export const PICTURE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;

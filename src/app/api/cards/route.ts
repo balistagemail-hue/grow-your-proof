@@ -1,11 +1,10 @@
 import { after } from "next/server";
 import { mailLinks } from "@/lib/login-mail";
 import { mailReady } from "@/lib/mail";
+import { ICONS, PICTURE } from "@/lib/pictures";
 import { fail, newId, store, text, type Card } from "@/lib/store";
 
 const HEX = /^#[0-9a-f]{6}$/i;
-const ICONS = ["coffee", "bakery", "hair", "snacks", "flowers", "cars", "tree"];
-const LOGO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/;
 
 export async function POST(request: Request) {
   const b = await request.json().catch(() => null);
@@ -18,11 +17,12 @@ export async function POST(request: Request) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("Enter a valid email address");
   if (!Number.isInteger(goal) || goal < 5 || goal > 12) return fail("Choose 5 to 12 stamps");
   if (![b.bg, b.fg, b.accent].every((c) => typeof c === "string" && HEX.test(c))) return fail("Invalid colour");
-  const logo = typeof b.logo === "string" && b.logo.length < 150_000 && LOGO.test(b.logo) ? b.logo : "";
+  const logo = typeof b.logo === "string" && b.logo.length < 150_000 && PICTURE.test(b.logo) ? b.logo : "";
+  const stamp = typeof b.stamp === "string" && b.stamp.length < 150_000 && PICTURE.test(b.stamp) ? b.stamp : "";
   const card: Card = {
     id: newId(), adminKey: newId(24), business, email, reward, goal,
     bg: b.bg, fg: b.fg, accent: b.accent, logo, createdAt: Date.now(),
-    icon: ICONS.includes(b.icon) ? b.icon : "coffee",
+    icon: ICONS.includes(b.icon) ? b.icon : "coffee", stamp,
   };
   await store.putCard(card);
   // The new business gets its link by mail, so it can't get lost.

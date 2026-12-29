@@ -9,7 +9,7 @@ export async function stampStrip(card: Card, stamps: number, scale: 2 | 3) {
   const rows = card.goal > 5 ? 2 : 1, cols = Math.ceil(card.goal / rows);
   const cell = Math.min((359 * scale) / cols, (115 * scale) / rows);
   const size = cell * 0.88;
-  const picture = PICTURES[card.icon || ""] || PICTURES.coffee;
+  const picture = card.stamp || PICTURES[card.icon || ""] || PICTURES.coffee;
   const stamp = (i: number) => {
     const on = i < stamps, gift = i === card.goal - 1;
     return (

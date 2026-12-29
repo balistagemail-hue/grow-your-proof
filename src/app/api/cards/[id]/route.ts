@@ -1,5 +1,6 @@
 import { access } from "@/lib/access";
 import { googleUpdate } from "@/lib/google-wallet";
+import { ICONS, PICTURE } from "@/lib/pictures";
 import { fail, newId, publicCard, store } from "@/lib/store";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -41,7 +42,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   });
 }
 
-// The business saves where the shop is, or what a visit is worth.
+// The business saves where the shop is, what a visit is worth, or another stamp picture.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const card = await store.getCard(id);
@@ -52,6 +53,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const staffKey = newId(24);
     await store.putCard({ ...card, staffKey });
     return Response.json({ staffKey });
+  }
+  if (b?.icon !== undefined || b?.stamp !== undefined) {
+    const stamp = b.stamp || "";
+    if (stamp && !(typeof stamp === "string" && stamp.length < 150_000 && PICTURE.test(stamp))) return fail("Use a PNG or JPEG picture");
+    if (!stamp && !ICONS.includes(b.icon)) return fail("Choose a stamp");
+    await store.putCard({ ...card, stamp, icon: ICONS.includes(b.icon) ? b.icon : card.icon });
+    return Response.json({ ok: true });
   }
   if (b?.spend !== undefined) {
     if (typeof b.spend !== "number" || !(b.spend >= 0 && b.spend <= 10000)) return fail("Invalid amount");
