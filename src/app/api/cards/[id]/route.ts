@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { access } from "@/lib/access";
+import { mailNewPassword } from "@/lib/app-password";
 import { applePush } from "@/lib/apple-wallet";
 import { googleDesign, googleUpdate } from "@/lib/google-wallet";
 import { FONTS, ICONS, PICTURE } from "@/lib/pictures";
@@ -28,6 +29,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     card.staffKey = newId(24);
     await store.putCard(card);
   }
+  // First visit after paying: mail the password for the app.
+  if (plan && !card.passwordHash)
+    after(() => mailNewPassword(card).catch((e) => console.error("Password mail failed:", e.message)));
   const members = await store.listMembers(id);
   // Names only: the dashboard has no use for email addresses.
   const people = members.map((m) => ({
