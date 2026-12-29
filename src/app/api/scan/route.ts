@@ -15,9 +15,11 @@ export async function POST(request: Request) {
   const card = found && (await store.getCard(found.cardId));
   // Same message for a wrong key and a wrong card, so nothing leaks.
   const unknown = "This card is not from your business";
-  // The owner's key and the employees' key can both stamp.
+  // The owner's key, the web scanner's key and each employee's own key can stamp.
   const key = request.headers.get("x-admin-key");
-  if (!card || !key || (key !== card.adminKey && key !== card.staffKey)) return fail(unknown, 404);
+  const allowed = card && key &&
+    (key === card.adminKey || key === card.staffKey || card.staff?.some((s) => s.key === key));
+  if (!card || !allowed) return fail(unknown, 404);
   // Show who it is before any stamp is given.
   if (action === "look") return Response.json({ name: found.name, stamps: found.stamps, goal: card.goal, reward: card.reward });
   // Only new stamps stop after the trial: a full card can always be redeemed.
