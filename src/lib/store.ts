@@ -23,6 +23,7 @@ export type Card = {
   mailedAt?: number; // last login mail, to limit how often one is sent
   staffKey?: string; // for employees: can scan and stamp, nothing else
   paidUntil?: number; paidPlan?: "monthly" | "yearly"; checkedAt?: number; // from Stripe
+  passwordHash?: string; passwordSentAt?: number; // the app password, mailed after payment
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;

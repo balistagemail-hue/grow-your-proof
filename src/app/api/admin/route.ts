@@ -1,4 +1,6 @@
 // The owner's overview of all businesses. Off unless ADMIN_KEY is set.
+import { after } from "next/server";
+import { mailNewPassword } from "@/lib/app-password";
 import { isOwner } from "@/lib/owner";
 import { fail, type Lead, newId, publicCard, store, text } from "@/lib/store";
 
@@ -28,6 +30,9 @@ export async function POST(request: Request) {
   if (typeof b.posterPlaced === "boolean") next.posterPlaced = b.posterPlaced || undefined;
   if (website !== undefined) next.website = website || undefined;
   await store.putCard(next);
+  // A subscription the owner switches on gets the app password too.
+  if (b.plan && !next.passwordHash)
+    after(() => mailNewPassword(next).catch((e) => console.error("Password mail failed:", e.message)));
   return Response.json({ ok: true, website });
 }
 
