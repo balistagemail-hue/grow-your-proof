@@ -7,6 +7,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ seri
   if (!fromPass(request, serial)) return fail("Not allowed", 401);
   const m = await store.getMember(serial);
   const card = m && (await store.getCard(m.cardId));
-  const pass = m && card && buildPass(card, m);
+  const pass = m && card && (await buildPass(card, m));
   return pass ? passResponse(pass, m.updatedAt || m.createdAt) : fail("Card not found", 404);
 }

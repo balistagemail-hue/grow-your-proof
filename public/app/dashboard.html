@@ -162,7 +162,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
       <div class="grid page" id="page-home">
         <div class="col">
           <section class="card hide" id="nearby"><h2>📍 Nearby notifications</h2>
-            <p class="muted" id="nearmsg">Customers with your card in Google Wallet can get a notification when they are near your shop. Stand in your shop and tap the button once.</p>
+            <p class="muted" id="nearmsg">Customers with your card in Apple or Google Wallet can get a notification when they are near your shop. Stand in your shop and tap the button once.</p>
             <button type="button" class="wide" id="loc2">I’m in my shop: turn on</button></section>
           <div class="card money"><p>Estimated revenue</p><p class="big" id="rev">€0</p><p id="revnote"></p></div>
           <a class="btn wide" id="scanbig" target="_blank" rel="noopener" style="margin:0;padding:18px;font-size:18px">📷 Scan a customer</a>
@@ -237,7 +237,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
           <label>Amount (€)<input id="spend" type="number" min="0" max="10000" step="0.5" placeholder="6"></label>
           <p class="muted">Used for your estimated revenue: stamps × this amount. An estimate, not your till.</p></section>
         <section class="card"><h2>Shop location</h2>
-          <p class="muted" id="locmsg">Stand in your shop and save the location. Used for the “you are nearby” notification in Google Wallet.</p>
+          <p class="muted" id="locmsg">Stand in your shop and save the location. Used for the “you are nearby” notification in Apple and Google Wallet.</p>
           <button type="button" class="ghost wide" id="loc">Use my current location</button></section>
         <section class="card"><h2>Your private link</h2>
           <p class="muted">Keep your links private: anyone with them can give stamps.</p>
@@ -348,7 +348,7 @@ async function manage(){
       navigator.geolocation.getCurrentPosition(async function(g){
         try{await api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{lat:g.coords.latitude,lng:g.coords.longitude}});
           b.disabled=false;$('loc').textContent='Location saved ✓ (click to update)';
-          if(b.id==='loc2'){b.classList.add('hide');$(msg).textContent='Location saved ✓ Nearby notifications are on for Google Wallet cards.'}}
+          if(b.id==='loc2'){b.classList.add('hide');$(msg).textContent='Location saved ✓ Nearby notifications are on for Wallet cards.'}}
         catch(x){fail(x.message)}
       },function(){fail('Location not available. Allow location access and try again.')});
     }

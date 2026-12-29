@@ -4,6 +4,7 @@ import { createHash, createHmac, timingSafeEqual, X509Certificate } from "node:c
 import http2 from "node:http2";
 import { IMAGES } from "./apple-images";
 import { sign, zip } from "./apple-sign";
+import { stampStrip } from "./apple-strip";
 import { APPLE_WWDR } from "./apple-wwdr";
 import type { Card, Member } from "./store";
 
@@ -52,19 +53,22 @@ export function passJson(card: Card, m: Member, passType: string, team: string, 
     ...(card.lat !== undefined && {
       locations: [{ latitude: card.lat, longitude: card.lng, relevantText: `You’re near ${card.business}` }],
     }),
+    // The stamps themselves are drawn in strip.png.
     storeCard: {
       headerFields: [{ key: "count", label: "STAMPS", value: `${m.stamps}/${card.goal}`, changeMessage: "Your stamps: %@" }],
-      secondaryFields: [{ key: "dots", label: "YOUR CARD", value: "●".repeat(m.stamps) + "○".repeat(Math.max(0, card.goal - m.stamps)) }],
-      auxiliaryFields: [
+      secondaryFields: [
         { key: "reward", label: "REWARD", value: card.reward },
-        { key: "name", label: "CARDHOLDER", value: m.name },
+        { key: "name", label: "CARDHOLDER", value: m.name, textAlignment: "PKTextAlignmentRight" },
       ],
+      auxiliaryFields: [{ key: "left", label: "", value: toGo(card.goal - m.stamps) }],
       backFields: [{ key: "about", label: "How it works", value: "Show the code at the counter to collect stamps." }],
     },
   };
 }
 
-export function buildPass(card: Card, m: Member): Buffer | null {
+const toGo = (left: number) => (left <= 0 ? "🎉 Your reward is ready!" : left === 1 ? "Just 1 more to go!" : `${left} more to go`);
+
+export async function buildPass(card: Card, m: Member): Promise<Buffer | null> {
   const c = appleConfig();
   if (!c) return null;
   const files: Record<string, Buffer> = {
@@ -74,6 +78,7 @@ export function buildPass(card: Card, m: Member): Buffer | null {
   // A business with its own logo shows that instead of the tree.
   const logo = /^data:image\/png;base64,(.+)$/.exec(card.logo || "")?.[1];
   if (logo) files["logo.png"] = files["logo@2x.png"] = Buffer.from(logo, "base64");
+  [files["strip@2x.png"], files["strip@3x.png"]] = await Promise.all([stampStrip(card, m.stamps, 2), stampStrip(card, m.stamps, 3)]);
   const manifest = Object.fromEntries(Object.entries(files).map(([n, d]) => [n, createHash("sha1").update(d).digest("hex")]));
   files["manifest.json"] = Buffer.from(JSON.stringify(manifest));
   files["signature"] = sign(files["manifest.json"], c.cert, c.key, c.chain);
