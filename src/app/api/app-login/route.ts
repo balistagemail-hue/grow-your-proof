@@ -1,13 +1,22 @@
 import { after } from "next/server";
 import { access } from "@/lib/access";
 import { mailNewPassword, passwordMatches } from "@/lib/app-password";
+import { staffCodeHash } from "@/lib/staff-code";
 import { fail, store, text } from "@/lib/store";
 
 const WAIT = 5 * 60 * 1000;
 
-// The manager logs in to the iPhone app, or asks for a new password.
+// Logging in to the iPhone app: an employee with their code, a manager with a password.
 export async function POST(request: Request) {
   const b = await request.json().catch(() => null);
+  if (typeof b?.code === "string") {
+    const hash = staffCodeHash(b.code.slice(0, 40));
+    for (const card of await store.listCards()) {
+      const who = card.staff?.find((s) => s.codeHash === hash);
+      if (who) return Response.json({ cardId: card.id, key: who.key, business: card.business });
+    }
+    return fail("That code is not known", 401);
+  }
   const email = text(b?.email, 120).toLowerCase();
   if (!email) return fail("Enter your email address");
   const cards = (await store.listCards()).filter((c) => c.email === email).sort((a, b) => b.createdAt - a.createdAt);

@@ -24,6 +24,7 @@ export type Card = {
   staffKey?: string; // for employees: can scan and stamp, nothing else
   paidUntil?: number; paidPlan?: "monthly" | "yearly"; checkedAt?: number; // from Stripe
   passwordHash?: string; passwordSentAt?: number; // the app password, mailed after payment
+  staff?: { id: string; name: string; key: string; codeHash: string }[]; // employees with their own app code
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;
