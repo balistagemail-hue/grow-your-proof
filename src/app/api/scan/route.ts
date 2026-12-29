@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { access } from "@/lib/access";
+import { applePush } from "@/lib/apple-wallet";
 import { googleUpdate } from "@/lib/google-wallet";
 import { fail, store, text } from "@/lib/store";
 
@@ -36,10 +38,12 @@ export async function POST(request: Request) {
       if (m.stamps < card.goal) return { error: "Card is not full yet", status: 409 };
       m.stamps = 0; m.redeemed++; m.lastAdd = undefined; m.lastVisit = Date.now();
     }
+    m.updatedAt = Date.now();
     return { member: { ...m } };
   });
   if (!out) return fail(unknown, 404);
   if ("error" in out) return fail(out.error!, out.status);
+  after(() => applePush(out.member).catch((e) => console.error("Apple push failed:", e.message)));
   let walletWarning = "";
   await googleUpdate(card, out.member).catch(async () => {
     walletWarning = "Stamp saved, but Google Wallet did not update";

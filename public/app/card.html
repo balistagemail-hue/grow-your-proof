@@ -15,6 +15,7 @@
   <div class="box hide" id="more">
     <p style="text-align:center"><b>Show this at the counter</b></p>
     <div class="qr" id="qr"></div>
+    <a class="btn wide hide" id="aw" style="background:#000;margin-bottom:8px">Add to Apple Wallet</a>
     <a class="btn wide hide" id="gw" style="background:#000">Add to Google Wallet</a>
     <p class="muted" style="margin-top:12px">Bookmark this page or add it to your home screen to find your card again.</p>
     <button type="button" class="ghost wide" id="del">Delete my data</button>
@@ -28,6 +29,7 @@ var token=location.hash.slice(1),url='/api/members/'+encodeURIComponent(token),d
 async function load(){
   try{var r=await api(url);drawPass($('preview'),r.card,r.member);$('more').classList.remove('hide');
     if(!drawn){drawQr($('qr'),token);drawn=true}
+    if(r.appleWallet&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)){$('aw').href=r.appleWallet;$('aw').classList.remove('hide')}
     if(r.googleWallet){$('gw').href=r.googleWallet;$('gw').classList.remove('hide')}
   }catch(x){$('err').textContent=x.message;$('more').classList.add('hide');$('preview').className=''; $('preview').textContent=''}
 }

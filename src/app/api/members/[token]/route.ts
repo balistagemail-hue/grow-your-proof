@@ -1,3 +1,4 @@
+import { appleConfig } from "@/lib/apple-wallet";
 import { googleSaveUrl } from "@/lib/google-wallet";
 import { fail, publicCard, store } from "@/lib/store";
 
@@ -12,6 +13,7 @@ export async function GET(_: Request, { params }: Ctx) {
     card: publicCard(card),
     member: { name: m.name, stamps: m.stamps },
     googleWallet: googleSaveUrl(card, m),
+    appleWallet: appleConfig() ? `/api/members/${encodeURIComponent(token)}/apple` : null,
   });
 }
 

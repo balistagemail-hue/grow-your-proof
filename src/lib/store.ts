@@ -28,6 +28,8 @@ export type Member = {
   // Last day at the shop, and the one before it so "undo" can put it back.
   lastVisit?: number; prevVisit?: number;
   lastAdd?: number; // stamps given at the last scan, so "undo" takes back all of them
+  applePush?: Record<string, string>; // iPhones holding the pass: device id to push token
+  updatedAt?: number; // last time the stamps changed
 };
 
 // A business the owner is talking to that has no card yet.
@@ -45,6 +47,7 @@ type Store = {
   listCards(): Promise<Card[]>;
   getMember(token: string): Promise<Member | null>;
   listMembers(cardId: string): Promise<Member[]>;
+  listMembersByDevice(deviceId: string): Promise<Member[]>;
   addMember(member: Member): Promise<void>;
   // Applies fn to the latest version, so two scans never overwrite each other.
   changeMember<T>(token: string, fn: (m: Member) => T): Promise<T | null>;
@@ -87,6 +90,11 @@ function postgres(url: string): Store {
     async listMembers(cardId) {
       await init();
       const rows = await sql`SELECT data FROM stamp_members WHERE card_id = ${cardId}`;
+      return rows.map((r) => r.data as Member);
+    },
+    async listMembersByDevice(deviceId) {
+      await init();
+      const rows = await sql`SELECT data FROM stamp_members WHERE data->'applePush' ->> ${deviceId} IS NOT NULL`;
       return rows.map((r) => r.data as Member);
     },
     async addMember(m) {
@@ -158,6 +166,7 @@ function localFile(): Store {
     listCards: async () => Object.values((await read()).cards),
     getMember: async (t) => (await read()).members[t] ?? null,
     listMembers: async (id) => Object.values((await read()).members).filter((m) => m.cardId === id),
+    listMembersByDevice: async (id) => Object.values((await read()).members).filter((m) => m.applePush?.[id]),
     addMember: (m) => update((d) => { d.members[m.token] = m; }),
     changeMember: (t, fn) => update((d) => (d.members[t] ? fn(d.members[t]) : null)),
     deleteMember: (t) => update((d) => { delete d.members[t]; }),
