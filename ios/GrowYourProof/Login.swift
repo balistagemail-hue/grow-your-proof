@@ -6,18 +6,23 @@ struct Login: Codable, Equatable {
     let cardId: String
     let staffKey: String
     var business: String
+    /// The manager's key also opens the overview and the card design.
+    var owner: Bool?
+    var isOwner: Bool { owner == true }
 
-    /// Reads the employee QR code from the dashboard: …/app/scan.html#<card>.<key>
+    /// Reads the employee code (…/app/scan.html#<card>.<key>) or the manager's
+    /// private link (…/app/dashboard.html#<card>.<key>).
     init?(code: String) {
         guard let url = URL(string: code.trimmingCharacters(in: .whitespacesAndNewlines)),
               url.scheme == "https",
               ["growyourproof.com", "www.growyourproof.com"].contains(url.host() ?? ""),
-              url.path == "/app/scan.html",
-              let parts = url.fragment?.split(separator: "."), parts.count == 2
+              ["/app/scan.html", "/app/dashboard.html"].contains(url.path),
+              let parts = url.fragment?.split(separator: "."), parts.count >= 2
         else { return nil }
         cardId = String(parts[0])
         staffKey = String(parts[1])
         business = ""
+        owner = url.path == "/app/dashboard.html"
     }
 
     // The key is kept in the iPhone's Keychain.

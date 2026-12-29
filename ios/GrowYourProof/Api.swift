@@ -25,6 +25,34 @@ enum Api {
         return try await send(request)
     }
 
+    static func overview(_ login: Login) async throws -> Overview {
+        var request = URLRequest(url: base.appending(path: "cards").appending(path: login.cardId))
+        request.setValue(login.staffKey, forHTTPHeaderField: "x-admin-key")
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        return try await send(request)
+    }
+
+    static func save(_ design: CardDesign, login: Login) async throws {
+        struct Body: Encodable { let design: CardDesign }
+        struct Reply: Decodable { let ok: Bool }
+        var request = URLRequest(url: base.appending(path: "cards").appending(path: login.cardId))
+        request.httpMethod = "PATCH"
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.setValue(login.staffKey, forHTTPHeaderField: "x-admin-key")
+        request.httpBody = try JSONEncoder().encode(Body(design: design))
+        let _: Reply = try await send(request)
+    }
+
+    /// Mails the manager their private link.
+    static func mailLink(to email: String) async throws {
+        struct Reply: Decodable { let ok: Bool }
+        var request = URLRequest(url: base.appending(path: "login"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.httpBody = try JSONEncoder().encode(["email": email])
+        let _: Reply = try await send(request)
+    }
+
     static func business(cardId: String) async throws -> String {
         struct Reply: Decodable {
             struct Card: Decodable { let business: String }

@@ -18,9 +18,10 @@ struct RootView: View {
 
     var body: some View {
         if let login {
-            ScannerScreen(login: login) {
-                Login.remove()
-                self.login = nil
+            if login.isOwner {
+                ManagerTabs(login: login, signOut: signOut)
+            } else {
+                ScannerScreen(login: login, signOut: signOut)
             }
         } else {
             PairScreen { new in
@@ -28,5 +29,10 @@ struct RootView: View {
                 login = new
             }
         }
+    }
+
+    private func signOut() {
+        Login.remove()
+        login = nil
     }
 }
