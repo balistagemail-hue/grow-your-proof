@@ -1,4 +1,3 @@
-import CoreImage.CIFilterBuiltins
 import SwiftUI
 
 struct ManagerTabs: View {
@@ -39,7 +38,7 @@ struct OverviewScreen: View {
                     people("Regulars", data.regulars)
                     people("Not seen for a month", data.quiet)
                     Section {
-                        NavigationLink("Show employee code") { EmployeeCode(login: login, staffKey: data.staffKey) }
+                        NavigationLink("Employees (\(data.staff.count))") { TeamScreen(login: login) }
                     }
                 } else if message.isEmpty {
                     ProgressView()
@@ -75,28 +74,77 @@ struct OverviewScreen: View {
     }
 }
 
-/// An employee scans this with their own phone to log in.
-struct EmployeeCode: View {
+/// Every employee has a code of their own, which the manager can take away again.
+struct TeamScreen: View {
     let login: Login
-    let staffKey: String
+    @State private var staff: [Employee] = []
+    @State private var name = ""
+    @State private var email = ""
+    @State private var message = ""
+    @State private var busy = false
+    @State private var created: NewEmployee?
 
     var body: some View {
-        VStack(spacing: 20) {
-            Text("Let your employee scan this in the app, under “Employee”.").multilineTextAlignment(.center)
-            if let image = qr("https://www.growyourproof.com/app/scan.html#\(login.cardId).\(staffKey)") {
-                Image(uiImage: image).interpolation(.none).resizable().scaledToFit().frame(maxWidth: 280)
+        List {
+            Section("Add an employee") {
+                TextField("Name", text: $name)
+                TextField("Email address (optional)", text: $email)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button(busy ? "One moment…" : "Make a personal code", action: add)
+                    .disabled(busy || name.isEmpty)
+            }
+            if !message.isEmpty { Text(message).foregroundStyle(.red) }
+            if !staff.isEmpty {
+                Section {
+                    ForEach(staff) { Text($0.name) }.onDelete(perform: remove)
+                } header: {
+                    Text("Employees")
+                } footer: {
+                    Text("Swipe left to remove someone. Their code stops working.")
+                }
             }
         }
-        .padding(24)
-        .navigationTitle("Employee code")
+        .navigationTitle("Employees")
+        .task { await load() }
+        .alert("Employee code", isPresented: Binding(get: { created != nil }, set: { if !$0 { created = nil } }), presenting: created) { new in
+            Button("Copy code") { UIPasteboard.general.string = new.code }
+            Button("Done", role: .cancel) {}
+        } message: { new in
+            Text(new.code + (new.mailed ? "\n\nWe also emailed it to your employee." : "\n\nGive this to your employee now. It is shown only once."))
+        }
     }
 
-    private func qr(_ text: String) -> UIImage? {
-        let filter = CIFilter.qrCodeGenerator()
-        filter.message = Data(text.utf8)
-        guard let output = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 10, y: 10)),
-              let image = CIContext().createCGImage(output, from: output.extent)
-        else { return nil }
-        return UIImage(cgImage: image)
+    private func load() async {
+        do { staff = try await Api.overview(login).staff } catch { message = error.localizedDescription }
+    }
+
+    private func add() {
+        busy = true
+        message = ""
+        Task {
+            defer { busy = false }
+            do {
+                created = try await Api.addEmployee(name: name, email: email, login: login)
+                name = ""
+                email = ""
+                await load()
+            } catch {
+                message = error.localizedDescription
+            }
+        }
+    }
+
+    private func remove(_ offsets: IndexSet) {
+        let ids = offsets.map { staff[$0].id }
+        Task {
+            do {
+                for id in ids { try await Api.removeEmployee(id, login: login) }
+            } catch {
+                message = error.localizedDescription
+            }
+            await load()
+        }
     }
 }

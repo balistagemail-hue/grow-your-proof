@@ -21,12 +21,22 @@ struct Person: Decodable {
     let stamps: Int
 }
 
+struct Employee: Decodable, Identifiable {
+    let id: String
+    let name: String
+}
+
+struct NewEmployee: Decodable {
+    let code: String
+    let mailed: Bool
+}
+
 struct Overview: Decodable {
     struct Stats: Decodable {
         let customers, returning, stamps, rewards: Int
     }
     let card: CardDesign
-    let staffKey: String
+    let staff: [Employee]
     let regulars: [Person]
     let quiet: [Person]
     let paused: Bool

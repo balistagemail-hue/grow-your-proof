@@ -30,51 +30,76 @@ struct PairScreen: View {
     }
 }
 
-/// Looks up the business name, which also checks that the card exists.
-private func finish(_ login: Login) async throws -> Login {
-    var login = login
-    if login.isOwner { _ = try await Api.overview(login) }
-    login.business = try await Api.business(cardId: login.cardId)
-    return login
-}
-
 struct EmployeeLogin: View {
     var done: (Login) -> Void
-    @State private var scanning = true
+    @State private var code = ""
     @State private var message = ""
+    @State private var busy = false
+    @FocusState private var focused: Bool
 
     var body: some View {
-        VStack(spacing: 20) {
-            Text("Ask your manager for the employee code and point the camera at it.")
-                .multilineTextAlignment(.center)
-            CameraView(active: scanning) { code in
-                scanning = false
-                pair(code)
-            }
-            .aspectRatio(1, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            Text(message).foregroundStyle(.red).multilineTextAlignment(.center)
-            if !scanning && !message.isEmpty {
-                Button("Try again") {
-                    message = ""
-                    scanning = true
+        ScrollView {
+            VStack(spacing: 16) {
+                Image("Tree").resizable().scaledToFit().frame(height: 110)
+                Text("Hi there").font(.title.bold())
+                Text("Type your personal employee code.")
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    .padding(.bottom, 8)
+                InputBox(icon: "person.badge.key", focused: focused) {
+                    TextField("XXXXX-XXXXX", text: $code)
+                        .font(.title3.monospaced())
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .focused($focused)
+                        .submitLabel(.go)
+                        .onSubmit(logIn)
+                }
+                if !message.isEmpty {
+                    Text(message).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+                }
+                Button(action: logIn) {
+                    Text(busy ? "One moment…" : "Log in")
+                        .font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 36)
                 }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(busy || code.isEmpty)
+                Text("No code yet? Ask your manager.").font(.footnote).foregroundStyle(.secondary)
             }
-            Spacer()
+            .padding(24)
         }
-        .padding(24)
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Employee")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func pair(_ code: String) {
-        guard let login = Login(code: code), !login.isOwner else {
-            message = "That is not an employee code from Grow Your Proof."
-            return
-        }
+    private func logIn() {
+        guard !busy, !code.isEmpty else { return }
+        busy = true
+        message = ""
         Task {
-            do { done(try await finish(login)) } catch { message = error.localizedDescription }
+            defer { busy = false }
+            do { done(try await Api.logIn(code: code)) } catch { message = error.localizedDescription }
         }
+    }
+}
+
+/// A rounded input box with an icon, green while you type in it.
+struct InputBox<Content: View>: View {
+    let icon: String
+    let focused: Bool
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).foregroundStyle(Color.brand).frame(width: 26)
+            content
+        }
+        .padding(.horizontal, 16)
+        .frame(height: 56)
+        .background(Color.brand.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.brand.opacity(focused ? 1 : 0.25), lineWidth: focused ? 2 : 1))
     }
 }
 
@@ -100,7 +125,7 @@ struct ManagerLogin: View {
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 8)
 
-                box("envelope", focused: field == .email) {
+                InputBox(icon: "envelope", focused: field == .email) {
                     TextField("Email address", text: $email)
                         .keyboardType(.emailAddress)
                         .textContentType(.username)
@@ -110,7 +135,7 @@ struct ManagerLogin: View {
                         .submitLabel(.next)
                         .onSubmit { field = .password }
                 }
-                box("lock", focused: field == .password) {
+                InputBox(icon: "lock", focused: field == .password) {
                     Group {
                         if showPassword { TextField("Password", text: $password) }
                         else { SecureField("Password", text: $password) }
@@ -147,18 +172,6 @@ struct ManagerLogin: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Manager")
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    /// A rounded input box with an icon, green while you type in it.
-    private func box(_ icon: String, focused: Bool, @ViewBuilder content: () -> some View) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon).foregroundStyle(Color.brand).frame(width: 22)
-            content()
-        }
-        .padding(.horizontal, 16)
-        .frame(height: 56)
-        .background(Color.brand.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.brand.opacity(focused ? 1 : 0.25), lineWidth: focused ? 2 : 1))
     }
 
     private func logIn() {

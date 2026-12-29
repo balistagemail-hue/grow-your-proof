@@ -44,9 +44,36 @@ enum Api {
     }
 
     static func logIn(email: String, password: String) async throws -> Login {
+        try await logIn(["email": email, "password": password], owner: true)
+    }
+
+    static func logIn(code: String) async throws -> Login {
+        try await logIn(["code": code], owner: false)
+    }
+
+    private static func logIn(_ body: [String: String], owner: Bool) async throws -> Login {
         struct Reply: Decodable { let cardId, key, business: String }
-        let reply: Reply = try await send(appLogin(["email": email, "password": password]))
-        return Login(cardId: reply.cardId, staffKey: reply.key, business: reply.business, owner: true)
+        let reply: Reply = try await send(appLogin(body))
+        return Login(cardId: reply.cardId, staffKey: reply.key, business: reply.business, owner: owner)
+    }
+
+    static func addEmployee(name: String, email: String, login: Login) async throws -> NewEmployee {
+        var request = URLRequest(url: base.appending(path: "cards").appending(path: login.cardId).appending(path: "staff"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.setValue(login.staffKey, forHTTPHeaderField: "x-admin-key")
+        request.httpBody = try JSONEncoder().encode(["name": name, "email": email])
+        return try await send(request)
+    }
+
+    static func removeEmployee(_ id: String, login: Login) async throws {
+        struct Reply: Decodable { let ok: Bool }
+        let url = base.appending(path: "cards").appending(path: login.cardId).appending(path: "staff")
+            .appending(queryItems: [URLQueryItem(name: "employee", value: id)])
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+        request.setValue(login.staffKey, forHTTPHeaderField: "x-admin-key")
+        let _: Reply = try await send(request)
     }
 
     static func newPassword(for email: String) async throws {
@@ -63,15 +90,6 @@ enum Api {
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         request.httpBody = try JSONEncoder().encode(body)
         return request
-    }
-
-    static func business(cardId: String) async throws -> String {
-        struct Reply: Decodable {
-            struct Card: Decodable { let business: String }
-            let card: Card
-        }
-        let reply: Reply = try await send(URLRequest(url: base.appending(path: "cards").appending(path: cardId)))
-        return reply.card.business
     }
 
     private static func send<T: Decodable>(_ request: URLRequest) async throws -> T {
