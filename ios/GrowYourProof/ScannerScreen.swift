@@ -12,6 +12,7 @@ struct ScannerScreen: View {
     @State private var busy = false
     @State private var message = ""
     @State private var confirmSignOut = false
+    @State private var party = false
 
     var body: some View {
         NavigationStack {
@@ -39,6 +40,14 @@ struct ScannerScreen: View {
                 }
                 .padding()
             }
+            .overlay {
+                if party {
+                    Confetti().task {
+                        try? await Task.sleep(for: .seconds(3.5))
+                        party = false
+                    }
+                }
+            }
             .navigationTitle(login.business)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -56,12 +65,20 @@ struct ScannerScreen: View {
             Text(r.name).font(.title2.bold())
             Text("\(r.stamps)/\(r.goal)").font(.system(size: 52, weight: .heavy)).foregroundStyle(Color.brand)
             if full {
-                Text("Full! Give them: \(r.reward)").font(.headline).multilineTextAlignment(.center)
+                Text("🎉 Card full!").font(.title.bold())
+                Text("Free reward: \(r.reward)").font(.title3.bold()).foregroundStyle(Color.brand).multilineTextAlignment(.center)
                 Button("Reward given") { send("redeem") }.buttonStyle(.borderedProminent).controlSize(.large)
             } else if lastAction == "look" {
-                Stepper("Stamps: \(amount)", value: $amount, in: 1...max(1, r.goal - r.stamps))
-                Button(amount == 1 ? "Give 1 stamp" : "Give \(amount) stamps") { send("add") }
-                    .buttonStyle(.borderedProminent).controlSize(.large)
+                HStack(spacing: 28) {
+                    step("minus", "One stamp less", enabled: amount > 1) { amount -= 1 }
+                    Text("\(amount)").font(.system(size: 56, weight: .bold)).monospacedDigit().frame(minWidth: 70)
+                    step("plus", "One stamp more", enabled: amount < r.goal - r.stamps) { amount += 1 }
+                }
+                Button { send("add") } label: {
+                    Text(amount == 1 ? "Give 1 stamp" : "Give \(amount) stamps")
+                        .font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent).controlSize(.large)
             } else {
                 Text(lastAction == "add" ? "Stamps added ✓" : lastAction == "redeem" ? "New card started ✓" : "Stamps removed")
                     .font(.headline)
@@ -74,6 +91,17 @@ struct ScannerScreen: View {
         .frame(maxWidth: .infinity)
         .padding()
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private func step(_ icon: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon).font(.system(size: 30, weight: .bold))
+                .frame(width: 72, height: 72)
+                .background(Color.brand.opacity(0.15), in: Circle())
+                .contentShape(Circle())
+        }
+        .accessibilityLabel(label)
+        .disabled(!enabled)
     }
 
     private func send(_ action: String) {
@@ -89,6 +117,7 @@ struct ScannerScreen: View {
                 result = reply
                 lastAction = action
                 message = reply.walletWarning ?? ""
+                party = reply.stamps >= reply.goal && (action == "look" || action == "add")
                 if action != "look" { UINotificationFeedbackGenerator().notificationOccurred(.success) }
             } catch {
                 message = error.localizedDescription
@@ -99,6 +128,7 @@ struct ScannerScreen: View {
     private func reset() {
         token = nil
         result = nil
+        party = false
         message = ""
         amount = 1
         lastAction = "look"
