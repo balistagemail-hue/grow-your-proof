@@ -9,10 +9,18 @@ async function api(url,opts){
 }
 // The picture on a full stamp. Cards made before this choice get the coffee cup.
 var STAMPS={coffee:'<img class="cup" src="/cup.svg" alt="">',bakery:'<img class="cup" src="/croissant.svg" alt="">',hair:'<img class="cup" src="/scissors.svg" alt="">',snacks:'<img class="cup" src="/fries.svg" alt="">',cars:'<img class="cup" src="/car.svg" alt="">',flowers:'<img class="cup" src="/flower.svg" alt="">',tree:'<img class="cup" src="/tree-cut.png" alt="">'};
+// The fonts a business can choose for its card page and poster.
+var FONT_NAMES={standard:'Standard',elegant:'Elegant',round:'Round',strong:'Strong',hand:'Handwritten'};
+var FONTS={elegant:"'Playfair Display',serif",round:"'Baloo 2',sans-serif",strong:"'Oswald',sans-serif",hand:"'Caveat',cursive"};
+(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&family=Caveat:wght@600;700&family=Oswald:wght@500;700&family=Playfair+Display:wght@600;800&display=swap';document.head.appendChild(l)})();
+function applyFont(el,key){
+  var own=Object.prototype.hasOwnProperty.call(FONTS,key);
+  el.classList.toggle('custom',own);if(own)el.style.setProperty('--font',FONTS[key]);
+}
 // Renders a card. User text is always set with textContent.
 function drawPass(el,card,member){
   var before=el.dataset.stamps===undefined?null:+el.dataset.stamps,has=member?member.stamps:3;el.dataset.stamps=has;
-  el.textContent='';el.className='pass';el.style.background=card.bg;el.style.color=card.fg;el.style.setProperty('--a',card.accent);
+  el.textContent='';el.className='pass';applyFont(el,card.font);el.style.background=card.bg;el.style.color=card.fg;el.style.setProperty('--a',card.accent);
   function make(tag,cls,text,parent){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;(parent||el).appendChild(e);return e}
   var top=make('div','top'),name=make('span','',undefined,top);
   // A logo takes the place of the name.

@@ -68,3 +68,6 @@ video{width:100%;border-radius:14px;background:#000;aspect-ratio:1;object-fit:co
 .pick i img{width:44px;height:44px;object-fit:contain}
 .pick label:has(:checked){border-color:#18793f;background:#eaf6ee}
 .pick label:has(:focus-visible){outline:2px solid #18793f;outline-offset:2px}
+.custom,.custom *{font-family:var(--font)!important}
+.pass .lab{color:var(--a);opacity:1}.pass .cheer{color:var(--a)}
+.pass .dots i:not(.on):not(.gift){color:var(--a);opacity:.85}

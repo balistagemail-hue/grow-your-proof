@@ -19,7 +19,7 @@ export async function stampStrip(card: Card, stamps: number, scale: 2 | 3) {
           <img alt="" src={on ? picture : PICTURES.gift} width={size} height={size}
             style={{ objectFit: "contain", transform: `rotate(${on ? (i % 2 ? 5 : -5) : 0}deg)` }} />
         ) : (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: size * 0.86, height: size * 0.86, borderRadius: size, border: `${1.5 * scale}px dashed ${card.fg}`, color: card.fg, fontSize: size * 0.3, opacity: 0.45 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: size * 0.86, height: size * 0.86, borderRadius: size, border: `${1.5 * scale}px dashed ${card.accent}`, color: card.accent, fontSize: size * 0.3, opacity: 0.75 }}>
             {i + 1}
           </div>
         )}

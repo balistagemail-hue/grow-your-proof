@@ -17,6 +17,7 @@ export type Card = {
   posterPlaced?: boolean; // the QR poster is at their counter
   icon?: string; // picture on a full stamp
   stamp?: string; // the business's own picture for a full stamp, instead of icon
+  font?: string; posterBg?: string; posterFg?: string; // empty poster colours mean: same as the card
   designedAt?: number; // last change of the design, so wallets fetch the new logo
   email?: string; // the business's address, for the owner only: never in publicCard
   mailedAt?: number; // last login mail, to limit how often one is sent
@@ -184,6 +185,7 @@ export const store: Store = url ? postgres(url) : localFile();
 export const publicCard = (c: Card) => ({
   id: c.id, business: c.business, reward: c.reward, goal: c.goal,
   bg: c.bg, fg: c.fg, accent: c.accent, logo: c.logo, icon: c.icon, stamp: c.stamp,
+  font: c.font, posterBg: c.posterBg, posterFg: c.posterFg,
 });
 export const fail = (error: string, status = 400) => Response.json({ error }, { status });
 export const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");

@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { access } from "@/lib/access";
 import { applePush } from "@/lib/apple-wallet";
 import { googleDesign, googleUpdate } from "@/lib/google-wallet";
-import { ICONS, PICTURE } from "@/lib/pictures";
+import { FONTS, ICONS, PICTURE } from "@/lib/pictures";
 import { fail, newId, publicCard, store, text, type Card } from "@/lib/store";
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -57,7 +57,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   });
 }
 
-// The business saves its design, its stamp picture, where the shop is, or what a visit is worth.
+// The business saves its design, where the shop is, or what a visit is worth.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const card = await store.getCard(id);
@@ -69,15 +69,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     await store.putCard({ ...card, staffKey });
     return Response.json({ staffKey });
   }
-  if (b?.icon !== undefined || b?.stamp !== undefined) {
-    const stamp = b.stamp || "";
-    if (stamp && !(typeof stamp === "string" && stamp.length < 150_000 && PICTURE.test(stamp))) return fail("Use a PNG or JPEG picture");
-    if (!stamp && !ICONS.includes(b.icon)) return fail("Choose a stamp");
-    const changed = { ...card, stamp, icon: ICONS.includes(b.icon) ? b.icon : card.icon };
-    await store.putCard(changed);
-    after(() => refreshWallets(changed));
-    return Response.json({ ok: true });
-  }
   if (b?.design) {
     const d = b.design;
     const business = text(d.business, 40), reward = text(d.reward, 60), goal = Number(d.goal);
@@ -86,7 +77,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (![d.bg, d.fg, d.accent].every((c) => typeof c === "string" && HEX.test(c))) return fail("Invalid colour");
     const logo = d.logo || "";
     if (logo && !(typeof logo === "string" && logo.length < 150_000 && PICTURE.test(logo))) return fail("Use a PNG or JPEG logo");
-    const changed = { ...card, business, reward, goal, bg: d.bg, fg: d.fg, accent: d.accent, logo, designedAt: Date.now() };
+    const stamp = d.stamp || "";
+    if (stamp && !(typeof stamp === "string" && stamp.length < 150_000 && PICTURE.test(stamp))) return fail("Use a PNG or JPEG picture");
+    const posterBg = d.posterBg || "", posterFg = d.posterFg || "";
+    if (![posterBg, posterFg].every((c) => c === "" || (typeof c === "string" && HEX.test(c)))) return fail("Invalid colour");
+    const icon = ICONS.includes(d.icon) ? d.icon : card.icon;
+    const font = FONTS.includes(d.font) ? d.font : "standard";
+    const changed = { ...card, business, reward, goal, bg: d.bg, fg: d.fg, accent: d.accent, logo, icon, stamp, font, posterBg, posterFg, designedAt: Date.now() };
     await store.putCard(changed);
     after(() => refreshWallets(changed));
     return Response.json({ ok: true });
