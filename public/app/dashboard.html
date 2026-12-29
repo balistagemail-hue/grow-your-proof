@@ -49,20 +49,22 @@ body.in main{max-width:none;padding:0}
 .links a:hover,.links button:hover{background:var(--panel)}
 #designpreview{max-width:340px;margin:0 auto}
 #page-poster{grid-template-columns:minmax(0,1fr) minmax(0,400px)}
+#design{counter-reset:step}#design legend::before{counter-increment:step;content:counter(step) " · "}
+.view-card #design [data-only=poster],.view-poster #design [data-only=card]{display:none}
 #design fieldset{border:0;border-top:1px solid var(--line);padding:18px 0 4px;margin:14px 0 0}
 #design legend{font-weight:800;font-size:17px;padding:0 8px 0 0}
 #postercolours{margin-top:10px}
 #looks{position:sticky;top:16px}
-.tabs{display:flex;gap:6px;margin-bottom:16px}
-#looks .tabs button{flex:1;margin:0;padding:10px;border:2px solid var(--line);border-radius:999px;background:#fff;color:inherit;font-weight:800}
-#looks .tabs button.on{border-color:#18793f;background:#eaf6ee;color:#18793f}
+#page-poster>.tabs{grid-column:1/-1;display:flex;gap:6px;justify-self:center;width:100%;max-width:440px;padding:6px;background:#fff;border-radius:999px;box-shadow:0 10px 24px rgba(20,35,26,.08)}
+#page-poster>.tabs button{flex:1;margin:0;padding:10px;border:2px solid var(--line);border-radius:999px;background:#fff;color:inherit;font-weight:800}
+#page-poster>.tabs button.on{border-color:#18793f;background:#eaf6ee;color:#18793f}
 #fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:8px}
 #fonts label{position:relative;margin:0;padding:12px 6px;border:2px solid var(--line);border-radius:14px;text-align:center;font-size:19px;cursor:pointer}
 #fonts input{position:absolute;opacity:0;width:1px;height:1px}
 #fonts label:has(:checked){border-color:#18793f;background:#eaf6ee}
 #fonts label:has(:focus-visible){outline:2px solid #18793f;outline-offset:2px}
 @media screen{.view-card #poster{display:none}.view-poster #designpreview{display:none}}
-@media(max-width:900px){#page-poster{grid-template-columns:minmax(0,1fr)}#looks{position:static;order:-1}}
+@media(max-width:900px){#page-poster{grid-template-columns:minmax(0,1fr)}#looks{position:static;order:-1}#page-poster>.tabs{order:-2}}
 #poster{text-align:center}
 .sheet{background:var(--pbg,#dff0e3);color:var(--pfg,#14231a);border-radius:18px;padding:26px 18px 16px;margin-bottom:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet h2{color:inherit;font-size:28px;margin:0}
@@ -225,10 +227,11 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
       </div>
 
       <div class="one page hide view-card" id="page-poster">
-        <section class="card"><h2>Design your card</h2>
+        <div class="tabs"><button type="button" data-look="card" class="on">Card</button><button type="button" data-look="poster">Poster</button></div>
+        <section class="card"><h2 id="designtitle">Design your card</h2>
           <p class="muted">You can change your design whenever you like.</p>
           <form id="design">
-            <fieldset><legend>1 · Name and reward</legend>
+            <fieldset><legend>Name and reward</legend>
               <label>Name of your business<input name="business" maxlength="40" required></label>
               <label>Logo <small>shown instead of the name</small><input id="newlogo" type="file" accept="image/png,image/jpeg"></label>
               <button type="button" class="ghost wide hide" id="nologo">Remove logo</button>
@@ -237,24 +240,26 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
                 <label>Stamps needed<input name="goal" type="number" min="5" max="12" required></label>
               </div>
             </fieldset>
-            <fieldset><legend>2 · Stamp</legend>
+            <fieldset data-only="card"><legend>Stamp</legend>
               <p class="muted">Pick one of ours, or upload your own picture.</p>
               <div id="mystamps"></div>
             </fieldset>
-            <fieldset><legend>3 · Colours</legend>
+            <fieldset data-only="card"><legend>Colours</legend>
               <div class="colours">
                 <div class="colour"><span>Background</span><input name="bg" type="color" value="#d3ae88" aria-label="Pick background colour"><input class="hex" data-for="bg" value="#d3ae88" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Background colour code"></div>
                 <div class="colour"><span>Text</span><input name="fg" type="color" value="#3a2414" aria-label="Pick text colour"><input class="hex" data-for="fg" value="#3a2414" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Text colour code"></div>
                 <div class="colour"><span>Details</span><input name="accent" type="color" value="#7a4a28" aria-label="Pick details colour"><input class="hex" data-for="accent" value="#7a4a28" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Details colour code"></div>
               </div>
               <p class="muted">Details: the small titles, the empty stamps and “more to go”.</p>
-              <label class="check"><input type="checkbox" id="samecolours" checked> <span>The poster uses the same colours</span></label>
+            </fieldset>
+            <fieldset data-only="poster"><legend>Poster colours</legend>
+              <label class="check"><input type="checkbox" id="samecolours" checked> <span>Use the same colours as the card</span></label>
               <div class="colours hide" id="postercolours">
                 <div class="colour"><span>Poster</span><input name="posterbg" type="color" value="#d3ae88" aria-label="Pick poster colour"><input class="hex" data-for="posterbg" value="#d3ae88" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Poster colour code"></div>
                 <div class="colour"><span>Poster text</span><input name="posterfg" type="color" value="#3a2414" aria-label="Pick poster text colour"><input class="hex" data-for="posterfg" value="#3a2414" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Poster text colour code"></div>
               </div>
             </fieldset>
-            <fieldset><legend>4 · Font</legend>
+            <fieldset><legend>Font</legend>
               <div id="fonts"></div>
               <p class="muted">For your card page and poster. Cards saved in a phone wallet keep the phone’s own font.</p>
             </fieldset>
@@ -262,7 +267,6 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
             <p class="muted" id="designmsg" role="status"></p>
           </form></section>
         <aside class="card" id="looks">
-          <div class="tabs"><button type="button" data-look="card" class="on">Card</button><button type="button" data-look="poster">Poster</button></div>
           <div id="designpreview"></div>
           <div id="poster">
           <div class="sheet">
@@ -373,6 +377,7 @@ function go(page){
 function look(what){
   $('page-poster').classList.toggle('view-card',what==='card');$('page-poster').classList.toggle('view-poster',what==='poster');
   document.querySelectorAll('[data-look]').forEach(function(x){x.classList.toggle('on',x.dataset.look===what)});
+  $('designtitle').textContent='Design your '+what;
 }
 document.querySelectorAll('[data-look]').forEach(function(btn){btn.onclick=function(){look(btn.dataset.look)}});
 document.querySelectorAll('[data-go]').forEach(function(btn){btn.onclick=function(){go(btn.dataset.go);if(btn.dataset.go==='poster')look(btn.closest('.links')?'poster':'card')}});
@@ -435,11 +440,12 @@ async function manage(){
       e.preventDefault();if(view)return;
       try{await api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{design:chosen()}});
         // Loading again redraws the header and everything else with the new design.
-        sessionStorage.setItem('gypSaved','1');location.reload()}
+        sessionStorage.setItem('gypSaved',$('page-poster').classList.contains('view-poster')?'poster':'card');location.reload()}
       catch(x){$('designmsg').textContent=x.message}
     };
     if(view)design.querySelectorAll('input,button').forEach(function(x){x.disabled=true});
-    if(sessionStorage.getItem('gypSaved')){sessionStorage.removeItem('gypSaved');go('poster');$('designmsg').textContent='Saved ✓ Cards in a wallet change by themselves.'}
+    var saved=sessionStorage.getItem('gypSaved');
+    if(saved){sessionStorage.removeItem('gypSaved');go('poster');look(saved);$('designmsg').textContent='Saved ✓ Cards in a wallet change by themselves.'}
     var top=r.regulars[0];
     $('best').textContent=top?top.name+' · '+top.stamps+' stamps':'No stamps given yet.';
     $('draw').onclick=function(){
