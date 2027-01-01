@@ -9,8 +9,9 @@ struct CardScreen: View {
     @State private var saving = false
     @State private var logoItem: PhotosPickerItem?
     @State private var stampItem: PhotosPickerItem?
+    @State private var editing: PhotoToEdit?
 
-    private let icons = ["coffee", "bakery", "hair", "snacks", "flowers", "cars", "tree"]
+    private let icons = ["coffee", "bakery", "hair", "snacks", "flowers", "cars", "tree", "plain"]
     private let fonts = [("standard", "Standard"), ("elegant", "Elegant"), ("round", "Round"), ("strong", "Strong"), ("hand", "Handwritten")]
 
     var body: some View {
@@ -39,14 +40,28 @@ struct CardScreen: View {
                                 }
                             }
                         )) {
-                            ForEach(icons, id: \.self) { Text($0.capitalized).tag($0) }
+                            ForEach(icons, id: \.self) { Text($0 == "plain" ? "Coloured circle" : $0.capitalized).tag($0) }
                             if !(design.wrappedValue.stamp ?? "").isEmpty { Text("My own picture").tag("own") }
+                        }
+                        if design.wrappedValue.icon == "plain", (design.wrappedValue.stamp ?? "").isEmpty {
+                            ColorPicker("Colour of the circle", selection: colour(Binding(
+                                get: { design.wrappedValue.dot ?? design.wrappedValue.bg },
+                                set: { design.wrappedValue.dot = $0 }
+                            )), supportsOpacity: false)
+                        }
+                        if !(design.wrappedValue.stamp ?? "").isEmpty {
+                            Button("Crop or remove background") { edit(design.wrappedValue.stamp, .stamp) }
                         }
                         PhotosPicker("Upload my own stamp", selection: $stampItem, matching: .images)
                     }
                     Section("Logo") {
                         PhotosPicker("Upload logo", selection: $logoItem, matching: .images)
                         if !(design.wrappedValue.logo ?? "").isEmpty {
+                            Button("Crop or remove background") { edit(design.wrappedValue.logo, .logo) }
+                            Toggle("White block behind the logo", isOn: Binding(
+                                get: { design.wrappedValue.logoBg != "none" },
+                                set: { design.wrappedValue.logoBg = $0 ? "" : "none" }
+                            ))
                             Button("Remove logo", role: .destructive) { design.wrappedValue.logo = "" }
                         }
                     }
@@ -69,8 +84,18 @@ struct CardScreen: View {
             }
             .navigationTitle("Stamp card")
             .task { if design == nil { await load() } }
-            .onChange(of: logoItem) { _, item in pick(item, side: 400) { design?.logo = $0 } }
-            .onChange(of: stampItem) { _, item in pick(item, side: 200) { design?.stamp = $0 } }
+            .onChange(of: logoItem) { _, item in pick(item, for: .logo) }
+            .onChange(of: stampItem) { _, item in pick(item, for: .stamp) }
+            .sheet(item: $editing) { photo in
+                PhotoEditor(photo: photo) { picture, seeThrough in
+                    if photo.use == .stamp {
+                        design?.stamp = picture
+                    } else {
+                        design?.logo = picture
+                        if seeThrough { design?.logoBg = "none" }
+                    }
+                }
+            }
         }
     }
 
@@ -78,29 +103,22 @@ struct CardScreen: View {
         Binding(get: { Color(hex: hex.wrappedValue) }, set: { hex.wrappedValue = $0.hex })
     }
 
-    /// Shrinks a photo until the website accepts it (a PNG under 150,000 characters).
-    private func pick(_ item: PhotosPickerItem?, side: CGFloat, use: @escaping (String) -> Void) {
+    /// The chosen photo goes to the editor first, to crop it or take the background out.
+    private func pick(_ item: PhotosPickerItem?, for use: PhotoToEdit.Use) {
         guard let item else { return }
+        logoItem = nil
+        stampItem = nil
         Task {
-            guard let data = try? await item.loadTransferable(type: Data.self), let photo = UIImage(data: data) else {
+            if let data = try? await item.loadTransferable(type: Data.self), let photo = UIImage(data: data) {
+                editing = PhotoToEdit(image: photo.prepared(), use: use)
+            } else {
                 message = "That picture could not be read."
-                return
             }
-            var limit = side
-            while limit >= 50 {
-                let scale = min(1, limit / max(photo.size.width, photo.size.height))
-                let size = CGSize(width: photo.size.width * scale, height: photo.size.height * scale)
-                let format = UIGraphicsImageRendererFormat()
-                format.scale = 1
-                let png = UIGraphicsImageRenderer(size: size, format: format).pngData { _ in
-                    photo.draw(in: CGRect(origin: .zero, size: size))
-                }
-                let url = "data:image/png;base64," + png.base64EncodedString()
-                if url.count < 150_000 { return use(url) }
-                limit *= 0.75
-            }
-            message = "That picture is too large."
         }
+    }
+
+    private func edit(_ picture: String?, _ use: PhotoToEdit.Use) {
+        if let image = StampCard.picture(picture) { editing = PhotoToEdit(image: image.prepared(), use: use) }
     }
 
     private func load() async {

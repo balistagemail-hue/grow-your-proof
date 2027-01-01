@@ -14,6 +14,10 @@ struct CardDesign: Codable, Equatable {
     var font: String?
     var posterBg: String?
     var posterFg: String?
+    /// Colour of a full stamp when the picture is "plain".
+    var dot: String?
+    /// "none": no white block behind the logo.
+    var logoBg: String?
 }
 
 struct Person: Decodable, Hashable {

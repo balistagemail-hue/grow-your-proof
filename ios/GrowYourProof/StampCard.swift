@@ -13,7 +13,10 @@ struct StampCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let logo = Self.picture(design.logo) {
-                Image(uiImage: logo).resizable().scaledToFit().frame(maxWidth: 170, maxHeight: 44, alignment: .leading)
+                let bare = design.logoBg == "none"
+                Image(uiImage: logo).resizable().scaledToFit().frame(maxWidth: 154, maxHeight: bare ? 42 : 34, alignment: .leading)
+                    .padding(.horizontal, bare ? 0 : 8).padding(.vertical, bare ? 0 : 4)
+                    .background(bare ? .clear : .white, in: RoundedRectangle(cornerRadius: 10))
                     .accessibilityLabel(design.business)
             } else {
                 Text(design.business).font(.title2.bold())
@@ -57,6 +60,8 @@ struct StampCard: View {
             if i < stamps {
                 if let own = Self.picture(design.stamp) {
                     Image(uiImage: own).resizable().scaledToFit()
+                } else if design.icon == "plain" {
+                    Circle().fill(Color(hex: design.dot ?? design.bg)).padding(1)
                 } else {
                     Image(Self.pictures[design.icon ?? ""] ?? "stamp-cup").resizable().scaledToFit()
                 }
