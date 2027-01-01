@@ -89,9 +89,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (stamp && !(typeof stamp === "string" && stamp.length < 150_000 && PICTURE.test(stamp))) return fail("Use a PNG or JPEG picture");
     const posterBg = d.posterBg || "", posterFg = d.posterFg || "";
     if (![posterBg, posterFg].every((c) => c === "" || (typeof c === "string" && HEX.test(c)))) return fail("Invalid colour");
+    // Left out by an older app: keep what was chosen.
+    const dot = d.dot === undefined ? card.dot : d.dot || undefined;
+    if (dot !== undefined && !(typeof dot === "string" && HEX.test(dot))) return fail("Invalid colour");
+    const logoBg: Card["logoBg"] = d.logoBg === undefined ? card.logoBg : d.logoBg === "none" ? "none" : undefined;
     const icon = ICONS.includes(d.icon) ? d.icon : card.icon;
     const font = FONTS.includes(d.font) ? d.font : "standard";
-    const changed = { ...card, business, reward, goal, bg: d.bg, fg: d.fg, accent: d.accent, logo, icon, stamp, font, posterBg, posterFg, designedAt: Date.now() };
+    const changed = { ...card, business, reward, goal, bg: d.bg, fg: d.fg, accent: d.accent, logo, icon, stamp, font, posterBg, posterFg, dot, logoBg, designedAt: Date.now() };
     await store.putCard(changed);
     after(() => refreshWallets(changed));
     return Response.json({ ok: true });

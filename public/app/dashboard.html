@@ -68,6 +68,7 @@ body.in main{max-width:none;padding:0}
 #poster{text-align:center}
 .sheet{background:var(--pbg,#dff0e3);color:var(--pfg,#14231a);border-radius:18px;padding:26px 18px 16px;margin-bottom:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet h2{color:inherit;font-size:28px;margin:0}
+.sheet #plogo.bare{background:none!important;padding:0!important;border-radius:0!important}
 .sheet #plogo{display:block;max-width:70%;height:64px;object-fit:contain;margin:0 auto;background:#fff;border-radius:12px;padding:6px 12px}
 .sheet p{color:inherit;margin:10px 0}.sheet .scanme{font-size:22px;font-weight:800}
 .sheet .qr{background:#fff;border-radius:16px;padding:14px;width:230px;max-width:100%;margin:12px auto}
@@ -239,6 +240,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
               <label>Name of your business<input name="business" maxlength="40" required></label>
               <label>Logo <small>shown instead of the name</small><input id="newlogo" type="file" accept="image/png,image/jpeg"></label>
               <button type="button" class="ghost wide hide" id="nologo">Remove logo</button>
+              <label class="check hide" id="logoblock"><input type="checkbox" id="logowhite"> <span>White block behind the logo</span></label>
               <div class="row2">
                 <label>Reward<input name="reward" maxlength="60" required></label>
                 <label>Stamps needed<input name="goal" type="number" min="5" max="12" required></label>
@@ -247,6 +249,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
             <fieldset data-only="card"><legend>Stamp</legend>
               <p class="muted">Pick one of ours, or upload your own picture.</p>
               <div id="mystamps"></div>
+              <label class="hide" id="dotlabel">Colour of the circle<input name="dot" type="color"></label>
             </fieldset>
             <fieldset data-only="card"><legend>Colours</legend>
               <div class="colours">
@@ -413,6 +416,7 @@ async function manage(){
     var design=$('design'),f=design.elements,newLogo=r.card.logo||'',newIcon=r.card.icon||'coffee',newStamp=r.card.stamp||'';
     ['business','reward','goal','bg','fg','accent'].forEach(function(n){f[n].value=r.card[n]});
     f.posterbg.value=r.card.posterBg||r.card.bg;f.posterfg.value=r.card.posterFg||r.card.fg;
+    f.dot.value=r.card.dot||r.card.bg;$('logowhite').checked=r.card.logoBg!=='none';$('plogo').classList.toggle('bare',r.card.logoBg==='none');
     $('samecolours').checked=!r.card.posterBg;showdesign();
     $('fonts').textContent='';
     Object.keys(FONT_NAMES).forEach(function(k){
@@ -421,7 +425,7 @@ async function manage(){
       l.append(input,FONT_NAMES[k]);if(FONTS[k])l.style.fontFamily=FONTS[k];$('fonts').appendChild(l);
     });
     function chosen(){var same=$('samecolours').checked;return{business:f.business.value,reward:f.reward.value,goal:Math.min(12,Math.max(5,+f.goal.value||10)),
-      bg:f.bg.value,fg:f.fg.value,accent:f.accent.value,logo:newLogo,icon:newIcon,stamp:newStamp,font:f.font.value,
+      bg:f.bg.value,fg:f.fg.value,accent:f.accent.value,logo:newLogo,icon:newIcon,stamp:newStamp,font:f.font.value,dot:newIcon==='plain'&&!newStamp?f.dot.value:(r.card.dot||''),logoBg:$('logowhite').checked?'':'none',
       posterBg:same?'':f.posterbg.value,posterFg:same?'':f.posterfg.value}}
     // Card and poster change while you choose; customers see it after "Save design".
     function show(){
@@ -430,6 +434,7 @@ async function manage(){
       sheet.style.setProperty('--pbg',c.posterBg||c.bg);sheet.style.setProperty('--pfg',c.posterFg||c.fg);applyFont(sheet,c.font);
       $('pname').textContent=c.business;$('pname').classList.toggle('hide',!!newLogo);$('plogo').classList.toggle('hide',!newLogo);
       if(newLogo){$('plogo').src=newLogo;$('plogo').alt=c.business}
+      $('plogo').classList.toggle('bare',c.logoBg==='none');$('logoblock').classList.toggle('hide',!newLogo);$('dotlabel').classList.toggle('hide',newIcon!=='plain'||!!newStamp);
       $('preward').textContent=c.goal+' stamps = '+c.reward;
       $('nologo').classList.toggle('hide',!newLogo);$('postercolours').classList.toggle('hide',$('samecolours').checked);
     }
