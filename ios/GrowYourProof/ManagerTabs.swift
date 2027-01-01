@@ -74,7 +74,7 @@ struct OverviewScreen: View {
     }
 }
 
-/// Every employee has a code of their own, which the manager can take away again.
+/// Every employee has a code of their own. The manager switches the access on and off.
 struct TeamScreen: View {
     let login: Login
     @State private var staff: [Employee] = []
@@ -98,11 +98,17 @@ struct TeamScreen: View {
             if !message.isEmpty { Text(message).foregroundStyle(.red) }
             if !staff.isEmpty {
                 Section {
-                    ForEach(staff) { Text($0.name) }.onDelete(perform: remove)
+                    ForEach($staff) { $person in
+                        Toggle(isOn: Binding(get: { person.on }, set: { setAccess($person, $0) })) {
+                            Text(person.name)
+                            Text(person.on ? "Access on" : "Access off").font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    .onDelete(perform: remove)
                 } header: {
                     Text("Employees")
                 } footer: {
-                    Text("Swipe left to remove someone. Their code stops working.")
+                    Text("Switch someone off and they cannot give stamps. Switch them on again and the same code works. Swipe left to remove someone for good.")
                 }
             }
         }
@@ -132,6 +138,19 @@ struct TeamScreen: View {
                 await load()
             } catch {
                 message = error.localizedDescription
+            }
+        }
+    }
+
+    private func setAccess(_ person: Binding<Employee>, _ on: Bool) {
+        person.wrappedValue.on = on
+        message = ""
+        Task {
+            do {
+                try await Api.setAccess(person.wrappedValue.id, on: on, login: login)
+            } catch {
+                message = error.localizedDescription
+                await load()
             }
         }
     }

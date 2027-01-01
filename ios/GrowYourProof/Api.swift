@@ -7,6 +7,8 @@ struct ScanResult: Decodable {
     let reward: String
     var added: Int?
     var walletWarning: String?
+    /// Comes with the first look only.
+    var card: CardDesign?
 }
 
 struct ApiError: LocalizedError {
@@ -73,6 +75,17 @@ enum Api {
         var request = URLRequest(url: url)
         request.httpMethod = "DELETE"
         request.setValue(login.staffKey, forHTTPHeaderField: "x-admin-key")
+        let _: Reply = try await send(request)
+    }
+
+    static func setAccess(_ id: String, on: Bool, login: Login) async throws {
+        struct Body: Encodable { let employee: String; let on: Bool }
+        struct Reply: Decodable { let ok: Bool }
+        var request = URLRequest(url: base.appending(path: "cards").appending(path: login.cardId).appending(path: "staff"))
+        request.httpMethod = "PATCH"
+        request.setValue("application/json", forHTTPHeaderField: "content-type")
+        request.setValue(login.staffKey, forHTTPHeaderField: "x-admin-key")
+        request.httpBody = try JSONEncoder().encode(Body(employee: id, on: on))
         let _: Reply = try await send(request)
     }
 

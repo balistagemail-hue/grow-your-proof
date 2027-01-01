@@ -7,6 +7,7 @@ struct ScannerScreen: View {
 
     @State private var token: String?
     @State private var result: ScanResult?
+    @State private var design: CardDesign?
     @State private var lastAction = "look"
     @State private var amount = 1
     @State private var busy = false
@@ -18,24 +19,33 @@ struct ScannerScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    CameraView(active: token == nil) { code in
-                        token = code
-                        send("look")
-                    }
-                    .aspectRatio(1, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-
-                    if let result {
+                    if token == nil {
+                        VStack(spacing: 4) {
+                            Text("Scan the customer’s card").font(.title2.bold())
+                            Text("Then choose how many stamps.").foregroundStyle(.secondary)
+                        }
+                        .multilineTextAlignment(.center)
+                        CameraView(active: token == nil) { code in
+                            token = code
+                            // The poster on the counter is for customers.
+                            if code.contains("/app/join.html") {
+                                message = "This is the poster. Scan the card on the customer’s phone."
+                            } else {
+                                send("look")
+                            }
+                        }
+                        .aspectRatio(1, contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                    } else if let result {
+                        if let design { StampCard(design: design, stamps: result.stamps, customer: result.name) }
                         card(result)
-                    } else if token == nil {
-                        Text("Point the camera at the customer’s QR code.").foregroundStyle(.secondary)
                     }
                     if busy { ProgressView() }
                     if !message.isEmpty {
                         Text(message).foregroundStyle(.red).multilineTextAlignment(.center)
                     }
                     if token != nil && !busy {
-                        Button("Scan next customer", action: reset).buttonStyle(.bordered).controlSize(.large)
+                        Button(result == nil ? "Scan again" : "Scan next customer", action: reset).buttonStyle(.bordered).controlSize(.large)
                     }
                 }
                 .padding()
@@ -62,8 +72,6 @@ struct ScannerScreen: View {
     @ViewBuilder private func card(_ r: ScanResult) -> some View {
         let full = r.stamps >= r.goal
         VStack(spacing: 12) {
-            Text(r.name).font(.title2.bold())
-            Text("\(r.stamps)/\(r.goal)").font(.system(size: 52, weight: .heavy)).foregroundStyle(Color.brand)
             if full {
                 Text("🎉 Card full!").font(.title.bold())
                 Text("Free reward: \(r.reward)").font(.title3.bold()).foregroundStyle(Color.brand).multilineTextAlignment(.center)
@@ -115,6 +123,7 @@ struct ScannerScreen: View {
                 // The customer may have been dismissed while we waited.
                 guard self.token == token else { return }
                 result = reply
+                if let card = reply.card { design = card }
                 lastAction = action
                 message = reply.walletWarning ?? ""
                 party = reply.stamps >= reply.goal && (action == "look" || action == "add")
@@ -128,6 +137,7 @@ struct ScannerScreen: View {
     private func reset() {
         token = nil
         result = nil
+        design = nil
         party = false
         message = ""
         amount = 1

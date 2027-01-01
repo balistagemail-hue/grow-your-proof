@@ -42,7 +42,7 @@ struct EmployeeLogin: View {
             VStack(spacing: 16) {
                 Image("Tree").resizable().scaledToFit().frame(height: 110)
                 Text("Hi there").font(.title.bold())
-                Text("Type your personal employee code.")
+                Text("Type your personal code. You only need it once.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 8)

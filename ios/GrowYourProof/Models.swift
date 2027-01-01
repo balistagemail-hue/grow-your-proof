@@ -1,7 +1,7 @@
 import Foundation
 
 /// The parts of the card a manager can change. Sent back whole when saving.
-struct CardDesign: Codable {
+struct CardDesign: Codable, Equatable {
     var business: String
     var reward: String
     var goal: Int
@@ -24,6 +24,8 @@ struct Person: Decodable {
 struct Employee: Decodable, Identifiable {
     let id: String
     let name: String
+    /// The manager can switch the access off and on again.
+    var on: Bool
 }
 
 struct NewEmployee: Decodable {

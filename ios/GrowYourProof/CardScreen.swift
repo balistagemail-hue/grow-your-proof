@@ -17,7 +17,8 @@ struct CardScreen: View {
         NavigationStack {
             Form {
                 if let design = Binding($design) {
-                    Section { preview(design.wrappedValue) }
+                    Section { StampCard(design: design.wrappedValue, stamps: 3) }
+                        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                     Section("Text") {
                         TextField("Business name", text: design.business)
                         TextField("Reward", text: design.reward)
@@ -71,43 +72,6 @@ struct CardScreen: View {
             .onChange(of: logoItem) { _, item in pick(item, side: 400) { design?.logo = $0 } }
             .onChange(of: stampItem) { _, item in pick(item, side: 200) { design?.stamp = $0 } }
         }
-    }
-
-    private func preview(_ d: CardDesign) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if let logo = image(d.logo) {
-                Image(uiImage: logo).resizable().scaledToFit().frame(height: 44)
-            } else {
-                Text(d.business).font(.title2.bold())
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 10) {
-                ForEach(0..<d.goal, id: \.self) { i in
-                    Circle().stroke(Color(hex: d.bg), lineWidth: 2)
-                        .overlay {
-                            if i < 3 {
-                                if let stamp = image(d.stamp) {
-                                    Image(uiImage: stamp).resizable().scaledToFit().padding(5)
-                                } else {
-                                    Image(systemName: "checkmark").foregroundStyle(Color(hex: d.bg))
-                                }
-                            }
-                        }
-                        .aspectRatio(1, contentMode: .fit)
-                }
-            }
-            .padding(12)
-            .background(.white, in: RoundedRectangle(cornerRadius: 14))
-            Text(d.reward).font(.headline).foregroundStyle(Color(hex: d.accent))
-        }
-        .foregroundStyle(Color(hex: d.fg))
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(hex: d.bg), in: RoundedRectangle(cornerRadius: 18))
-    }
-
-    private func image(_ dataURL: String?) -> UIImage? {
-        guard let base64 = dataURL?.split(separator: ",").last, let data = Data(base64Encoded: String(base64)) else { return nil }
-        return UIImage(data: data)
     }
 
     private func colour(_ hex: Binding<String>) -> Binding<Color> {
