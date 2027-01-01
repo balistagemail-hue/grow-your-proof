@@ -29,8 +29,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     card.staffKey = newId(24);
     await store.putCard(card);
   }
-  // First visit after paying: mail the password for the app.
-  if (plan && !card.passwordHash)
+  // First visit, also in the free week: mail the password for the app.
+  if (ok && !card.passwordHash)
     after(() => mailNewPassword(card).catch((e) => console.error("Password mail failed:", e.message)));
   const members = await store.listMembers(id);
   // Names only: the dashboard has no use for email addresses.

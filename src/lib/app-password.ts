@@ -1,4 +1,4 @@
-// The password a paying business uses to log in to the iPhone app.
+// The password a business uses to log in to the iPhone app.
 // We make it, mail it, and keep only a hash.
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
 import { mailReady, sendMail } from "./mail";
@@ -14,7 +14,7 @@ export function passwordMatches(card: Card, password: string) {
   return timingSafeEqual(Buffer.from(hash(password, salt), "hex"), Buffer.from(stored, "hex"));
 }
 
-/** Sets a new password and mails it. Only call for a business with a paid plan. */
+/** Sets a new password and mails it. Only call for a business that is not paused. */
 export async function mailNewPassword(card: Card) {
   if (!card.email || !mailReady()) return;
   const password = Array.from({ length: 12 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
