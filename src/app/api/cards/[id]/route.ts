@@ -43,7 +43,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   return Response.json({
     card: publicCard(card),
     staffKey: card.staffKey,
-    staff: (card.staff || []).map(({ id, name }) => ({ id, name })),
+    staff: (card.staff || []).map(({ id, name, off }) => ({ id, name, on: !off })),
     regulars: people.filter((p) => p.stamps > 0)
       .sort((a, b) => b.stamps - a.stamps || b.lastVisit - a.lastVisit).slice(0, 10),
     quiet: people.filter((p) => p.lastVisit && p.lastVisit < monthAgo)

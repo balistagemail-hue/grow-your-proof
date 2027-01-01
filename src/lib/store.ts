@@ -21,10 +21,11 @@ export type Card = {
   designedAt?: number; // last change of the design, so wallets fetch the new logo
   email?: string; // the business's address, for the owner only: never in publicCard
   mailedAt?: number; // last login mail, to limit how often one is sent
-  staffKey?: string; // for employees: can scan and stamp, nothing else
+  staffKey?: string; // for the scanner in the dashboard: can scan and stamp, nothing else
+  // Employees with their own code for the scanner. "off": the manager took the access away for now.
+  staff?: { id: string; name: string; key: string; codeHash: string; off?: boolean }[];
   paidUntil?: number; paidPlan?: "monthly" | "yearly"; checkedAt?: number; // from Stripe
   passwordHash?: string; passwordSentAt?: number; // the app password, mailed after payment
-  staff?: { id: string; name: string; key: string; codeHash: string }[]; // employees with their own app code
 };
 export type Member = {
   token: string; cardId: string; name: string; email: string;
