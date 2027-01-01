@@ -15,12 +15,53 @@ enum Cutout {
         return lift(image).map { Result(image: $0, plain: false) }
     }
 
+    /// Cuts the empty space around the subject away, so it fills the stamp. Nil when nothing is left.
+    static func trim(_ image: CGImage) -> CGImage? {
+        let w = image.width, h = image.height
+        guard let context = canvas(w, h) else { return nil }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        guard let data = context.data else { return nil }
+        let p = data.bindMemory(to: UInt8.self, capacity: w * h * 4)
+        var left = w, right = -1, top = h, bottom = -1
+        for y in 0..<h {
+            for x in 0..<w where p[(y * w + x) * 4 + 3] > 24 {
+                left = min(left, x); right = max(right, x); top = min(top, y); bottom = max(bottom, y)
+            }
+        }
+        guard right - left > 8, bottom - top > 8 else { return nil }
+        return image.cropping(to: CGRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1))
+    }
+
+    /// The white edge of a sticker, all around the subject.
+    static func sticker(_ image: CGImage) -> CGImage? {
+        let radius = max(3, CGFloat(max(image.width, image.height)) * 0.035), space = radius.rounded(.up) + 1
+        let w = image.width, h = image.height
+        guard let shape = canvas(w, h), let context = canvas(w + Int(space) * 2, h + Int(space) * 2) else { return nil }
+        let whole = CGRect(x: 0, y: 0, width: w, height: h)
+        shape.draw(image, in: whole)
+        shape.setBlendMode(.sourceIn)
+        shape.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        shape.fill(whole)
+        guard let white = shape.makeImage() else { return nil }
+        let place = whole.offsetBy(dx: space, dy: space)
+        for step in 0..<96 {
+            let angle = CGFloat(step) / 96 * 2 * .pi
+            context.draw(white, in: place.offsetBy(dx: cos(angle) * radius, dy: sin(angle) * radius))
+            context.draw(white, in: place.offsetBy(dx: cos(angle) * radius / 2, dy: sin(angle) * radius / 2))
+        }
+        context.draw(image, in: place)
+        return context.makeImage()
+    }
+
+    private static func canvas(_ w: Int, _ h: Int) -> CGContext? {
+        CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                  space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    }
+
     /// Returns nil when the border of the picture is not one colour.
     private static func removePlain(_ image: CGImage, inside: Bool) -> CGImage? {
         let w = image.width, h = image.height
-        guard w > 2, h > 2, let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
-                                                    space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        guard w > 2, h > 2, let context = canvas(w, h) else { return nil }
         context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
         guard let data = context.data else { return nil }
         let p = data.bindMemory(to: UInt8.self, capacity: w * h * 4)

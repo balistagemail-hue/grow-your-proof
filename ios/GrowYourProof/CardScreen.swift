@@ -50,14 +50,14 @@ struct CardScreen: View {
                             )), supportsOpacity: false)
                         }
                         if !(design.wrappedValue.stamp ?? "").isEmpty {
-                            Button("Crop or remove background") { edit(design.wrappedValue.stamp, .stamp) }
+                            Button("Cut out or crop") { edit(design.wrappedValue.stamp, .stamp) }
                         }
                         PhotosPicker("Upload my own stamp", selection: $stampItem, matching: .images)
                     }
                     Section("Logo") {
                         PhotosPicker("Upload logo", selection: $logoItem, matching: .images)
                         if !(design.wrappedValue.logo ?? "").isEmpty {
-                            Button("Crop or remove background") { edit(design.wrappedValue.logo, .logo) }
+                            Button("Cut out or crop") { edit(design.wrappedValue.logo, .logo) }
                             Toggle("White block behind the logo", isOn: Binding(
                                 get: { design.wrappedValue.logoBg != "none" },
                                 set: { design.wrappedValue.logoBg = $0 ? "" : "none" }
