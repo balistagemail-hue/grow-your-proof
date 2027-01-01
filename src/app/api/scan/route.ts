@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { access } from "@/lib/access";
 import { applePush } from "@/lib/apple-wallet";
 import { googleUpdate } from "@/lib/google-wallet";
+import { oldVisits } from "@/lib/insights";
 import { fail, publicCard, store, text } from "@/lib/store";
 
 export async function POST(request: Request) {
@@ -27,19 +28,24 @@ export async function POST(request: Request) {
   if (action === "add" && !(await access(card)).ok)
     return fail("Your free days are over. Choose a plan in your dashboard to give stamps again.", 402);
   const out = await store.changeMember(token, (m) => {
+    if (!m.log) { m.visitsBefore = oldVisits(m); m.log = []; }
     if (action === "add") {
       if (m.stamps >= card.goal) return { error: "Card is full: redeem the reward first", status: 409 };
       if (Date.now() - m.lastScan < 5000) return { error: "Just stamped. Wait a few seconds.", status: 429 };
       const added = Math.min(count, card.goal - m.stamps);
       m.stamps += added; m.lastAdd = added; m.lastScan = Date.now();
       m.prevVisit = m.lastVisit; m.lastVisit = m.lastScan;
+      m.log.push([m.lastScan, added]);
     } else if (action === "undo") {
       if (m.stamps === 0) return { error: "Nothing to undo", status: 409 };
-      m.stamps = Math.max(0, m.stamps - (m.lastAdd || 1)); m.lastAdd = undefined; m.lastScan = 0;
+      const gone = Math.min(m.stamps, m.lastAdd || 1), last = m.log.at(-1);
+      if (last && last[1] > 0) { last[1] -= gone; if (last[1] <= 0) m.log.pop(); }
+      m.stamps -= gone; m.lastAdd = undefined; m.lastScan = 0;
       m.lastVisit = m.prevVisit;
     } else {
       if (m.stamps < card.goal) return { error: "Card is not full yet", status: 409 };
       m.stamps = 0; m.redeemed++; m.lastAdd = undefined; m.lastVisit = Date.now();
+      m.log.push([m.lastVisit, 0]);
     }
     m.updatedAt = Date.now();
     return { member: { ...m } };
