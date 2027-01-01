@@ -12,11 +12,14 @@ export async function stampStrip(card: Card, stamps: number, scale: 2 | 3) {
   // The details colour, darkened so it also shows on white when the business chose a light one.
   const ring = "#" + [1, 3, 5].map((i) => Math.round(parseInt(card.accent.slice(i, i + 2), 16) * 0.55 + 0x44 * 0.45).toString(16).padStart(2, "0")).join("");
   const picture = card.stamp || PICTURES[card.icon || ""] || PICTURES.coffee;
+  const plain = !card.stamp && card.icon === "plain";
   const stamp = (i: number) => {
     const on = i < stamps, gift = i === card.goal - 1;
     return (
       <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: (339 * scale) / cols, height: cell }}>
-        {on || gift ? (
+        {on && plain ? (
+          <div style={{ display: "flex", width: size * 0.9, height: size * 0.9, borderRadius: size, background: card.dot || card.bg }} />
+        ) : on || gift ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img alt="" src={on ? picture : PICTURES.gift} width={size} height={size}
             style={{ objectFit: "contain", transform: `rotate(${on ? (i % 2 ? 5 : -5) : 0}deg)` }} />
