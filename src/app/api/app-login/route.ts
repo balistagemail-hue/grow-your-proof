@@ -13,6 +13,7 @@ export async function POST(request: Request) {
     const hash = staffCodeHash(b.code.slice(0, 40));
     for (const card of await store.listCards()) {
       const who = card.staff?.find((s) => s.codeHash === hash);
+      if (who?.off) return fail("Your access is switched off. Ask your manager.", 401);
       if (who) return Response.json({ cardId: card.id, key: who.key, business: card.business });
     }
     return fail("That code is not known", 401);

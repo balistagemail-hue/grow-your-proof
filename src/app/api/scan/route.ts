@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { access } from "@/lib/access";
 import { applePush } from "@/lib/apple-wallet";
 import { googleUpdate } from "@/lib/google-wallet";
-import { fail, store, text } from "@/lib/store";
+import { fail, publicCard, store, text } from "@/lib/store";
 
 export async function POST(request: Request) {
   const b = await request.json().catch(() => null);
@@ -15,13 +15,14 @@ export async function POST(request: Request) {
   const card = found && (await store.getCard(found.cardId));
   // Same message for a wrong key and a wrong card, so nothing leaks.
   const unknown = "This card is not from your business";
-  // The owner's key, the web scanner's key and each employee's own key can stamp.
+  // The owner's key, the dashboard scanner's key and each employee's own key can stamp.
   const key = request.headers.get("x-admin-key");
-  const allowed = card && key &&
-    (key === card.adminKey || key === card.staffKey || card.staff?.some((s) => s.key === key));
-  if (!card || !allowed) return fail(unknown, 404);
+  if (!card || !key) return fail(unknown, 404);
+  const who = card.staff?.find((s) => s.key === key);
+  if (who?.off) return fail("Your access is switched off. Ask your manager.", 401);
+  if (!who && key !== card.adminKey && key !== card.staffKey) return fail(unknown, 404);
   // Show who it is before any stamp is given.
-  if (action === "look") return Response.json({ name: found.name, stamps: found.stamps, goal: card.goal, reward: card.reward });
+  if (action === "look") return Response.json({ name: found.name, stamps: found.stamps, goal: card.goal, reward: card.reward, card: publicCard(card) });
   // Only new stamps stop after the trial: a full card can always be redeemed.
   if (action === "add" && !(await access(card)).ok)
     return fail("Your free days are over. Choose a plan in your dashboard to give stamps again.", 402);

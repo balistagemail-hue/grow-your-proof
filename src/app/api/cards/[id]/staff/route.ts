@@ -15,7 +15,7 @@ async function ownCard(request: Request, { params }: Params) {
 export async function POST(request: Request, context: Params) {
   const card = await ownCard(request, context);
   if (!card) return fail("Card not found", 404);
-  if (!(await access(card)).plan) return fail("This card is paused", 402);
+  if (!(await access(card)).ok) return fail("This card is paused", 402);
   const b = await request.json().catch(() => null);
   const name = text(b?.name, 40), email = text(b?.email, 120).toLowerCase();
   if (!name) return fail("Enter the employee's name");
@@ -27,13 +27,23 @@ export async function POST(request: Request, context: Params) {
   let mailed = false;
   if (email && mailReady()) {
     // The business name goes in the text only, never in a mail header.
-    mailed = await sendMail(email, "Your employee code for the Grow Your Proof app",
+    mailed = await sendMail(email, "Your employee code for Grow Your Proof",
       `Hi ${name},\n\nYou can now scan stamp cards for ${card.business}.\n\n` +
-      `Open the Grow Your Proof app, choose Employee and type this code:\n\n${code}\n\n` +
+      `Open the Grow Your Proof app and choose Employee, or go to https://www.growyourproof.com/app/scan.html\n\nType this code once:\n\n${code}\n\n` +
       "The code is yours alone. Do not share it.\n\nGrow Your Proof")
       .then(() => true, (e) => { console.error("Employee mail failed:", e.message); return false; });
   }
   return Response.json({ code, mailed });
+}
+
+// The manager switches someone's access off and on again. The code stays the same.
+export async function PATCH(request: Request, context: Params) {
+  const card = await ownCard(request, context);
+  if (!card) return fail("Card not found", 404);
+  const b = await request.json().catch(() => null);
+  if (typeof b?.on !== "boolean" || !card.staff?.some((s) => s.id === b.employee)) return fail("Employee not found", 404);
+  await store.putCard({ ...card, staff: card.staff.map((s) => (s.id === b.employee ? { ...s, off: !b.on } : s)) });
+  return Response.json({ ok: true });
 }
 
 // Removing an employee switches their code and their phone off.

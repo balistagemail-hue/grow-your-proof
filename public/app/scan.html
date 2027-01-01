@@ -12,6 +12,8 @@
 <style>.stepper{display:flex;align-items:center;justify-content:center;gap:24px;margin:16px 0 4px}
 .stepper button{width:64px;height:64px;border-radius:50%;padding:0;font-size:30px;line-height:1}
 .stepper b{font-size:52px;min-width:70px;text-align:center}
+/* with a customer's card on screen the buttons have to fit below it */
+.scanned .gyp,.scanned h1,.scanned main>p.muted,.scanned #who{display:none}
 /* inside the dashboard: just the scanner */
 html.embed body{background:transparent}html.embed main{padding:0}html.embed .gyp,html.embed h1,html.embed main>p.muted{display:none}
 html.embed .box{margin-top:0;margin-bottom:12px}html.embed video{aspect-ratio:4/3}</style>
@@ -19,10 +21,14 @@ html.embed .box{margin-top:0;margin-bottom:12px}html.embed video{aspect-ratio:4/
 <body><main class="narrow">
   <div class="gyp"><span><img src="/tree-cut.png" alt=""></span>Grow Your Proof</div>
   <h1>Scanner</h1>
-  <p class="muted">Point the camera at the customer's QR code.</p>
-  <div class="box"><video id="video" playsinline muted></video><button type="button" class="wide" id="start">Start camera</button>
-    <form id="manual" style="margin-top:14px"><label>Or type the card code<input id="code" autocomplete="off"></label><button class="ghost wide">Look up</button></form></div>
+  <p class="muted">Scan the customer’s card. Then choose how many stamps.</p>
+  <form class="box hide" id="login"><h2>Type your code</h2><p class="muted">You got it from your manager. You only need it once on this phone.</p>
+    <label>Code<input id="mycode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" maxlength="14"></label><button class="wide">Log in</button></form>
+  <div class="box" id="camera"><video id="video" playsinline muted></video><button type="button" class="wide" id="start">Start camera</button>
+    <form id="manual" style="margin-top:14px"><label>Or type the card code<input id="code" autocomplete="off"></label><button class="ghost wide">Look up</button></form>
+    <button type="button" class="ghost wide hide" id="other" style="margin-top:10px">Use another code</button></div>
   <div class="box hide" id="result">
+    <div id="passcard" style="margin-bottom:16px"></div>
     <h2 id="who"></h2><p id="status"></p>
     <div class="hide" id="give">
       <div class="stepper"><button type="button" class="ghost" id="less" aria-label="One stamp less">−</button>
@@ -38,14 +44,25 @@ html.embed .box{margin-top:0;margin-bottom:12px}html.embed video{aspect-ratio:4/
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="/app/common.js"></script>
 <script>
-var key=location.hash.slice(1).split('.')[1],video=$('video'),busy=false,token='';
-if(!key)$('err').textContent='Open the scanner from your dashboard.';
+var key=location.hash.slice(1).split('.')[1]||'',video=$('video'),busy=false,token='',design=null;
+// From the dashboard the key comes along. An employee types a code of their own, once.
+var mine=!key;if(mine)try{key=localStorage.getItem('gypStaff')||''}catch(x){}
+$('other').classList.toggle('hide',!mine);
+$('other').onclick=function(){try{localStorage.removeItem('gypStaff')}catch(x){}location.reload()};
+function loggedIn(yes){$('login').classList.toggle('hide',yes);$('camera').classList.toggle('hide',!yes)}
+loggedIn(!!key);
+$('login').onsubmit=async function(e){e.preventDefault();$('err').textContent='';
+  try{var r=await api('/api/app-login',{method:'POST',body:{code:$('mycode').value}});key=r.key;
+    try{localStorage.setItem('gypStaff',key)}catch(x){}
+    $('mycode').value='';loggedIn(true)}
+  catch(x){$('err').textContent=x.message}};
 var amount=1,room=1;
 function setAmount(n){amount=Math.max(1,Math.min(room,n));$('amount').textContent=amount;$('add').textContent='Give '+amount+(amount===1?' stamp':' stamps')}
 async function send(t,action){
   $('err').textContent='';$('add').disabled=true;
   try{var r=await api('/api/scan',{method:'POST',key:key,body:{token:t,action:action,count:amount}});
-    token=t;var full=r.stamps>=r.goal;$('result').classList.remove('hide');
+    token=t;var full=r.stamps>=r.goal;$('result').classList.remove('hide');$('camera').classList.add('hide');document.body.classList.add('scanned');
+    if(r.card)design=r.card;if(design)drawPass($('passcard'),design,{name:r.name,stamps:r.stamps});
     $('who').textContent=r.name+' · '+r.stamps+'/'+r.goal;
     $('status').textContent=action==='look'?(full?'Full! Give them: '+r.reward:'How many stamps?'):
       action==='redeem'?'Reward redeemed. New card started.':action==='undo'?'Stamps removed.':
@@ -54,8 +71,7 @@ async function send(t,action){
     $('give').classList.toggle('hide',action!=='look'||full);
     $('redeem').classList.toggle('hide',!full);$('undo').classList.toggle('hide',action!=='add');
     if(r.walletWarning)$('err').textContent=r.walletWarning;
-    // On a phone the buttons sit below the camera.
-    $('result').scrollIntoView({behavior:'smooth',block:'center'});
+    window.scrollTo({top:0});
   }catch(x){$('err').textContent=x.message;if($('result').classList.contains('hide'))busy=false}
   $('add').disabled=false;
 }
@@ -64,7 +80,7 @@ $('more').onclick=function(){setAmount(amount+1)};
 $('add').onclick=function(){send(token,'add')};
 $('redeem').onclick=function(){send(token,'redeem')};
 $('undo').onclick=function(){send(token,'undo')};
-$('next').onclick=function(){$('result').classList.add('hide');$('err').textContent='';busy=false;window.scrollTo({top:0,behavior:'smooth'})};
+$('next').onclick=function(){$('result').classList.add('hide');$('camera').classList.remove('hide');$('passcard').removeAttribute('data-stamps');document.body.classList.remove('scanned');$('err').textContent='';busy=false;window.scrollTo({top:0,behavior:'smooth'})};
 $('manual').onsubmit=function(e){e.preventDefault();busy=true;send($('code').value.trim(),'look')};
 $('start').onclick=async function(){
   try{video.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});await video.play();this.classList.add('hide');tick()}
@@ -74,7 +90,7 @@ var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willRead
 function tick(){
   if(!busy&&video.videoWidth&&window.jsQR){canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0);
     var q=jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height);
-    if(q&&q.data){busy=true;send(q.data,'look')}}
+    if(q&&q.data){busy=true;if(q.data.indexOf('/app/join.html')>0){$('err').textContent='This is the poster. Scan the card on the customer’s phone.';setTimeout(function(){busy=false},1500)}else send(q.data,'look')}}
   requestAnimationFrame(tick);
 }
 </script></body></html>

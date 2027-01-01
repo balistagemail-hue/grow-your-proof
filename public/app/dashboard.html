@@ -205,13 +205,17 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 
       <div class="one page hide" id="page-phone">
         <section class="card" id="phonecard" style="text-align:center"><h2>Scanner for your employees</h2>
-          <p>Point your phone’s camera at this code and open the link.</p>
-          <div class="qr" id="scanqr"></div>
-          <p class="muted" style="margin-top:14px">Then choose “Add to Home Screen” so it works like an app. This link can only scan and give stamps, not open your dashboard.</p>
-          <button type="button" class="ghost wide" id="copystaff">Copy employee link</button>
-          <button type="button" class="ghost wide" id="newstaff">Make a new link (switches the old one off)</button></section>
+          <p>Everyone gets a code of their own and types it once. You switch their access on or off here.</p>
+          <form id="addstaff" style="margin-top:14px;text-align:left"><label>Name<input name="name" maxlength="40" required autocomplete="off"></label>
+            <label>Email address (optional)<input name="email" type="email" maxlength="120" autocomplete="off"></label><button class="wide">Make a code</button></form>
+          <p id="newcode" class="hide" role="status" style="margin-top:14px;font-weight:700"></p>
+          <div id="stafflist" style="margin-top:16px;text-align:left"></div>
+          <div class="qr" id="scanqr" style="margin-top:22px"></div>
+          <p class="muted" style="margin-top:14px">Your employees open the scanner with this QR code, or in the iPhone app under “Employee”. They can only scan and give stamps, not open your dashboard.</p>
+          <button type="button" class="ghost wide" id="copystaff">Copy scanner link</button>
+          <button type="button" class="ghost wide" id="newstaff">Switch off old scanner links</button></section>
         <section class="card"><h2>At the counter</h2>
-          <p>1. Tap “Start camera”.<br>2. Scan the customer’s code.<br>3. Choose how many stamps and tap “Give”.</p></section>
+          <p>1. Type your own code, only the first time.<br>2. Tap “Start camera” and scan the customer’s card.<br>3. Choose how many stamps and tap “Give”.</p></section>
       </div>
 
       <div class="one page hide" id="page-customers">
@@ -470,16 +474,36 @@ async function manage(){
     var ref='?client_reference_id='+encodeURIComponent(id);
     $('paym').href='https://buy.stripe.com/fZu8wObqYbUVd6K6AIew800'+ref;
     $('payy').href='https://buy.stripe.com/4gMeVcdz6aQR3wagbiew801'+ref;
-    // Scanner links carry the employees' key, which can only stamp.
+    // Your own scanner opens with a key that can only stamp. Employees type their own code.
     $('scan').href=$('scanbig').href='/app/scan.html#'+id+'.'+r.staffKey;
-    $('copystaff').onclick=function(){copy(this,location.origin+$('scan').getAttribute('href'))};
+    var scanner=location.origin+'/app/scan.html',staffUrl='/api/cards/'+encodeURIComponent(id)+'/staff';
+    function showStaff(list){
+      var el=$('stafflist');el.textContent='';
+      list.forEach(function(s){
+        var row=document.createElement('div'),name=document.createElement('b'),access=document.createElement('button'),gone=document.createElement('button');
+        row.style.cssText='display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line,#dde6df)';
+        name.textContent=s.name;name.style.cssText='flex:1;min-width:0;overflow-wrap:anywhere';
+        access.type=gone.type='button';access.className=s.on?'':'ghost';gone.className='ghost';
+        access.textContent=s.on?'Access on':'Access off';access.setAttribute('role','switch');access.setAttribute('aria-checked',s.on);access.setAttribute('aria-label','Access for '+s.name);
+        gone.textContent='Remove';gone.setAttribute('aria-label','Remove '+s.name);access.disabled=gone.disabled=view;
+        access.style.cssText=gone.style.cssText='margin:0;padding:10px 14px;font-size:14px';
+        access.onclick=function(){change('PATCH',staffUrl,{employee:s.id,on:!s.on})};
+        gone.onclick=function(){if(confirm('Remove '+s.name+'? Their code stops working for good.'))change('DELETE',staffUrl+'?employee='+encodeURIComponent(s.id))};
+        row.append(name,access,gone);el.append(row)})}
+    async function change(method,url,body){$('err').textContent='';
+      try{var n=await api(url,{method:method,key:key,body:body});showStaff((await api('/api/cards/'+encodeURIComponent(id),{key:key})).staff);return n}
+      catch(x){$('err').textContent=x.message}}
+    showStaff(r.staff);
+    $('addstaff').onsubmit=async function(e){e.preventDefault();var f=this,who=f.elements.name.value,n=await change('POST',staffUrl,{name:who,email:f.elements.email.value});
+      if(!n)return;f.reset();$('newcode').textContent='Code for '+who+': '+n.code+(n.mailed?'. We also emailed it.':'. Write it down, it is shown only once.');$('newcode').classList.remove('hide')};
+    if(view)[].forEach.call($('addstaff').elements,function(x){x.disabled=true});
+    $('copystaff').onclick=function(){copy(this,scanner)};
     $('newstaff').onclick=async function(){
-      if(!confirm('Make a new employee link? The old one stops working on every phone.'))return;
+      if(!confirm('Switch off old scanner links? Employees with their own code keep their access.'))return;
       try{var n=await api('/api/cards/'+encodeURIComponent(id),{method:'PATCH',key:key,body:{newStaffKey:true}});
-        $('scan').href=$('scanbig').href='/app/scan.html#'+id+'.'+n.staffKey;
-        drawQr($('scanqr'),location.origin+$('scan').getAttribute('href'));this.textContent='New link made ✓'}
+        $('scan').href=$('scanbig').href='/app/scan.html#'+id+'.'+n.staffKey;this.textContent='Old links switched off ✓'}
       catch(x){$('err').textContent=x.message}};
-    if(!view)drawQr($('scanqr'),location.origin+$('scan').getAttribute('href'));
+    if(!view)drawQr($('scanqr'),scanner);
     $('copyjoin').onclick=function(){copy(this,join)};$('copyadmin').onclick=function(){copy(this,location.href)};
     if(view){
       $('viewing').textContent='You are looking at what '+r.card.business+' sees. Changes are switched off.';

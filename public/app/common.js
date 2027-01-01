@@ -4,7 +4,7 @@ async function api(url,opts){
   var r=await fetch(url,{method:opts.method||'GET',headers:h,body:opts.body?JSON.stringify(opts.body):undefined});
   if(r.status===204)return{};
   var d=await r.json().catch(function(){return{}});
-  if(!r.ok)throw new Error(d.error||'Something went wrong');
+  if(!r.ok){var x=new Error(d.error||'Something went wrong');x.status=r.status;throw x}
   return d;
 }
 // The picture on a full stamp. Cards made before this choice get the coffee cup.
