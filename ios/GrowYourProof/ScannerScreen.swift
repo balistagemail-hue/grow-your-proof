@@ -9,6 +9,7 @@ struct ScannerScreen: View {
     @State private var result: ScanResult?
     @State private var design: CardDesign?
     @State private var lastAction = "look"
+    @State private var undone = false
     @State private var amount = 1
     @State private var busy = false
     @State private var message = ""
@@ -26,7 +27,7 @@ struct ScannerScreen: View {
                         }
                         .multilineTextAlignment(.center)
                         CameraView(active: token == nil) { code in
-                            token = code
+                            withAnimation(.snappy) { token = code }
                             // The poster on the counter is for customers.
                             if code.contains("/app/join.html") {
                                 message = "This is the poster. Scan the card on the customer’s phone."
@@ -36,8 +37,9 @@ struct ScannerScreen: View {
                         }
                         .aspectRatio(1, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: 20))
+                        .transition(.scale(scale: 0.2).combined(with: .opacity))
                     } else if let result {
-                        if let design { StampCard(design: design, stamps: result.stamps, customer: result.name) }
+                        if let design { StampCard(design: design, stamps: result.stamps, customer: result.name).transition(.scale(scale: 0.8).combined(with: .opacity)) }
                         card(result)
                     }
                     if busy { ProgressView() }
@@ -77,6 +79,7 @@ struct ScannerScreen: View {
                 Text("Free reward: \(r.reward)").font(.title3.bold()).foregroundStyle(Color.brand).multilineTextAlignment(.center)
                 Button("Reward given") { send("redeem") }.buttonStyle(.borderedProminent).controlSize(.large)
             } else if lastAction == "look" {
+                Text(undone ? "Stamps removed. Choose again." : "How many stamps?").font(.headline)
                 HStack(spacing: 28) {
                     step("minus", "One stamp less", enabled: amount > 1) { amount -= 1 }
                     Text("\(amount)").font(.system(size: 56, weight: .bold)).monospacedDigit().frame(minWidth: 70)
@@ -88,11 +91,15 @@ struct ScannerScreen: View {
                 }
                 .buttonStyle(.borderedProminent).controlSize(.large)
             } else {
-                Text(lastAction == "add" ? "Stamps added ✓" : lastAction == "redeem" ? "New card started ✓" : "Stamps removed")
+                Text(lastAction == "add" ? "Stamps added ✓" : "New card started ✓")
                     .font(.headline)
             }
             if lastAction == "add" {
-                Button("Undo") { send("undo") }
+                Button { send("undo") } label: {
+                    Label("Wrong number? Undo", systemImage: "arrow.uturn.backward")
+                        .font(.headline).frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.bordered).controlSize(.large)
             }
         }
         .disabled(busy)
@@ -122,9 +129,14 @@ struct ScannerScreen: View {
                 let reply = try await Api.scan(token, action: action, count: amount, login: login)
                 // The customer may have been dismissed while we waited.
                 guard self.token == token else { return }
-                result = reply
-                if let card = reply.card { design = card }
-                lastAction = action
+                withAnimation(.snappy) {
+                    if let card = reply.card { design = card }
+                    result = reply
+                    // After an undo the employee chooses the right number straight away.
+                    undone = action == "undo"
+                    lastAction = undone ? "look" : action
+                    if undone { amount = 1 }
+                }
                 message = reply.walletWarning ?? ""
                 party = reply.stamps >= reply.goal && (action == "look" || action == "add")
                 if action != "look" { UINotificationFeedbackGenerator().notificationOccurred(.success) }
@@ -135,9 +147,10 @@ struct ScannerScreen: View {
     }
 
     private func reset() {
-        token = nil
+        withAnimation(.snappy) { token = nil }
         result = nil
         design = nil
+        undone = false
         party = false
         message = ""
         amount = 1
