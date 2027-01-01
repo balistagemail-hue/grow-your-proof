@@ -36,7 +36,7 @@ html.embed .box{margin-top:0;margin-bottom:12px}html.embed video{aspect-ratio:4/
       <button type="button" class="wide" id="add">Give 1 stamp</button>
     </div>
     <button type="button" class="wide hide" id="redeem">Reward given</button>
-    <button type="button" class="ghost wide hide" id="undo">Undo</button>
+    <button type="button" class="ghost wide hide" id="undo">Wrong number? Undo</button>
     <button type="button" class="ghost wide" id="next">Scan next customer</button>
   </div>
   <p class="err" id="err" role="alert"></p>
@@ -65,10 +65,10 @@ async function send(t,action){
     if(r.card)design=r.card;if(design)drawPass($('passcard'),design,{name:r.name,stamps:r.stamps});
     $('who').textContent=r.name+' · '+r.stamps+'/'+r.goal;
     $('status').textContent=action==='look'?(full?'Full! Give them: '+r.reward:'How many stamps?'):
-      action==='redeem'?'Reward redeemed. New card started.':action==='undo'?'Stamps removed.':
+      action==='redeem'?'Reward redeemed. New card started.':action==='undo'?'Stamps removed. Choose again.':
       r.added+(r.added===1?' stamp':' stamps')+' added.'+(full?' Full! Give them: '+r.reward:'');
-    room=r.goal-r.stamps;if(action==='look')setAmount(1);
-    $('give').classList.toggle('hide',action!=='look'||full);
+    room=r.goal-r.stamps;if(action==='look'||action==='undo')setAmount(1);
+    $('give').classList.toggle('hide',(action!=='look'&&action!=='undo')||full);
     $('redeem').classList.toggle('hide',!full);$('undo').classList.toggle('hide',action!=='add');
     if(r.walletWarning)$('err').textContent=r.walletWarning;
     window.scrollTo({top:0});
