@@ -28,7 +28,9 @@ enum Api {
     }
 
     static func overview(_ login: Login) async throws -> Overview {
-        var request = URLRequest(url: base.appending(path: "cards").appending(path: login.cardId))
+        // Days and months follow the clock of this phone.
+        var request = URLRequest(url: base.appending(path: "cards").appending(path: login.cardId)
+            .appending(queryItems: [URLQueryItem(name: "tz", value: TimeZone.current.identifier)]))
         request.setValue(login.staffKey, forHTTPHeaderField: "x-admin-key")
         request.cachePolicy = .reloadIgnoringLocalCacheData
         return try await send(request)
@@ -36,13 +38,21 @@ enum Api {
 
     static func save(_ design: CardDesign, login: Login) async throws {
         struct Body: Encodable { let design: CardDesign }
-        struct Reply: Decodable { let ok: Bool }
+        try await patch(Body(design: design), login: login)
+    }
+
+    static func save(spend: Double, login: Login) async throws {
+        try await patch(["spend": spend], login: login)
+    }
+
+    private struct Done: Decodable { let ok: Bool }
+    private static func patch(_ body: some Encodable, login: Login) async throws {
         var request = URLRequest(url: base.appending(path: "cards").appending(path: login.cardId))
         request.httpMethod = "PATCH"
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         request.setValue(login.staffKey, forHTTPHeaderField: "x-admin-key")
-        request.httpBody = try JSONEncoder().encode(Body(design: design))
-        let _: Reply = try await send(request)
+        request.httpBody = try JSONEncoder().encode(body)
+        let _: Done = try await send(request)
     }
 
     static func logIn(email: String, password: String) async throws -> Login {

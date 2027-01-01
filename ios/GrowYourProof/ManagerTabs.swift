@@ -16,64 +16,6 @@ struct ManagerTabs: View {
     }
 }
 
-struct OverviewScreen: View {
-    let login: Login
-    var signOut: () -> Void
-    @State private var data: Overview?
-    @State private var message = ""
-    @State private var confirmSignOut = false
-
-    var body: some View {
-        NavigationStack {
-            List {
-                if !message.isEmpty { Text(message).foregroundStyle(.red) }
-                if let data {
-                    if data.paused { Text("This card is paused.").foregroundStyle(.red) }
-                    Section {
-                        LabeledContent("Customers", value: "\(data.stats.customers)")
-                        LabeledContent("Came back", value: "\(data.stats.returning)")
-                        LabeledContent("Stamps given", value: "\(data.stats.stamps)")
-                        LabeledContent("Rewards given", value: "\(data.stats.rewards)")
-                    }
-                    people("Regulars", data.regulars)
-                    people("Not seen for a month", data.quiet)
-                    Section {
-                        NavigationLink("Employees (\(data.staff.count))") { TeamScreen(login: login) }
-                    }
-                } else if message.isEmpty {
-                    ProgressView()
-                }
-            }
-            .navigationTitle(login.business)
-            .toolbar { Button("Sign out") { confirmSignOut = true } }
-            .confirmationDialog("Sign out of \(login.business)?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-                Button("Sign out", role: .destructive, action: signOut)
-            }
-            .refreshable { await load() }
-            .task { await load() }
-        }
-    }
-
-    @ViewBuilder private func people(_ title: String, _ list: [Person]) -> some View {
-        if !list.isEmpty {
-            Section(title) {
-                ForEach(Array(list.enumerated()), id: \.offset) { _, person in
-                    LabeledContent(person.name, value: "\(person.stamps) stamps")
-                }
-            }
-        }
-    }
-
-    private func load() async {
-        do {
-            data = try await Api.overview(login)
-            message = ""
-        } catch {
-            message = error.localizedDescription
-        }
-    }
-}
-
 /// Every employee has a code of their own. The manager switches the access on and off.
 struct TeamScreen: View {
     let login: Login

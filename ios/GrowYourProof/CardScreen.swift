@@ -17,7 +17,7 @@ struct CardScreen: View {
         NavigationStack {
             Form {
                 if let design = Binding($design) {
-                    Section { StampCard(design: design.wrappedValue, stamps: 3) }
+                    Section { CardPreview(design: design.wrappedValue) } footer: { Text("This is what your customer sees. The code is an example.").padding(.horizontal) }
                         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                     Section("Text") {
                         TextField("Business name", text: design.business)
