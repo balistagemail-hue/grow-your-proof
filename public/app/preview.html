@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="/app/app.css">
+<title>Card preview</title>
+<style>body{background:transparent}#box{padding:14px 14px 34px}</style></head>
+<body><div id="box"><div id="preview"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="/app/common.js"></script>
+<script>
+// The iPhone app shows this page in its card editor, drawn by the same code as the customer's own card.
+function show(design){drawPass($('preview'),design,{name:'Your customer',stamps:Math.min(3,design.goal)},'example-card-not-real')}
+new ResizeObserver(function(){
+  var app=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.height;
+  if(app)app.postMessage($('box').offsetHeight);
+}).observe($('box'));
+</script></body></html>

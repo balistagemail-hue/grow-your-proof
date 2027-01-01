@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     after(async () => {
       for (const card of cards.slice(0, 5)) {
         if ((card.passwordSentAt || 0) > Date.now() - WAIT) continue;
-        if (!(await access(card)).plan) continue;
+        if (!(await access(card)).ok) continue;
         await mailNewPassword(card).catch((e) => console.error("Password mail failed:", e.message));
       }
     });

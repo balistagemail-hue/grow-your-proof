@@ -33,6 +33,8 @@ export type Member = {
   lastScan: number; createdAt: number;
   // Last day at the shop, and the one before it so "undo" can put it back.
   lastVisit?: number; prevVisit?: number;
+  log?: [number, number][]; // every scan: when, and how many stamps (0 = the reward was given)
+  visitsBefore?: number; // visits from before the log started
   lastAdd?: number; // stamps given at the last scan, so "undo" takes back all of them
   applePush?: Record<string, string>; // iPhones holding the pass: device id to push token
   updatedAt?: number; // last time something on the card changed

@@ -1,4 +1,5 @@
 // The owner's overview of all businesses. Off unless ADMIN_KEY is set.
+import { visits } from "@/lib/insights";
 import { after } from "next/server";
 import { mailNewPassword } from "@/lib/app-password";
 import { isOwner } from "@/lib/owner";
@@ -81,7 +82,7 @@ export async function GET(request: Request) {
     return {
       id: c.id, key: c.adminKey, business: c.business, email: c.email || "", createdAt: c.createdAt,
       customers: members.length,
-      returning: people.filter((p) => p.stamps >= 2).length,
+      returning: members.filter((m) => visits(m) >= 2).length,
       stamps: people.reduce((n, p) => n + p.stamps, 0),
       lastVisit, lost, trialDaysLeft, problems, people,
       plan: c.plan || (c.paidUntil && c.paidUntil > now ? c.paidPlan || "" : ""), category: c.category || "", website: c.website || "", posterPlaced: !!c.posterPlaced, card: publicCard(c),

@@ -3,6 +3,7 @@ import { access } from "@/lib/access";
 import { mailNewPassword } from "@/lib/app-password";
 import { applePush } from "@/lib/apple-wallet";
 import { googleDesign, googleUpdate } from "@/lib/google-wallet";
+import { insights, zone } from "@/lib/insights";
 import { FONTS, ICONS, PICTURE } from "@/lib/pictures";
 import { fail, newId, publicCard, store, text, type Card } from "@/lib/store";
 
@@ -39,6 +40,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     stamps: m.stamps + m.redeemed * card.goal,
     lastVisit: m.lastVisit || m.lastScan || 0,
   }));
+  const { returning, ...more } = insights(members, card.goal, zone(new URL(request.url).searchParams.get("tz")));
   const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
   return Response.json({
     card: publicCard(card),
@@ -52,10 +54,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     plan, trialDaysLeft, paused: !ok,
     // For a giveaway: everyone who came in during the last 30 days.
     recent: people.filter((p) => p.lastVisit >= monthAgo).map((p) => p.name),
+    ...more,
     hasLocation: card.lat !== undefined,
     stats: {
       customers: members.length,
-      returning: people.filter((p) => p.stamps >= 2).length,
+      returning,
       stamps: members.reduce((n, m) => n + m.stamps + m.redeemed * card.goal, 0),
       rewards: members.reduce((n, m) => n + m.redeemed, 0),
     },
