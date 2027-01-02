@@ -77,10 +77,11 @@ struct CardScreen: View {
                         Button(saving ? "Saving…" : "Save design", action: save)
                             .font(.headline).frame(maxWidth: .infinity).disabled(saving)
                     }
-                } else if message.isEmpty {
-                    ProgressView()
                 }
                 if !message.isEmpty { Text(message) }
+            }
+            .overlay {
+                if design == nil && message.isEmpty { TreeLoader(text: "Getting your card…").background(Color(uiColor: .systemGroupedBackground)) }
             }
             .navigationTitle("Stamp card")
             .task { if design == nil { await load() } }

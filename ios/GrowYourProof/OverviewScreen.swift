@@ -14,18 +14,32 @@ struct OverviewScreen: View {
     @State private var data: Overview?
     @State private var message = ""
     @State private var confirmSignOut = false
+    private var loading: Bool { data == nil && message.isEmpty }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    if !message.isEmpty { Text(message).foregroundStyle(.red) }
-                    if let data { blocks(data) } else if message.isEmpty { ProgressView().padding(60) }
+                    if !message.isEmpty {
+                        Panel {
+                            Text(message)
+                            Button("Try again") {
+                                message = ""
+                                Task { await load() }
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+                    }
+                    if let data { blocks(data) }
                 }
                 .padding(16)
             }
+            .opacity(loading ? 0 : 1)
+            .overlay { if loading { TreeLoader().transition(.opacity) } }
             .greenPage()
+            .animation(.easeOut(duration: 0.35), value: loading)
             .navigationTitle(login.business)
+            .toolbar(loading ? .hidden : .visible, for: .navigationBar)
             .toolbar { Button("Sign out") { confirmSignOut = true } }
             .confirmationDialog("Sign out of \(login.business)?", isPresented: $confirmSignOut, titleVisibility: .visible) {
                 Button("Sign out", role: .destructive, action: signOut)
@@ -288,6 +302,7 @@ private func count(_ n: Int, _ what: String) -> String { "\(n) \(what)\(n == 1 ?
 
 private extension View {
     func greenPage() -> some View {
-        buttonStyle(.plain).background(Color(uiColor: .systemGroupedBackground).overlay(Color.brand.opacity(0.07)).ignoresSafeArea())
+        // The full width first: a page with little on it would otherwise only colour a strip.
+        buttonStyle(.plain).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(uiColor: .systemGroupedBackground).overlay(Color.brand.opacity(0.07)).ignoresSafeArea())
     }
 }
