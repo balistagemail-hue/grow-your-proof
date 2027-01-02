@@ -2,6 +2,8 @@ import SwiftUI
 
 /// The tree, with three stamp cards sliding in behind it one by one.
 struct CardsBehindTree: View {
+    /// While loading the cards keep coming, until the page is there.
+    var repeats = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = 0
 
@@ -24,10 +26,16 @@ struct CardsBehindTree: View {
         .task {
             if reduceMotion { return shown = 3 }
             shown = 0
-            for next in 1...3 {
-                try? await Task.sleep(for: .milliseconds(next == 1 ? 300 : 450))
-                withAnimation(.spring(duration: 0.6, bounce: 0.25)) { shown = next }
-            }
+            repeat {
+                for next in 1...3 {
+                    try? await Task.sleep(for: .milliseconds(next == 1 ? (repeats ? 150 : 300) : (repeats ? 350 : 450)))
+                    withAnimation(.spring(duration: 0.6, bounce: 0.25)) { shown = next }
+                }
+                guard repeats else { return }
+                try? await Task.sleep(for: .seconds(1.3))
+                withAnimation(.easeIn(duration: 0.35)) { shown = 0 }
+                try? await Task.sleep(for: .milliseconds(350))
+            } while !Task.isCancelled
         }
     }
 
