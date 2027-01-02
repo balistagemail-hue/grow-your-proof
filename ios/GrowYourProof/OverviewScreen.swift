@@ -34,10 +34,8 @@ struct OverviewScreen: View {
                 }
                 .padding(16)
             }
-            .opacity(loading ? 0 : 1)
-            .overlay { if loading { TreeLoader().transition(.opacity) } }
+            .treeLoader(loading)
             .greenPage()
-            .animation(.easeOut(duration: 0.35), value: loading)
             .navigationTitle(login.business)
             .toolbar(loading ? .hidden : .visible, for: .navigationBar)
             .toolbar { Button("Sign out") { confirmSignOut = true } }

@@ -80,9 +80,8 @@ struct CardScreen: View {
                 }
                 if !message.isEmpty { Text(message) }
             }
-            .overlay {
-                if design == nil && message.isEmpty { TreeLoader(text: "Getting your card…").background(Color(uiColor: .systemGroupedBackground)) }
-            }
+            .treeLoader(design == nil && message.isEmpty)
+            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
             .navigationTitle("Stamp card")
             .task { if design == nil { await load() } }
             .onChange(of: logoItem) { _, item in pick(item, for: .logo) }
